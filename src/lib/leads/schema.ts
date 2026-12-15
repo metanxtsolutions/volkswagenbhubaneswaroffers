@@ -2,6 +2,7 @@ import { z } from "zod";
 import { LEAD_TYPES } from "@/db/schema";
 import { MAX_SUBMITTED_CHARS } from "@/lib/attribution";
 import { normaliseIndianMobile } from "@/lib/format";
+import { isUsedCarIntent } from "@/lib/leads/options";
 
 const optionalText = (max: number) =>
   z
@@ -41,6 +42,11 @@ export const leadInputSchema = z
     serviceType: optionalText(80),
     offerSlug: optionalText(120),
     message: optionalText(1000),
+    // Das WeltAuto (used_car) enquiries: buy or sell, the car's model and year (sell) or the budget (buy).
+    usedCarIntent: optionalText(10),
+    carModel: optionalText(80),
+    carYear: optionalText(4).refine((v) => !v || /^(19|20)\d{2}$/.test(v), "Choose a valid year"),
+    budget: optionalText(40),
     consent: z.literal("on", { message: "Please agree to be contacted" }),
     sourcePage: optionalText(300),
     formId: optionalText(60),
@@ -59,6 +65,12 @@ export const leadInputSchema = z
       if (!d.vehicleSlug && !d.message)
         ctx.addIssue({ code: "custom", path: ["vehicleSlug"], message: "Tell us your vehicle model" });
       if (!d.locationSlug) ctx.addIssue({ code: "custom", path: ["locationSlug"], message: "Choose a workshop" });
+    }
+    if (d.enquiryType === "used_car") {
+      if (!isUsedCarIntent(d.usedCarIntent))
+        ctx.addIssue({ code: "custom", path: ["usedCarIntent"], message: "Tell us whether you want to buy or sell" });
+      else if (d.usedCarIntent === "sell" && !d.carModel)
+        ctx.addIssue({ code: "custom", path: ["carModel"], message: "Tell us the make and model of your car" });
     }
     // Runs even when other fields failed, so every missing field is flagged on the first submit rather than after the
     // visitor has fixed the others. Only plain optional fields are read, so a partly invalid form is safe here.

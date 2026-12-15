@@ -6,7 +6,7 @@ import { formatLeadCode, leadCodePeriod, leadCounterKey } from "./code-format";
 import { leadSegment } from "./segment";
 
 /**
- * Next lead ID for an enquiry: OSL-S-YYMM-NNNN for sales, OSL-AS-YYMM-NNNN for after-sales (lib/leads/code-format.ts),
+ * Next lead ID for an enquiry: VWB-S-YYMM-NNNN for sales, VWB-AS-YYMM-NNNN for after-sales (lib/leads/code-format.ts),
  * each with its own monthly counter. Shared by website enquiries, Meta lead ads and IVR calls.
  *
  * `at` is when the lead is dated, normally now. A lead filed late in an earlier month (an IVR call backfilled from
@@ -15,7 +15,7 @@ import { leadSegment } from "./segment";
 export async function nextLeadCode(type: LeadType, at = new Date()) {
   const segment = leadSegment(type);
   const period = leadCodePeriod(at);
-  const prefix = formatLeadCode(segment, period, 0).slice(0, -4); // "OSL-S-2610-"
+  const prefix = formatLeadCode(segment, period, 0).slice(0, -4); // "VWB-S-2610-"
   const floor =
     period === leadCodePeriod(new Date())
       ? sql`0`

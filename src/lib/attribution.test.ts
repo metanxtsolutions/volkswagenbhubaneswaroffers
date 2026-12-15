@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { compactAttribution, MAX_SUBMITTED_CHARS, MAX_TOUCHES, parseSubmittedAttribution, readStored, updateAttribution } from "./attribution";
 
-const SITE = "https://oslfuture.com";
+const SITE = "https://volkswagenbhubaneswaroffers.in";
 const DAY = 864e5;
 const t0 = Date.parse("2026-11-01T10:00:00Z");
 
@@ -10,16 +10,16 @@ describe("updateAttribution", () => {
   it("records an ad click as the first and last touch, with every tag", () => {
     const s = updateAttribution(
       null,
-      `${SITE}/cars/tata-nexon-ev?utm_source=ig&utm_medium=paid_social&utm_campaign=meta_testdrive_nexon-ev_prospecting_kolkata_2026-11&utm_id=1202&utm_term=broad-25-45&utm_content=reel-01&ad_group=1203&ad_id=1204&placement=Instagram_Reels&fbclid=abc`,
+      `${SITE}/cars/volkswagen-taigun?utm_source=ig&utm_medium=paid_social&utm_campaign=meta_testdrive_taigun_prospecting_bhubaneswar_2026-11&utm_id=1202&utm_term=broad-25-45&utm_content=reel-01&ad_group=1203&ad_id=1204&placement=Instagram_Reels&fbclid=abc`,
       "",
       t0,
     );
     assert.equal(s.visits, 1);
     assert.equal(s.touches.length, 1);
-    assert.equal(s.first.utm_campaign, "meta_testdrive_nexon-ev_prospecting_kolkata_2026-11");
+    assert.equal(s.first.utm_campaign, "meta_testdrive_taigun_prospecting_bhubaneswar_2026-11");
     assert.equal(s.last.placement, "Instagram_Reels");
     assert.equal(s.last.ad_id, "1204");
-    assert.equal(s.last.landing_page?.startsWith("/cars/tata-nexon-ev?"), true);
+    assert.equal(s.last.landing_page?.startsWith("/cars/volkswagen-taigun?"), true);
   });
 
   it("keeps the touch that brought the visitor when they come back directly", () => {
@@ -63,7 +63,7 @@ describe("updateAttribution", () => {
   });
 
   it("treats the www host as the same site", () => {
-    const s = updateAttribution(null, "https://oslfuture.com/cars", "https://www.oslfuture.com/", t0);
+    const s = updateAttribution(null, "https://volkswagenbhubaneswaroffers.in/cars", "https://www.volkswagenbhubaneswaroffers.in/", t0);
     assert.equal(s.first.referrer, undefined);
   });
 });

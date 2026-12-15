@@ -81,7 +81,7 @@ export function leadChannel(t: Touch | null | undefined): LeadChannel {
 
 /** The Business Profile "website" link for a centre, tagged so its visits and enquiries show as Business Profile. */
 export function businessProfileUrl(siteUrl: string, slug: string) {
-  const campaign = slug.replace(/^tata-(showroom|workshop)-/, "$1-");
+  const campaign = slug.replace(/^volkswagen-/, "");
   return `${siteUrl}?utm_source=gbp&utm_medium=organic&utm_campaign=${encodeURIComponent(campaign)}`;
 }
 

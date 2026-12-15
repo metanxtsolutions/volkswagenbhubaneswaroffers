@@ -33,14 +33,14 @@ describe("campaignDetails", () => {
     const d = campaignDetails({
       utm_source: "ig",
       utm_medium: "paid_social",
-      utm_campaign: "meta_testdrive_nexon-ev_prospecting_kolkata_2026-11",
+      utm_campaign: "meta_testdrive_taigun_prospecting_bhubaneswar_2026-11",
       utm_id: "1202",
       utm_term: "broad-25-45",
       utm_content: "reel-01",
       placement: "Instagram_Reels",
     });
     assert.equal(d.platform, "meta_ads");
-    assert.equal(d.key, "meta_testdrive_nexon-ev_prospecting_kolkata_2026-11");
+    assert.equal(d.key, "meta_testdrive_taigun_prospecting_bhubaneswar_2026-11");
     assert.equal(d.adGroup, "broad-25-45");
     assert.equal(d.ad, "reel-01");
     assert.equal(d.publisher, "Instagram");
@@ -48,10 +48,10 @@ describe("campaignDetails", () => {
   });
 
   it("reads Google's ad group, keyword, network, device and match type", () => {
-    const d = campaignDetails({ gclid: "g", utm_source: "google", utm_medium: "cpc", utm_campaign: "google_leads_nexon_model_kolkata_2026-11", utm_term: "nexon price", utm_content: "7001", ad_group: "1601", network: "g", device: "m", match_type: "p" });
+    const d = campaignDetails({ gclid: "g", utm_source: "google", utm_medium: "cpc", utm_campaign: "google_leads_virtus_model_bhubaneswar_2026-11", utm_term: "virtus price", utm_content: "7001", ad_group: "1601", network: "g", device: "m", match_type: "p" });
     assert.equal(d.adGroup, "Ad group 1601");
     assert.equal(d.ad, "Ad 7001");
-    assert.equal(d.keyword, "nexon price");
+    assert.equal(d.keyword, "virtus price");
     assert.equal(d.publisher, "Google Search");
     assert.equal(d.device, "Mobile");
     assert.equal(d.matchType, "Phrase");

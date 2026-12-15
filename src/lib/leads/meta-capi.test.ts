@@ -8,13 +8,13 @@ const sha = (v: string) => [createHash("sha256").update(v).digest("hex")];
 const createdAt = new Date("2026-11-06T10:00:00Z");
 const lead = (over: Partial<Lead> = {}) =>
   ({
-    leadCode: "OSL-2611-0042",
+    leadCode: "VWB-S-2611-0042",
     enquiryType: "price_request",
     name: " Rahul  Kumar Das ",
     phone: "9876543210",
     email: "Rahul.Das@Example.com",
-    vehicleName: "Tata Nexon",
-    sourcePage: "/cars/nexon",
+    vehicleName: "Volkswagen Taigun",
+    sourcePage: "/cars/volkswagen-taigun",
     fbclid: null,
     createdAt,
     ...over,
@@ -26,12 +26,12 @@ describe("leadEvents", () => {
     const [event, ...rest] = leadEvents(lead(), visitor);
     assert.equal(rest.length, 0);
     assert.equal(event.event_name, "Lead");
-    assert.equal(event.event_id, "OSL-2611-0042");
+    assert.equal(event.event_id, "VWB-S-2611-0042");
     assert.equal(event.event_time, createdAt.getTime() / 1000);
     assert.equal(event.action_source, "website");
-    assert.match(event.event_source_url, /\/cars\/nexon$/);
+    assert.match(event.event_source_url, /\/cars\/volkswagen-taigun$/);
     assert.ok("custom_data" in event);
-    assert.deepEqual(event.custom_data, { content_name: "Tata Nexon", content_category: "price_request" });
+    assert.deepEqual(event.custom_data, { content_name: "Volkswagen Taigun", content_category: "price_request" });
     const u = event.user_data;
     assert.deepEqual(u.ph, sha("919876543210"));
     assert.deepEqual(u.em, sha("rahul.das@example.com"));
@@ -45,7 +45,7 @@ describe("leadEvents", () => {
 
   it("adds Schedule for test drives with the same event ID", () => {
     const events = leadEvents(lead({ enquiryType: "test_drive" }), visitor);
-    assert.deepEqual(events.map((e) => [e.event_name, e.event_id]), [["Lead", "OSL-2611-0042"], ["Schedule", "OSL-2611-0042"]]);
+    assert.deepEqual(events.map((e) => [e.event_name, e.event_id]), [["Lead", "VWB-S-2611-0042"], ["Schedule", "VWB-S-2611-0042"]]);
   });
 
   it("builds fbc from the saved fbclid when the pixel cookie is missing, and prefers the cookie", () => {
@@ -75,13 +75,13 @@ describe("outcomeEvents", () => {
     assert.deepEqual(
       events.map((e) => [e.event_name, e.event_id, e.event_time, e.action_source]),
       [
-        ["QualifiedLead", "OSL-2611-0042-test_drive_scheduled", at.getTime() / 1000, "website"],
-        ["LeadBooked", "OSL-2611-0042-booked", at.getTime() / 1000, "website"],
+        ["QualifiedLead", "VWB-S-2611-0042-test_drive_scheduled", at.getTime() / 1000, "website"],
+        ["LeadBooked", "VWB-S-2611-0042-booked", at.getTime() / 1000, "website"],
       ],
     );
-    assert.match(events[0].event_source_url, /\/cars\/nexon$/);
-    assert.deepEqual(events[0].custom_data, { lead_stage: "test_drive_scheduled", content_name: "Tata Nexon", content_category: "price_request" });
-    assert.deepEqual(events[1].custom_data, { lead_stage: "booked", content_name: "Tata Nexon", content_category: "price_request", value: 5000, currency: "INR" });
+    assert.match(events[0].event_source_url, /\/cars\/volkswagen-taigun$/);
+    assert.deepEqual(events[0].custom_data, { lead_stage: "test_drive_scheduled", content_name: "Volkswagen Taigun", content_category: "price_request" });
+    assert.deepEqual(events[1].custom_data, { lead_stage: "booked", content_name: "Volkswagen Taigun", content_category: "price_request", value: 5000, currency: "INR" });
   });
 
   it("matches the customer the way the Lead event did: hashed contact details, saved browser and click ID", () => {
@@ -127,7 +127,7 @@ describe("sending to Meta", () => {
     const body = sentBody();
     assert.equal(body.data.length, 1);
     assert.equal(body.data[0].event_name, "LeadBooked");
-    assert.equal(body.data[0].event_id, "OSL-2611-0042-booked");
+    assert.equal(body.data[0].event_id, "VWB-S-2611-0042-booked");
     assert.equal(body.test_event_code, undefined);
   });
 

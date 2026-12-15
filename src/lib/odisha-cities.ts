@@ -6,6 +6,9 @@ export type City = {
   distanceKm: number;
   driveTime: string;
   pin: string;
+  /** Approximate town centre, used only to order the "nearby towns" links. Never shown or put in schema. */
+  lat: number;
+  lng: number;
   landmarks: string[];
   areas: string[];
   intro: string;
@@ -26,6 +29,8 @@ export const cities: City[] = [
     distanceKm: 0,
     driveTime: "you are already here",
     pin: "751001",
+    lat: 20.3,
+    lng: 85.82,
     landmarks: ["Lingaraj Temple", "Kalinga Stadium", "Esplanade One Mall", "Biju Patnaik International Airport"],
     areas: ["Patia", "Chandrasekharpur", "Saheed Nagar", "Jaydev Vihar", "Khandagiri", "Rasulgarh", "Old Town", "Nayapalli"],
     intro:
@@ -42,6 +47,8 @@ export const cities: City[] = [
     distanceKm: 28,
     driveTime: "about 45 minutes",
     pin: "753001",
+    lat: 20.46,
+    lng: 85.88,
     landmarks: ["Barabati Fort", "Netaji Birth Place Museum", "Cuttack Ring Road", "Badambadi Bus Stand"],
     areas: ["Badambadi", "College Square", "Link Road", "Bidanasi", "Chauliaganj", "Jobra"],
     intro:
@@ -58,6 +65,8 @@ export const cities: City[] = [
     distanceKm: 60,
     driveTime: "about 1 hour 15 minutes",
     pin: "752001",
+    lat: 19.81,
+    lng: 85.83,
     landmarks: ["Shree Jagannath Temple", "Puri Beach", "Grand Road", "Chilika Lake nearby"],
     areas: ["Grand Road", "Chakratirtha Road", "VIP Road", "Baliapanda", "Talabania"],
     intro:
@@ -74,12 +83,14 @@ export const cities: City[] = [
     distanceKm: 27,
     driveTime: "about 40 minutes",
     pin: "752055",
+    lat: 20.18,
+    lng: 85.62,
     landmarks: ["Khordha Fort", "Barunei Hill", "Khordha Road Junction"],
     areas: ["Jatni Road", "Town Centre", "Balugaon Road", "Begunia"],
     intro:
       "Khordha sits on the main highway to Bhubaneswar, which makes showroom visits and service trips simple for buyers from the district.",
     note:
-      "Most Khordha enquiries are for first time buyers moving up to a turbo petrol car. The Taigun, from an ex showroom price close to Rs 10.99 Lakh, is usually where that conversation starts.",
+      "Most Khordha enquiries are for first time buyers moving up to a turbo petrol car. The Taigun is usually where that conversation starts, and we send the current price for the variant you like in writing.",
     popularModel: "volkswagen-taigun",
   },
   {
@@ -90,6 +101,8 @@ export const cities: City[] = [
     distanceKm: 22,
     driveTime: "about 35 minutes",
     pin: "752050",
+    lat: 20.16,
+    lng: 85.71,
     landmarks: ["Jatni Railway Station", "IIT Bhubaneswar campus", "Barunei Hill"],
     areas: ["Station Road", "Argul", "Kantabada Road", "Nuagaon"],
     intro:
@@ -106,6 +119,8 @@ export const cities: City[] = [
     distanceKm: 65,
     driveTime: "about 1 hour 20 minutes",
     pin: "752111",
+    lat: 19.89,
+    lng: 86.09,
     landmarks: ["Konark Sun Temple", "Chandrabhaga Beach", "Marine Drive to Puri"],
     areas: ["Konark Town", "Chandrabhaga", "Ramachandi Road"],
     intro:
@@ -122,10 +137,12 @@ export const cities: City[] = [
     distanceKm: 85,
     driveTime: "about 2 hours",
     pin: "752069",
+    lat: 20.13,
+    lng: 85.1,
     landmarks: ["Nayagarh Fort area", "Satkosia gateway", "Odagaon"],
     areas: ["Town Centre", "Odagaon", "Ranpur", "Khandapada"],
     intro:
-      "Nayagarh buyers get the same offers as Bhubaneswar customers, with delivery arranged to your town.",
+      "Nayagarh buyers get the same prices and any running offers as Bhubaneswar customers, with delivery arranged to your town.",
     note:
       "Roads towards Satkosia and Ranpur have their share of rough patches, so ground clearance matters here. The Taigun, with 188 mm of clearance and a body tuned for Indian surfaces, handles these routes without drama.",
     popularModel: "volkswagen-taigun",
@@ -138,6 +155,8 @@ export const cities: City[] = [
     distanceKm: 90,
     driveTime: "about 2 hours",
     pin: "759001",
+    lat: 20.66,
+    lng: 85.6,
     landmarks: ["Kapilash Temple", "Saptasajya hills", "Dhenkanal Palace"],
     areas: ["Town Centre", "Bhuban", "Kamakhyanagar", "Hindol Road"],
     intro:
@@ -154,12 +173,14 @@ export const cities: City[] = [
     distanceKm: 95,
     driveTime: "about 2 hours",
     pin: "755001",
+    lat: 20.85,
+    lng: 86.33,
     landmarks: ["Biraja Temple", "Kalinganagar industrial hub", "Jajpur Road junction"],
     areas: ["Jajpur Town", "Jajpur Road", "Vyasanagar", "Dharmasala"],
     intro:
       "Jajpur and Jajpur Road buyers, including professionals from the Kalinganagar belt, are a steady part of our customer base.",
     note:
-      "Corporate discount schemes apply for employees of the large steel and mining companies in the Kalinganagar area. Share your company name when you enquire and we will check the applicable corporate benefit for you.",
+      "Many buyers here work with the large steel and mining companies in the Kalinganagar area. Share your company name when you enquire and we will check whether a corporate benefit applies to your employer, and confirm it in writing.",
     popularModel: "volkswagen-taigun",
   },
   {
@@ -170,6 +191,8 @@ export const cities: City[] = [
     distanceKm: 90,
     driveTime: "about 2 hours",
     pin: "754211",
+    lat: 20.5,
+    lng: 86.42,
     landmarks: ["Baladevjew Temple", "Bhitarkanika National Park", "Rajnagar"],
     areas: ["Town Centre", "Pattamundai", "Rajnagar", "Aul"],
     intro:
@@ -186,6 +209,8 @@ export const cities: City[] = [
     distanceKm: 55,
     driveTime: "about 1 hour 15 minutes",
     pin: "754103",
+    lat: 20.26,
+    lng: 86.17,
     landmarks: ["Sarala Temple at Jhankad", "Paradip highway", "Kujang"],
     areas: ["Town Centre", "Kujang", "Balikuda", "Tirtol"],
     intro:
@@ -202,12 +227,14 @@ export const cities: City[] = [
     distanceKm: 120,
     driveTime: "about 2 hours 30 minutes",
     pin: "754142",
+    lat: 20.32,
+    lng: 86.61,
     landmarks: ["Paradip Port", "Paradip refinery township", "Gahirmatha coast"],
     areas: ["Port Township", "Sandhapur", "Atharbanki", "Udayabata"],
     intro:
       "Paradip customers, including port and refinery employees, buy from our Bhubaneswar showroom with delivery to the township.",
     note:
-      "Corporate car schemes are common in the Paradip township. We handle corporate documentation, salary based finance approvals and bulk enquiries for employee car plans.",
+      "Many Paradip buyers are port and refinery employees. We handle corporate documentation, salary based finance applications and enquiries for employee car plans, and check whether a corporate benefit applies to your employer.",
     popularModel: "volkswagen-taigun",
   },
   {
@@ -218,12 +245,14 @@ export const cities: City[] = [
     distanceKm: 145,
     driveTime: "about 3 hours",
     pin: "759122",
+    lat: 20.84,
+    lng: 85.1,
     landmarks: ["NALCO township", "Satkosia Gorge", "Angul town centre"],
     areas: ["Town Centre", "NALCO Nagar", "Jarapada", "Banarpal"],
     intro:
       "Angul buyers get full support from Bhubaneswar, including finance approval before you travel for delivery.",
     note:
-      "A large share of enquiries from Angul come from NALCO and power sector employees, where corporate benefits and structured EMI plans apply. Let us know your employer and we will confirm the corporate discount on the spot.",
+      "A large share of enquiries from Angul come from NALCO and power sector employees, who often ask about corporate benefits and structured EMI plans. Let us know your employer and we will check what applies and confirm it in writing.",
     popularModel: "volkswagen-taigun",
   },
   {
@@ -234,6 +263,8 @@ export const cities: City[] = [
     distanceKm: 145,
     driveTime: "about 3 hours",
     pin: "759100",
+    lat: 20.95,
+    lng: 85.23,
     landmarks: ["Talcher coalfields", "NTPC Kaniha", "MCL township"],
     areas: ["Talcher Town", "Talcher Thermal", "Kaniha", "Nandira"],
     intro:
@@ -250,6 +281,8 @@ export const cities: City[] = [
     distanceKm: 130,
     driveTime: "about 2 hours 30 minutes",
     pin: "756100",
+    lat: 21.06,
+    lng: 86.5,
     landmarks: ["Akhandalamani Temple at Aradi", "Bhadrak railway station", "Dhamra port route"],
     areas: ["Town Centre", "Charampa", "Basudevpur", "Chandbali Road"],
     intro:
@@ -266,10 +299,12 @@ export const cities: City[] = [
     distanceKm: 200,
     driveTime: "about 3 hours 30 minutes",
     pin: "756001",
+    lat: 21.49,
+    lng: 86.93,
     landmarks: ["Chandipur Beach", "Panchalingeswar", "Balasore railway station"],
     areas: ["Town Centre", "Sahadevkhunta", "Remuna", "Nilagiri Road"],
     intro:
-      "Balasore customers buy from Bhubaneswar for the model choice and the scheme benefits, with delivery handled by our team.",
+      "Balasore customers buy from Bhubaneswar for the model choice and any running scheme, with delivery handled by our team.",
     note:
       "For a 200 km drive home on delivery day we do a full pre delivery inspection, hand over a fully fuelled car and keep our sales consultant reachable through the trip. Several Balasore families have taken this route with us.",
     popularModel: "volkswagen-taigun",
@@ -282,6 +317,8 @@ export const cities: City[] = [
     distanceKm: 235,
     driveTime: "about 4 hours",
     pin: "757001",
+    lat: 21.94,
+    lng: 86.72,
     landmarks: ["Similipal National Park", "Haribaldev Jew Temple", "Rath Yatra grounds"],
     areas: ["Town Centre", "Bhanjpur", "Takatpur", "Rairangpur Road"],
     intro:
@@ -298,7 +335,9 @@ export const cities: City[] = [
     distanceKm: 170,
     driveTime: "about 3 hours",
     pin: "760001",
-    landmarks: ["Gopalpur Beach", "Berhampur University", "Tata Benz Chhaka"],
+    lat: 19.31,
+    lng: 84.79,
+    landmarks: ["Gopalpur Beach", "Berhampur University", "Berhampur railway station"],
     areas: ["Gandhi Nagar", "Ankuli", "Aska Road", "Gosaninuagaon", "Gopalpur Road"],
     intro:
       "Berhampur is one of our strongest markets outside Bhubaneswar, helped by the four lane highway connection.",
@@ -314,10 +353,12 @@ export const cities: City[] = [
     distanceKm: 340,
     driveTime: "about 6 hours",
     pin: "769001",
+    lat: 22.26,
+    lng: 84.85,
     landmarks: ["Rourkela Steel Plant", "Birsa Munda Hockey Stadium", "Vedvyas"],
     areas: ["Civil Township", "Basanti Colony", "Udit Nagar", "Chhend", "Panposh"],
     intro:
-      "Rourkela buyers work with our Bhubaneswar team for model availability, scheme benefits and finance approvals.",
+      "Rourkela buyers work with our Bhubaneswar team for model availability, running schemes and finance approvals.",
     note:
       "RSP employees and the professional community in Civil Township regularly ask about corporate schemes and top end variants. We confirm allocation and colour availability before you commit to anything.",
     popularModel: "volkswagen-taigun",
@@ -330,6 +371,8 @@ export const cities: City[] = [
     distanceKm: 300,
     driveTime: "about 5 hours 30 minutes",
     pin: "768001",
+    lat: 21.47,
+    lng: 83.97,
     landmarks: ["Hirakud Dam", "Samaleswari Temple", "Sambalpur University"],
     areas: ["Ainthapali", "Budharaja", "Modipara", "Dhanupali", "Burla"],
     intro:
@@ -346,6 +389,8 @@ export const cities: City[] = [
     distanceKm: 330,
     driveTime: "about 6 hours",
     pin: "767001",
+    lat: 20.7,
+    lng: 83.48,
     landmarks: ["Ranipur Jharial", "Harishankar", "Patnagarh Road"],
     areas: ["Town Centre", "Sudpara", "Tikrapara", "Kantabanji Road"],
     intro:
@@ -362,6 +407,8 @@ export const cities: City[] = [
     distanceKm: 380,
     driveTime: "about 7 hours",
     pin: "765001",
+    lat: 19.17,
+    lng: 83.42,
     landmarks: ["Chatikona", "Minajhola", "Rayagada railway station"],
     areas: ["Town Centre", "New Colony", "Gunupur Road", "Therubali"],
     intro:

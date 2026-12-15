@@ -1,64 +1,36 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Outfit } from "next/font/google";
-import Analytics from "@/components/Analytics";
-import JsonLd from "@/components/JsonLd";
-import { site } from "@/data/site";
-import { autoDealerSchema, websiteSchema } from "@/lib/schema";
+import { Inter, Manrope } from "next/font/google";
+import { TrackingScripts } from "@/components/analytics/tracking-scripts";
+import { getActiveTracking } from "@/lib/data/public";
+import { siteUrl } from "@/lib/utils";
 import "./globals.css";
 
-const inter = Inter({
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--font-inter",
-});
-
-const outfit = Outfit({
-  subsets: ["latin"],
-  display: "swap",
-  weight: ["300", "400", "500", "600"],
-  variable: "--font-outfit",
-});
+const inter = Inter({ variable: "--font-inter", subsets: ["latin"], display: "swap" });
+const manrope = Manrope({ variable: "--font-manrope", subsets: ["latin"], weight: ["500", "600", "700", "800"], display: "swap" });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(site.url),
-  title: {
-    default: "Volkswagen Offers in Bhubaneswar | Price, EMI and Test Drive",
-    template: "%s | Volkswagen Bhubaneswar Offers",
-  },
-  description: site.description,
-  applicationName: site.name,
-  authors: [{ name: site.legalName }],
-  creator: site.legalName,
-  publisher: site.legalName,
-  formatDetection: { telephone: true, address: true, email: true },
-  verification: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
-    ? { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION }
-    : undefined,
-  other: {
-    "geo.region": "IN-OR",
-    "geo.placename": "Bhubaneswar",
-    ...(site.geo
-      ? {
-          "geo.position": `${site.geo.latitude};${site.geo.longitude}`,
-          ICBM: `${site.geo.latitude}, ${site.geo.longitude}`,
-        }
-      : {}),
-  },
+  metadataBase: new URL(siteUrl("/")),
+  title: { default: "TATA OSL Future | Authorised TATA Motors Dealer in Kolkata", template: "%s | OSL Future" },
+  description:
+    "TATA OSL Future is an authorised TATA Motors dealer in Kolkata. Explore TATA cars and Tata.ev, book a test drive, request prices and book a service.",
+  applicationName: "TATA OSL Future",
+  formatDetection: { telephone: false },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#001e50",
+  themeColor: "#0a0f1a",
   width: "device-width",
   initialScale: 1,
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const tracking = await getActiveTracking();
   return (
-    <html lang="en-IN" className={`${inter.variable} ${outfit.variable}`}>
-      <body className="antialiased">
-        <JsonLd data={[autoDealerSchema(), websiteSchema()]} />
+    <html lang="en-IN" className={`${inter.variable} ${manrope.variable}`}>
+      {/* Browser extensions (e.g. Grammarly) add attributes to <body> before hydration. */}
+      <body suppressHydrationWarning>
         {children}
-        <Analytics />
+        <TrackingScripts tracking={tracking} />
       </body>
     </html>
   );

@@ -1,125 +1,98 @@
-import Arrow from "@/components/Arrow";
-import Button from "@/components/Button";
-import JsonLd from "@/components/JsonLd";
-import LeadForm from "@/components/LeadForm";
-import PageHero from "@/components/PageHero";
-import Reveal from "@/components/Reveal";
-import SectionHeader from "@/components/SectionHeader";
-import { locations, site, telHref, whatsappHref } from "@/data/site";
-import { breadcrumbSchema } from "@/lib/schema";
-import { buildMetadata } from "@/lib/seo";
+import { Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+import Link from "next/link";
+import { LeadForm } from "@/components/forms/lead-form";
+import { JsonLd } from "@/components/json-ld";
+import { PageHero } from "@/components/ui/section";
+import { getFormOptions, getLocations, getSiteSettings } from "@/lib/data/public";
+import { telHref, whatsappHref } from "@/lib/format";
+import { embedUrl, fullAddress, LOCATION_TYPE_LABELS } from "@/lib/maps";
+import { buildMetadata, dealerJsonLd } from "@/lib/seo";
 
-export const metadata = buildMetadata({
-  title: "Contact Volkswagen Bhubaneswar | Showroom and Service Centre",
-  description:
-    "Call, WhatsApp or visit the Volkswagen sales showroom at Pahal, NH 16, Bhubaneswar, or the authorised service centre at Bhanpur. Offers, on road price, finance and test drives across Odisha.",
-  path: "/contact",
-  keywords: [
-    "volkswagen bhubaneswar contact number",
-    "volkswagen showroom pahal address",
-    "volkswagen service centre bhanpur",
-  ],
-});
+export async function generateMetadata() {
+  return buildMetadata({
+    path: "/contact",
+    title: "Contact TATA OSL Future | TATA Car Dealer in Kolkata",
+    description:
+      "Contact TATA OSL Future: sales +91 91474 16536, service +91 91477 67545, WhatsApp and email, with showrooms across Kolkata and Hooghly.",
+  });
+}
 
-const crumbs = [
-  { name: "Home", path: "/" },
-  { name: "Contact", path: "/contact" },
-];
+/** "919147416536" as "+91 91474 16536", the way the phone numbers are shown. */
+const waNumber = (n: string) => {
+  const d = n.replace(/\D/g, "").slice(-10);
+  return `+91 ${d.slice(0, 5)} ${d.slice(5)}`;
+};
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const [site, locations, options] = await Promise.all([getSiteSettings(), getLocations(), getFormOptions()]);
+  const channels = [
+    site.salesPhone && { icon: Phone, label: "Sales", value: site.salesPhone, href: telHref(site.salesPhone) },
+    site.servicePhone && { icon: Phone, label: "Service", value: site.servicePhone, href: telHref(site.servicePhone) },
+    site.whatsappNumber && { icon: MessageCircle, label: "Sales WhatsApp", value: waNumber(site.whatsappNumber), href: whatsappHref(site.whatsappNumber, site.whatsappGreeting) },
+    site.serviceWhatsappNumber && {
+      icon: MessageCircle,
+      label: "Service WhatsApp",
+      value: waNumber(site.serviceWhatsappNumber),
+      href: whatsappHref(site.serviceWhatsappNumber, "Hello OSL Future, I'd like to book a service for my TATA car."),
+    },
+    site.salesEmail && { icon: Mail, label: "Sales email", value: site.salesEmail, href: `mailto:${site.salesEmail}` },
+    site.serviceEmail && { icon: Mail, label: "Service email", value: site.serviceEmail, href: `mailto:${site.serviceEmail}` },
+  ].filter(Boolean) as { icon: typeof Phone; label: string; value: string; href: string }[];
+
   return (
     <>
-      <JsonLd data={breadcrumbSchema(crumbs)} />
-
-      <PageHero
-        crumbs={crumbs}
-        kicker="Contact"
-        title="Talk to the showroom."
-        lead="Sales and service run from two locations on NH 16. Call for an instant answer on price and availability, or send your requirement on WhatsApp and we will reply with a written quote."
-      >
-        <div className="flex flex-wrap gap-3">
-          <Button href={telHref}>Call {site.phoneDisplay}</Button>
-          <Button
-            href={whatsappHref("Hi, I would like to know the current Volkswagen offers in Bhubaneswar.")}
-            variant="whatsapp"
-          >
-            WhatsApp us
-          </Button>
-        </div>
-      </PageHero>
-
-      <section className="band">
-        <div className="shell grid gap-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(400px,0.9fr)] lg:gap-20">
-          <div>
-            <div className="grid gap-px border border-hairline bg-hairline">
-              {locations.map((location) => (
-                <Reveal key={location.id} className="bg-white p-8 lg:p-10">
-                  <p className="kicker">{location.kind}</p>
-                  <h2 className="mt-5 text-title font-light">{location.name}</h2>
-                  <address className="mt-5 not-italic text-base leading-relaxed text-ink-soft">
-                    {location.street}
-                    <br />
-                    {location.locality}, {location.region} {location.postalCode}
-                  </address>
-                  <dl className="mt-6 grid gap-2 border-t border-hairline pt-6 text-sm">
-                    {location.hours.map((slot) => (
-                      <div key={slot.days} className="flex justify-between gap-6">
-                        <dt className="text-ink-soft">{slot.days}</dt>
-                        <dd className="text-vw-blue">{slot.time}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                  <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-3">
-                    <a href={`tel:${location.phone}`} className="arrow-link text-sm">
-                      {location.phoneDisplay} <Arrow />
-                    </a>
-                    <a href={location.mapsUrl} target="_blank" rel="noopener" className="arrow-link text-sm">
-                      Directions <Arrow />
-                    </a>
-                  </div>
-                </Reveal>
+      <PageHero eyebrow="Contact us" title="We're here to help" subtitle="New cars, test drives, prices, finance or service. Reach us however suits you." />
+      <section className="container-x grid gap-12 py-14 sm:py-20 lg:grid-cols-12">
+        <div className="space-y-10 lg:col-span-5">
+          {channels.length > 0 && (
+            <ul className="grid gap-3">
+              {channels.map((c) => (
+                <li key={c.label}>
+                  <a href={c.href} {...(c.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})} className="flex items-center gap-4 rounded-2xl border border-line p-5 transition-colors hover:border-tata">
+                    <c.icon className="size-5 text-tata" aria-hidden />
+                    <span>
+                      <span className="block text-xs text-muted">{c.label}</span>
+                      <span className="font-display font-bold">{c.value}</span>
+                    </span>
+                  </a>
+                </li>
               ))}
-            </div>
-
-            <Reveal delay={100} className="mt-6 border border-hairline">
-              <iframe
-                title="Volkswagen Bhubaneswar sales showroom at Pahal, NH 16"
-                src={`https://maps.google.com/maps?q=${encodeURIComponent(site.mapEmbedQuery)}&output=embed`}
-                className="h-[360px] w-full border-0"
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-              />
-            </Reveal>
-
-            <p className="mt-6 text-sm text-ink-soft">
-              For corporate and fleet enquiries, email{" "}
-              <a href={`mailto:${site.email}`} className="font-medium text-vw-blue underline underline-offset-4">
-                {site.email}
-              </a>
-              .
-            </p>
+            </ul>
+          )}
+          <div>
+            <h2 className="eyebrow text-ink">Showrooms & workshops</h2>
+            <ul className="mt-4 space-y-5">
+              {locations.map((l) => (
+                <li key={l.slug} className="flex gap-3">
+                  <MapPin className="mt-1 size-4 shrink-0 text-tata" aria-hidden />
+                  <div className="text-sm">
+                    <Link href={`/locations/${l.slug}`} className="font-display font-bold hover:text-tata">{l.name}</Link>
+                    <span className="ml-2 text-xs text-muted">{LOCATION_TYPE_LABELS[l.type]}</span>
+                    <p className="text-muted">{l.addressLine ? fullAddress(l) : `${l.locality}, ${l.city}`}</p>
+                    {l.phone && <a href={telHref(l.phone)} className="font-semibold">{l.phone}</a>}
+                    {l.hours.length > 0 && <p className="text-xs text-muted">{l.hours.map((h) => `${h.days}: ${h.hours}`).join(" · ")}</p>}
+                  </div>
+                </li>
+              ))}
+            </ul>
           </div>
-
-          <Reveal delay={120} id="enquiry">
-            <LeadForm
-              source="contact-page"
-              heading="Request a callback"
-              subheading="Fill this and a Brand Advisor will call you back, usually within the hour during working hours."
-              ctaLabel="Request a callback"
-            />
-          </Reveal>
+        </div>
+        <div id="callback" className="lg:col-span-7">
+          <div className="rounded-[var(--radius-card)] border border-line p-6 shadow-[var(--shadow-card)] sm:p-10">
+            <h2 className="text-2xl font-extrabold">Send us a message</h2>
+            <p className="mt-1 mb-8 text-sm text-muted">We usually call back during business hours.</p>
+            <LeadForm enquiryType="contact" formId="contact-page" options={options} fields={["email", "vehicle", "location", "message"]} openMessage submitLabel="Send Enquiry" />
+          </div>
         </div>
       </section>
-
-      <section className="band-tight bg-mist">
-        <div className="shell">
-          <SectionHeader
-            kicker="Visiting us"
-            title="Planning a showroom visit?"
-            lead="Call ahead and we will keep the variant and colour you want ready for a walkaround, so the trip is not wasted."
-          />
-        </div>
-      </section>
+      {locations[0] && (
+        <section className="container-x pb-20">
+          <div className="overflow-hidden rounded-[var(--radius-card)] border border-line">
+            <iframe title={`Map: ${locations[0].name}`} src={embedUrl(locations[0])} className="h-[380px] w-full" loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
+          </div>
+        </section>
+      )}
+      <JsonLd data={dealerJsonLd(site, locations)} />
     </>
   );
 }

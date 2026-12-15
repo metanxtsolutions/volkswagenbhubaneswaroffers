@@ -1,111 +1,101 @@
-import Link from "next/link";
+import Image from "next/image";
 import { notFound } from "next/navigation";
-import Arrow from "@/components/Arrow";
-import Button from "@/components/Button";
-import JsonLd from "@/components/JsonLd";
-import PageHero from "@/components/PageHero";
-import Reveal from "@/components/Reveal";
-import { articleBySlug, articles, formatArticleDate } from "@/data/news";
-import { absoluteUrl, site } from "@/data/site";
-import { breadcrumbSchema } from "@/lib/schema";
-import { buildMetadata } from "@/lib/seo";
+import { PostCard } from "@/components/content/post-card";
+import { JsonLd } from "@/components/json-ld";
+import { ButtonLink } from "@/components/ui/button";
+import { Breadcrumbs } from "@/components/ui/section";
+import { getPost, getPosts, getVehicleSummaries } from "@/lib/data/public";
+import { formatDate } from "@/lib/format";
+import { markdownToHtml } from "@/lib/markdown";
+import { breadcrumbJsonLd, buildMetadata } from "@/lib/seo";
+import { siteUrl } from "@/lib/utils";
 
-type Params = { params: Promise<{ slug: string }> };
+export const instant = false;
 
-export function generateStaticParams() {
-  return articles.map((article) => ({ slug: article.slug }));
+export async function generateStaticParams() {
+  const posts = await getPosts();
+  return posts.length ? posts.map((p) => ({ slug: p.slug })) : [{ slug: "__none" }];
 }
 
-export async function generateMetadata({ params }: Params) {
+export async function generateMetadata({ params }: PageProps<"/news/[slug]">) {
   const { slug } = await params;
-  const article = articleBySlug(slug);
-  if (!article) return {};
-
-  return buildMetadata({
-    title: article.title,
-    description: article.summary,
-    path: `/news/${article.slug}`,
-  });
+  const p = await getPost(slug);
+  if (!p) return { title: "Article not found", robots: { index: false } };
+  return buildMetadata({ path: `/news/${p.slug}`, title: p.seoTitle || `${p.title} | OSL Future`, description: p.seoDescription || p.excerpt, image: p.coverImage, type: "article" });
 }
 
-export default async function ArticlePage({ params }: Params) {
+export default async function PostPage({ params }: PageProps<"/news/[slug]">) {
   const { slug } = await params;
-  const article = articleBySlug(slug);
-  if (!article) notFound();
-
-  const crumbs = [
-    { name: "Home", path: "/" },
-    { name: "News", path: "/news" },
-    { name: article.title, path: `/news/${article.slug}` },
-  ];
-
-  const related = articles.filter((item) => item.slug !== article.slug).slice(0, 3);
-
-  const articleSchema = {
-    "@context": "https://schema.org",
-    "@type": "Article",
-    headline: article.title,
-    description: article.summary,
-    datePublished: article.date,
-    dateModified: article.date,
-    author: { "@type": "Organization", name: site.legalName },
-    publisher: { "@type": "Organization", name: site.legalName },
-    mainEntityOfPage: absoluteUrl(`/news/${article.slug}`),
-  };
-
+  const [p, all, vehicles] = await Promise.all([getPost(slug), getPosts(), getVehicleSummaries()]);
+  if (!p) notFound();
+  const more = all.filter((x) => x.slug !== p.slug).slice(0, 3);
+  const model = articleModel(p.title, vehicles);
   return (
     <>
-      <JsonLd data={[articleSchema, breadcrumbSchema(crumbs)]} />
-
-      <PageHero
-        crumbs={crumbs}
-        kicker={`${article.category} | ${formatArticleDate(article.date)}`}
-        title={article.title}
-        lead={article.summary}
-      />
-
-      <article className="band">
-        <div className="shell grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,320px)] lg:gap-20">
-          <Reveal className="max-w-2xl">
-            <div className="grid gap-7 text-base leading-relaxed text-ink-soft">
-              {article.body.map((paragraph) => (
-                <p key={paragraph.slice(0, 40)}>{paragraph}</p>
-              ))}
-            </div>
-
-            <div className="mt-12 border-t border-hairline pt-8">
-              <p className="text-sm text-ink-soft">
-                Questions about anything here? Our Brand Advisors will give you a straight answer.
-              </p>
-              <div className="mt-6 flex flex-wrap gap-3">
-                <Button href="/contact">Contact the showroom</Button>
-                <Button href="/book-test-drive" variant="outline">
-                  Book a test drive
-                </Button>
-              </div>
-            </div>
-          </Reveal>
-
-          <Reveal delay={100} as="div">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-faint">More stories</p>
-            <ul className="mt-6 border-t border-hairline">
-              {related.map((item) => (
-                <li key={item.slug} className="border-b border-hairline py-5">
-                  <Link href={`/news/${item.slug}`} className="group block">
-                    <p className="text-[11px] uppercase tracking-[0.14em] text-vw-cyan-deep">{item.category}</p>
-                    <p className="mt-2 text-base font-light text-vw-blue transition-colors group-hover:text-vw-cyan-deep">
-                      {item.title}
-                    </p>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            <Link href="/news" className="arrow-link mt-7 text-sm">
-              All news <Arrow />
-            </Link>
-          </Reveal>
+      <section className="studio-dark pt-28 pb-14 text-white">
+        <div className="container-x max-w-4xl">
+          <Breadcrumbs items={[{ name: "Home", href: "/" }, { name: "News", href: "/news" }, { name: p.title }]} />
+          <p className="eyebrow text-tata-bright">{p.category} · {formatDate(p.publishedAt)}</p>
+          <h1 className="mt-4 font-display text-4xl leading-tight font-extrabold sm:text-5xl">{p.title}</h1>
+          <p className="mt-4 text-lg text-white/70">{p.excerpt}</p>
+        </div>
+      </section>
+      <article className="container-x max-w-3xl py-14 sm:py-20">
+        {p.coverImage && (
+          <div className="relative mb-10 aspect-[16/9] overflow-hidden rounded-[var(--radius-card)]">
+            <Image src={p.coverImage} alt={p.title} fill priority sizes="(min-width: 768px) 768px, 100vw" className="object-cover" />
+          </div>
+        )}
+        <div className="prose-osl" dangerouslySetInnerHTML={{ __html: markdownToHtml(p.content) }} />
+        {p.sourceUrl && (
+          <p className="mt-10 text-xs text-muted">
+            Source: <a href={p.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline">{new URL(p.sourceUrl).hostname}</a>
+          </p>
+        )}
+        <div className="mt-10 flex flex-wrap gap-3 border-t border-line pt-8">
+          {model ? (
+            <>
+              <ButtonLink href={`/test-drive?model=${model.slug}`}>Book a {model.shortName} Test Drive</ButtonLink>
+              <ButtonLink href={`/cars/${model.slug}`} variant="secondary">Explore the {model.shortName}</ButtonLink>
+            </>
+          ) : (
+            <>
+              <ButtonLink href="/test-drive">Book a Test Drive</ButtonLink>
+              <ButtonLink href="/contact#callback" variant="secondary">Talk to us</ButtonLink>
+            </>
+          )}
         </div>
       </article>
+      {more.length > 0 && (
+        <section className="border-t border-line py-14 sm:py-20">
+          <div className="container-x">
+            <h2 className="h-section mb-10">More updates</h2>
+            <div className="grid gap-10 md:grid-cols-3">
+              {more.map((x) => <PostCard key={x.slug} p={x} />)}
+            </div>
+          </div>
+        </section>
+      )}
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "NewsArticle",
+          headline: p.title,
+          description: p.excerpt,
+          datePublished: p.publishedAt,
+          author: { "@type": "Organization", name: p.author },
+          publisher: { "@id": siteUrl("/#dealer") },
+          mainEntityOfPage: siteUrl(`/news/${p.slug}`),
+          ...(p.coverImage ? { image: p.coverImage } : {}),
+        }}
+      />
+      <JsonLd data={breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: "News", path: "/news" }, { name: p.title, path: `/news/${p.slug}` }])} />
     </>
   );
+}
+
+/** The model an article is about, from its title (longest name wins, so "Sierra.ev" beats "Sierra"). */
+function articleModel<T extends { slug: string; shortName: string }>(title: string, vehicles: T[]) {
+  const named = vehicles.filter((v) => new RegExp(`\\b${v.shortName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(title));
+  return named.sort((a, b) => b.shortName.length - a.shortName.length)[0];
 }

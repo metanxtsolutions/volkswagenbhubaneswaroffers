@@ -1,82 +1,39 @@
-import PageHero from "@/components/PageHero";
-import Reveal from "@/components/Reveal";
-import { site } from "@/data/site";
+import { PageHero } from "@/components/ui/section";
+import { getSiteSettings } from "@/lib/data/public";
 import { buildMetadata } from "@/lib/seo";
 
-export const metadata = buildMetadata({
-  title: "Privacy Policy | Volkswagen Bhubaneswar",
-  description:
-    "How Volkswagen Bhubaneswar collects, uses and protects the personal information you share through this website.",
-  path: "/privacy-policy",
-});
+export async function generateMetadata() {
+  return buildMetadata({ path: "/privacy-policy", title: "Privacy Policy | OSL Future", description: "How OSL Future collects, uses and protects the details you share on this website, who we share them with, and how to access or erase your data." });
+}
 
-const crumbs = [
-  { name: "Home", path: "/" },
-  { name: "Privacy policy", path: "/privacy-policy" },
-];
-
-const sections = [
-  {
-    title: "What we collect",
-    body: "When you submit an enquiry form we collect your name, mobile number, city, the model you are interested in and your buying timeline. If you contact us on WhatsApp or by email, we keep that conversation so our team can follow up correctly. We also collect standard analytics data such as pages viewed, device type and the source that brought you to this site.",
-  },
-  {
-    title: "Why we use it",
-    body: "Your details are used to contact you about your enquiry, to share prices, offers and finance options, to arrange a test drive or delivery, and to improve how this website performs. We do not use your data for any purpose you would not reasonably expect from a car enquiry.",
-  },
-  {
-    title: "Who we share it with",
-    body: "We share your details only with our own sales and finance team, and with banks or insurance partners when you ask us to arrange a loan or a policy. We never sell your data or pass it to unrelated third parties for their own marketing.",
-  },
-  {
-    title: "Cookies and tracking",
-    body: "This site uses Google Analytics and advertising tags from Google and Meta to measure how visitors use the site and to report on advertising campaigns. These tools may set cookies in your browser. You can block or delete cookies through your browser settings at any time, and the site will continue to work.",
-  },
-  {
-    title: "How long we keep it",
-    body: "Enquiry records are kept for as long as needed to serve you and to meet our record keeping obligations. If you ask us to delete your details, we remove them from our active systems.",
-  },
-  {
-    title: "Your choices",
-    body: "You can ask us to correct your details, stop contacting you, or delete your record. Write to us at the email address below and we will act on the request. If you have opted in to WhatsApp updates, you can stop them by replying STOP at any time.",
-  },
-  {
-    title: "Security",
-    body: "Enquiry data is transmitted over an encrypted connection and stored with access limited to the staff who need it. No online system can be guaranteed to be perfectly secure, so please avoid sending sensitive financial documents over unsecured channels.",
-  },
-];
-
-export default function PrivacyPage() {
+export default async function PrivacyPage() {
+  const site = await getSiteSettings();
+  const contact = site.salesEmail ? <a href={`mailto:${site.salesEmail}`}>{site.salesEmail}</a> : "our dealership";
   return (
     <>
-      <PageHero crumbs={crumbs} kicker="Legal" title="Privacy policy" lead="How we handle the information you share with us through this website, by phone, on WhatsApp or by email." />
-
-      <section className="band">
-        <div className="shell max-w-3xl">
-          <p className="text-xs text-ink-faint">Last updated: September 2026</p>
-          <div className="mt-12 grid gap-12">
-            {sections.map((section) => (
-              <Reveal key={section.title}>
-                <h2 className="text-title font-light">{section.title}</h2>
-                <p className="mt-4 text-base leading-relaxed text-ink-soft">{section.body}</p>
-              </Reveal>
-            ))}
-
-          <div>
-            <h2 className="text-title font-light">Contact us about privacy</h2>
-            <p className="mt-4 text-base leading-relaxed text-ink-soft">
-              Email{" "}
-              <a href={`mailto:${site.email}`} className="font-medium text-vw-blue underline underline-offset-4">
-                {site.email}
-              </a>{" "}
-              or call{" "}
-              <a href={`tel:${site.phone}`} className="font-medium text-vw-blue underline underline-offset-4">
-                {site.phoneDisplay}
-              </a>
-              . We respond to privacy requests within a reasonable period.
-            </p>
-          </div>
-          </div>
+      <PageHero eyebrow="Legal" title="Privacy policy" />
+      <section className="container-x max-w-3xl py-14">
+        <div className="prose-osl">
+          <p>This policy explains how {site.dealerName} (&ldquo;we&rdquo;) handles personal data submitted through this website, in line with India&apos;s Digital Personal Data Protection Act, 2023.</p>
+          <h2>What we collect</h2>
+          <ul>
+            <li>Details you enter in our forms: name, mobile number, email, vehicle of interest, preferred location, date and time, vehicle registration number and your message.</li>
+            <li>Marketing source information, such as the campaign (UTM) parameters in the link you used to reach us.</li>
+            <li>Technical data: browser type, and a one-way hashed form of your IP address used only to prevent spam.</li>
+          </ul>
+          <h2>Why we use it</h2>
+          <p>To respond to your enquiry, arrange test drives and service appointments, share prices and offers you asked about, and measure which of our marketing channels work. We do not sell your personal data.</p>
+          <h2>Consent and your choices</h2>
+          <p>We contact you only after you tick the consent box on a form. We record when you gave consent and the wording you agreed to. You can withdraw consent, or ask us to access, correct or erase your data, by contacting {contact}.</p>
+          <h2>WhatsApp messages</h2>
+          <p>When you submit a test drive or service request, we may send a confirmation of that request to your mobile number on WhatsApp, and pass your name, number and request to our sales or service team on WhatsApp so they can call you. These messages are sent through Meta&apos;s WhatsApp Business Platform by our messaging service provider, both of which process them on our behalf. We do not send offers or promotions on WhatsApp unless you have separately asked for them.</p>
+          <p>Reply STOP to any of our automatic WhatsApp messages and we will stop sending them; reply START to receive them again. A new enquiry you submit with the consent box ticked may still get its own confirmation.</p>
+          <h2>Cookies and analytics</h2>
+          <p>Where enabled, we use Google Analytics, Google Tag Manager, Google Ads and Meta Pixel to understand website usage and measure campaigns. These services may set cookies in your browser.</p>
+          <h2>Sharing</h2>
+          <p>We may share your enquiry with TATA Motors and with service providers that help us run the website and our customer communication, only for the purposes above.</p>
+          <h2>Retention</h2>
+          <p>We keep enquiry records for as long as needed to serve you and to meet legal obligations, and then delete or anonymise them.</p>
         </div>
       </section>
     </>

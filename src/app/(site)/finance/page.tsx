@@ -1,155 +1,91 @@
-import Button from "@/components/Button";
-import EmiCalculator from "@/components/EmiCalculator";
-import Faqs from "@/components/Faqs";
-import JsonLd from "@/components/JsonLd";
-import LeadForm from "@/components/LeadForm";
-import PageHero from "@/components/PageHero";
-import Reveal from "@/components/Reveal";
-import SectionHeader from "@/components/SectionHeader";
-import { financeFaqs } from "@/data/faqs";
-import { financeDocuments, financePartners, financeProducts } from "@/data/ownership";
-import { site, telHref } from "@/data/site";
-import { breadcrumbSchema, faqSchema } from "@/lib/schema";
-import { buildMetadata } from "@/lib/seo";
+import { Suspense } from "react";
+import { Checklists, EnquiryBand, FaqSection, RelatedLinks, Steps } from "@/components/content/landing";
+import { EmiCalculator, type EmiVehicle } from "@/components/forms/emi-calculator";
+import { JsonLd } from "@/components/json-ld";
+import { ButtonLink } from "@/components/ui/button";
+import { PageHero, SectionHeader } from "@/components/ui/section";
+import { getFormOptions, getSiteSettings, getVehicleSummaries } from "@/lib/data/public";
+import { FINANCE_FAQS } from "@/lib/faqs";
+import { telHref } from "@/lib/format";
+import { breadcrumbJsonLd, buildMetadata, faqJsonLd, serviceJsonLd } from "@/lib/seo";
 
-export const metadata = buildMetadata({
-  title: "Volkswagen Finance and EMI in Bhubaneswar | Car Loan and Volkswagen Secure",
-  description:
-    "Volkswagen car finance in Bhubaneswar: funding up to 90 percent of the on road price, tenure from 1 to 7 years, Volkswagen Secure with assured buy back, plus an EMI calculator and in house finance desk.",
-  path: "/finance",
-  keywords: [
-    "volkswagen emi calculator bhubaneswar",
-    "volkswagen car loan odisha",
-    "volkswagen secure buy back",
-    "volkswagen finance interest rate india",
-  ],
-});
+const DESCRIPTION =
+  "Estimate the EMI on any TATA car or Tata.ev with your own rate and tenure, then let OSL Future help you arrange a car loan in Kolkata.";
 
-const crumbs = [
-  { name: "Home", path: "/" },
-  { name: "Finance", path: "/finance" },
-];
+export async function generateMetadata() {
+  return buildMetadata({ path: "/finance", title: "TATA Car Loan & EMI Calculator, Kolkata | OSL Future", description: DESCRIPTION });
+}
 
-export default function FinancePage() {
+export default async function FinancePage() {
+  const [vehicles, options, site] = await Promise.all([getVehicleSummaries(), getFormOptions(), getSiteSettings()]);
+  const emiVehicles: EmiVehicle[] = vehicles.map((v) => ({ slug: v.slug, name: v.name, startingPrice: v.startingPrice }));
   return (
     <>
-      <JsonLd data={[breadcrumbSchema(crumbs), faqSchema(financeFaqs)]} />
-
       <PageHero
-        crumbs={crumbs}
-        kicker="Purchase and financing"
-        title="Start from the monthly figure, not the sticker."
-        lead="Our finance desk runs your profile past every partner bank and comes back with the best approved rate, the maximum funding available and a tenure that keeps the EMI comfortable."
+        eyebrow="Finance"
+        title="TATA car loans and EMI calculator"
+        subtitle="Work out a monthly instalment for any TATA car or Tata.ev, then let our team help you apply for the loan and handle the paperwork."
       >
         <div className="flex flex-wrap gap-3">
-          <Button href="#calculator">Calculate your EMI</Button>
-          <Button href={telHref} variant="outline">
-            Call {site.phoneDisplay}
-          </Button>
+          <ButtonLink href="#emi" size="lg">Calculate your EMI</ButtonLink>
+          {site.salesPhone && <ButtonLink href={telHref(site.salesPhone)} variant="outline-light" size="lg">Call sales: {site.salesPhone}</ButtonLink>}
         </div>
       </PageHero>
 
-      <section id="calculator" className="band scroll-mt-24">
-        <div className="shell">
-          <SectionHeader
-            kicker="EMI calculator"
-            title="See the monthly number in seconds"
-            lead="Pick a model to load its starting price, then move the sliders. The figure updates as you go."
-          />
-          <Reveal className="mt-14">
-            <EmiCalculator />
-          </Reveal>
-        </div>
+      <section id="emi" className="container-x scroll-mt-20 py-16 sm:py-24">
+        <SectionHeader eyebrow="EMI calculator" title="What will my car loan cost each month?" subtitle="Choose a model or enter a price, then add your down payment, the rate you were quoted and a tenure." />
+        <Suspense fallback={<div className="h-96 rounded-[var(--radius-card)] bg-mist" />}>
+          <EmiCalculator vehicles={emiVehicles} />
+        </Suspense>
       </section>
 
-      <section className="band bg-mist">
-        <div className="shell">
-          <SectionHeader kicker="Finance products" title="Three ways to structure the purchase" />
-          <div className="mt-14 grid gap-px border border-hairline bg-hairline lg:grid-cols-3">
-            {financeProducts.map((product, index) => (
-              <Reveal
-                key={product.title}
-                delay={index * 80}
-                className="bg-white p-8 lg:p-10"
-              >
-                <div id={product.title === "Volkswagen Secure" ? "volkswagen-secure" : undefined} className="scroll-mt-28">
-                  <p className="font-display text-sm font-light text-vw-cyan-deep">0{index + 1}</p>
-                  <h3 className="mt-5 text-title font-light">{product.title}</h3>
-                  <p className="mt-5 text-sm leading-relaxed text-ink-soft">{product.detail}</p>
-                  <ul className="mt-7 grid gap-3 border-t border-hairline pt-6 text-sm text-ink-soft">
-                    {product.points.map((point) => (
-                      <li key={point} className="flex gap-3">
-                        <span aria-hidden className="mt-2 h-px w-4 shrink-0 bg-vw-cyan" />
-                        {point}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
+      <Steps
+        eyebrow="How it works"
+        title="From EMI estimate to delivery"
+        steps={[
+          { title: "Choose your car", text: "Pick the model and variant, and ask us for its on-road price in your area." },
+          { title: "Plan the loan", text: "Decide your down payment and tenure. If you are exchanging a car, its value can go towards the down payment." },
+          { title: "Apply with our help", text: "Our team helps you apply with a bank or finance company and keeps track of the documents." },
+          { title: "Drive home", text: "Once the loan is sanctioned and paid out, we complete the registration and hand over your new TATA." },
+        ]}
+      />
 
-      <section className="band">
-        <div className="shell grid gap-12 lg:grid-cols-2 lg:gap-20">
-          <div>
-            <SectionHeader
-              kicker="Partner banks"
-              title="One application, every lender"
-              lead="Rather than walking into three banks yourself, share your documents once. We compare the offers and tell you which one actually works out cheaper over the full tenure."
-            />
-            <Reveal delay={80} className="mt-10 grid gap-px border border-hairline bg-hairline sm:grid-cols-2">
-              {financePartners.map((partner) => (
-                <p key={partner} className="bg-white px-6 py-5 text-sm text-ink-soft">
-                  {partner}
-                </p>
-              ))}
-            </Reveal>
-            <p className="mt-5 text-xs text-ink-faint">
-              Partner list follows Volkswagen India's published financing partners. Availability and rates depend on
-              your profile and the lender's current policy.
-            </p>
-          </div>
+      <Checklists
+        eyebrow="Documents"
+        title="What lenders usually ask for"
+        subtitle="Each lender sets its own list; these are the documents most commonly needed for a new car loan."
+        lists={[
+          {
+            title: "Salaried",
+            items: ["PAN card and Aadhaar (or another photo ID and address proof)", "Salary slips for the last three months", "Bank statements for the last six months", "Form 16 or income tax returns", "Passport-size photographs"],
+          },
+          {
+            title: "Self-employed or business owner",
+            items: ["PAN card and Aadhaar (or another photo ID and address proof)", "Income tax returns for the last two years", "Bank statements for the last six to twelve months", "Proof of business, such as GST registration or a trade licence", "Passport-size photographs"],
+          },
+        ]}
+      />
 
-          <Reveal delay={120} className="border border-hairline bg-mist p-8 lg:p-10">
-            <h3 className="text-title font-light">What to keep ready</h3>
-            <ul className="mt-7 grid gap-4 text-sm text-ink-soft">
-              {financeDocuments.map((doc) => (
-                <li key={doc} className="flex gap-3 border-b border-hairline pb-4 last:border-b-0">
-                  <span aria-hidden className="mt-2 h-px w-4 shrink-0 bg-vw-cyan" />
-                  {doc}
-                </li>
-              ))}
-            </ul>
-            <p className="mt-7 text-sm leading-relaxed text-ink-soft">
-              Our team collects everything digitally over WhatsApp, so you should not need to visit the showroom before
-              your approval comes through.
-            </p>
-          </Reveal>
-        </div>
-      </section>
+      <EnquiryBand
+        id="finance-enquiry"
+        eyebrow="Loan help"
+        title="Talk to us about finance"
+        text="Tell us the car you want and we will call to discuss the loan amount, tenure and what lenders are offering, along with today's on-road price."
+        form={{ enquiryType: "finance", formId: "finance-page", options, fields: ["vehicle", "location", "email", "message"], locationFilter: "showroom", submitLabel: "Request a Call", messagePlaceholder: "Down payment, tenure, or anything else we should know" }}
+      />
 
-      <section id="enquiry" className="scroll-mt-24 bg-vw-blue text-white">
-        <div className="shell band grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(400px,0.9fr)] lg:gap-20">
-          <SectionHeader
-            tone="light"
-            kicker="Finance desk"
-            title="Get a rate you actually qualify for"
-            lead="Share your requirement and our finance manager will come back with the approved rate, funding percentage and the EMI across two or three tenures."
-          />
-          <Reveal delay={120}>
-            <LeadForm
-              source="finance-page"
-              heading="Request a finance quote"
-              subheading="Tell us the model and we will structure the plan around your monthly budget."
-              ctaLabel="Check my EMI plan"
-            />
-          </Reveal>
-        </div>
-      </section>
+      <FaqSection title="Car loan questions" faqs={FINANCE_FAQS} />
+      <RelatedLinks
+        links={[
+          { href: "/exchange", label: "Exchange your car", text: "Get your current car evaluated and put its value towards the new one." },
+          { href: "/offers", label: "Current offers", text: "Verified, dated offers on TATA cars when they are running." },
+          { href: "/test-drive", label: "Book a test drive", text: "Drive the car before you decide on the loan." },
+        ]}
+      />
 
-      <Faqs faqs={financeFaqs} title="Finance questions" kicker="Good to know" />
+      <JsonLd data={serviceJsonLd({ name: "TATA car finance and loan assistance", serviceType: "Car loan assistance", path: "/finance", description: DESCRIPTION })} />
+      <JsonLd data={faqJsonLd(FINANCE_FAQS)} />
+      <JsonLd data={breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: "Finance", path: "/finance" }])} />
     </>
   );
 }

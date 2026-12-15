@@ -1,67 +1,29 @@
-import PageHero from "@/components/PageHero";
-import Reveal from "@/components/Reveal";
-import { site } from "@/data/site";
+import { PageHero } from "@/components/ui/section";
+import { getSiteSettings } from "@/lib/data/public";
 import { buildMetadata } from "@/lib/seo";
 
-export const metadata = buildMetadata({
-  title: "Terms of Use | Volkswagen Bhubaneswar",
-  description:
-    "Terms that apply to the use of the Volkswagen Bhubaneswar dealership website, including pricing, product information and trademarks.",
-  path: "/terms",
-});
+export async function generateMetadata() {
+  return buildMetadata({ path: "/terms", title: "Terms of Use | OSL Future", description: "Terms for using the OSL Future website: how vehicle prices, specifications and offers are shown, and how enquiries and bookings are handled." });
+}
 
-const crumbs = [
-  { name: "Home", path: "/" },
-  { name: "Terms of use", path: "/terms" },
-];
-
-const sections = [
-  {
-    title: "About this website",
-    body: "This website is operated by an authorised Volkswagen sales partner to share offers and collect enquiries from customers in Bhubaneswar and across Odisha. It is not the official global or national website of Volkswagen AG or Volkswagen India.",
-  },
-  {
-    title: "Prices and offers",
-    body: "All prices, discounts, EMI figures, specifications, colours and availability shown on this site are indicative, apply for a limited period and can change without notice. Ex showroom prices exclude road tax, registration, insurance and accessories. Nothing on this site is an offer capable of acceptance or a guarantee of a particular price.",
-  },
-  {
-    title: "Product information",
-    body: "Vehicle specifications, features and mileage figures are shared in good faith based on information available to us. Manufacturer specifications can change between production batches. Please confirm the exact specification of the variant you are buying before you book.",
-  },
-  {
-    title: "Finance and insurance",
-    body: "Loan approval, interest rates, tenure and insurance premiums are decided by the respective bank, NBFC or insurance company. EMI figures shown by our calculator are illustrative only and are not an approval or a commitment of any kind.",
-  },
-  {
-    title: "Trademarks",
-    body: "Volkswagen, the Volkswagen logo and all model names are trademarks of Volkswagen AG and are used here to describe the vehicles we sell. All other trademarks belong to their respective owners.",
-  },
-  {
-    title: "Limitation of liability",
-    body: "We take care to keep this site accurate, but we do not accept liability for any loss arising from reliance on information published here. Your purchase is governed by the booking form, the invoice and the manufacturer warranty documents, not by this website.",
-  },
-  {
-    title: "Governing law",
-    body: "These terms are governed by the laws of India, and any dispute is subject to the jurisdiction of the courts at Bhubaneswar, Odisha.",
-  },
-];
-
-export default function TermsPage() {
+export default async function TermsPage() {
+  const site = await getSiteSettings();
   return (
     <>
-      <PageHero crumbs={crumbs} kicker="Legal" title="Terms of use" lead="The terms that apply when you use this website." />
-
-      <section className="band">
-        <div className="shell max-w-3xl">
-          <p className="text-xs text-ink-faint">Last updated: September 2026</p>
-          <div className="mt-12 grid gap-12">
-            {sections.map((section) => (
-              <Reveal key={section.title}>
-                <h2 className="text-title font-light">{section.title}</h2>
-                <p className="mt-4 text-base leading-relaxed text-ink-soft">{section.body}</p>
-              </Reveal>
-            ))}
-          </div>
+      <PageHero eyebrow="Legal" title="Terms of use" />
+      <section className="container-x max-w-3xl py-14">
+        <div className="prose-osl">
+          <p>This website is operated by {site.dealerName}, an authorised dealer of TATA Motors passenger vehicles. By using it you agree to these terms.</p>
+          <h2>Product information and prices</h2>
+          <p>Vehicle specifications, features and prices are based on information published by TATA Motors and may change without notice. Prices are ex-showroom unless stated otherwise. Images and illustrations are indicative. Please confirm all details with our sales team before booking.</p>
+          <h2>Offers</h2>
+          <p>Offers are subject to their stated validity, eligibility and terms, and to stock availability. Where an offer here differs from the terms provided at the time of purchase, the terms at purchase apply.</p>
+          <h2>Enquiries and bookings</h2>
+          <p>Submitting a form is a request to be contacted. It does not confirm a booking, test drive, service appointment or price until our team confirms it.</p>
+          <h2>Payments</h2>
+          <p>We never ask for payments through this website or into personal bank accounts. Make payments only at our dealership or through official channels we confirm in writing.</p>
+          <h2>Trademarks</h2>
+          <p>TATA, the TATA logo, Tata.ev and model names are trademarks of their respective owners and are used here by an authorised dealer.</p>
         </div>
       </section>
     </>

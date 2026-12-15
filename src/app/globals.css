@@ -1,192 +1,85 @@
 @import "tailwindcss";
 
 @theme {
-  /* Brand */
-  --color-vw-blue: #001e50;
-  --color-vw-blue-deep: #00173d;
-  --color-vw-blue-soft: #1c3a6e;
-  --color-vw-cyan: #00b0f0;
-  --color-vw-cyan-deep: #0076a8;
+  --color-ink: #0a0f1a;
+  --color-ink-2: #121a2b;
+  --color-ink-3: #1b2538;
+  --color-tata: #1e50a2;
+  --color-tata-bright: #4a7bd0;
+  --color-tata-soft: #e8eef9;
+  --color-ev: #00a99d;
+  --color-ev-bright: #2ad1c3;
+  --color-ev-strong: #007f76; /* behind white text: 4.9:1 contrast (--color-ev is 2.9:1) */
+  --color-ev-soft: #e3f6f4;
+  --color-mist: #f4f6f9;
+  --color-line: #e3e7ee;
+  --color-muted: #5b6474;
+  --color-success: #0f7b4f;
+  --color-danger: #b42318;
+  --color-whatsapp: #25d366;
 
-  /* Neutrals */
-  --color-ink: #0a1c33;
-  --color-ink-soft: #5b6778;
-  --color-ink-faint: #8b95a5;
-  --color-hairline: #dfe4ec;
-  --color-mist: #f3f5f8;
-  --color-mist-deep: #e8edf3;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-manrope), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 
-  --font-display: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --radius-card: 1.25rem;
+  --shadow-card: 0 1px 2px rgb(10 15 26 / 0.04), 0 8px 24px -12px rgb(10 15 26 / 0.12);
+  --shadow-lift: 0 2px 4px rgb(10 15 26 / 0.05), 0 24px 48px -20px rgb(10 15 26 / 0.28);
 
-  /* Fluid type scale, no breakpoint jumps */
-  --text-display: clamp(2.25rem, 1.2rem + 4.4vw, 4.75rem);
-  --text-display--line-height: 1.04;
-  --text-headline: clamp(1.75rem, 1.1rem + 2.6vw, 3.25rem);
-  --text-headline--line-height: 1.1;
-  --text-title: clamp(1.375rem, 1.1rem + 1.1vw, 2rem);
-  --text-title--line-height: 1.2;
-  --text-lead: clamp(1.0625rem, 1rem + 0.35vw, 1.3125rem);
-  --text-lead--line-height: 1.6;
-
-  --ease-out-soft: cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-fade-up: fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
 }
 
 @layer base {
-  html {
-    scroll-behavior: smooth;
-    -webkit-text-size-adjust: 100%;
-  }
-
-  body {
-    background-color: #ffffff;
-    color: var(--color-ink);
-    font-family: var(--font-sans);
-    font-synthesis-weight: none;
-  }
-
-  h1,
-  h2,
-  h3,
-  h4 {
-    font-family: var(--font-display);
-    color: var(--color-vw-blue);
-    letter-spacing: -0.015em;
-    text-wrap: balance;
-  }
-
-  p {
-    text-wrap: pretty;
-  }
-
-  ::selection {
-    background-color: var(--color-vw-blue);
-    color: #ffffff;
-  }
-
-  :focus-visible {
-    outline: 2px solid var(--color-vw-cyan);
-    outline-offset: 3px;
-    border-radius: 2px;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    html {
-      scroll-behavior: auto;
-    }
-
-    *,
-    *::before,
-    *::after {
-      animation-duration: 0.001ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 0.001ms !important;
-    }
-  }
+  html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
+  body { @apply bg-white text-ink font-sans antialiased; text-rendering: optimizeLegibility; }
+  h1, h2, h3, h4 { @apply font-display tracking-tight; text-wrap: balance; }
+  p { text-wrap: pretty; }
+  :focus-visible { @apply outline-2 outline-offset-2 outline-tata-bright; }
+  ::selection { background: var(--color-tata); color: white; }
+  [id] { scroll-margin-top: 6rem; }
 }
 
-/* Page gutter, wider than a typical content site so sections breathe */
-@utility shell {
-  width: 100%;
-  margin-inline: auto;
-  max-width: 88rem;
-  padding-inline: 1.25rem;
-
-  @media (min-width: 768px) {
-    padding-inline: 2.5rem;
+@layer components {
+  .container-x { @apply mx-auto w-full max-w-[1320px] px-5 sm:px-8; }
+  .eyebrow { @apply font-display text-[11px] font-bold uppercase tracking-[0.22em]; }
+  .h-display { @apply font-display text-4xl leading-[1.04] font-extrabold sm:text-5xl lg:text-[64px]; }
+  .h-section { @apply font-display text-3xl leading-[1.1] font-extrabold sm:text-4xl lg:text-[44px]; }
+  .studio-bg {
+    background:
+      radial-gradient(120% 80% at 50% 110%, rgb(255 255 255 / 0.9), transparent 60%),
+      linear-gradient(180deg, #eef1f6 0%, #dfe4ec 100%);
   }
-
-  @media (min-width: 1280px) {
-    padding-inline: 4rem;
+  .studio-dark {
+    background:
+      radial-gradient(90% 70% at 50% 100%, rgb(74 123 208 / 0.22), transparent 60%),
+      radial-gradient(60% 50% at 80% 0%, rgb(30 80 162 / 0.25), transparent 70%),
+      linear-gradient(180deg, #0a0f1a 0%, #0f1727 100%);
   }
-}
-
-/* Vertical rhythm. Sections are spacious by default. */
-@utility band {
-  padding-block: 4.5rem;
-
-  @media (min-width: 768px) {
-    padding-block: 7rem;
+  .studio-ev {
+    background:
+      radial-gradient(90% 70% at 50% 100%, rgb(0 169 157 / 0.25), transparent 60%),
+      radial-gradient(60% 50% at 80% 0%, rgb(42 209 195 / 0.16), transparent 70%),
+      linear-gradient(180deg, #071414 0%, #0b1c1d 100%);
   }
-
-  @media (min-width: 1280px) {
-    padding-block: 8.5rem;
-  }
+  /* Floating WhatsApp button clears the car page action bar while that bar is showing. */
+  html[data-action-bar] .wa-float { bottom: 6rem; }
+  .prose-osl { @apply text-[15px] leading-7 text-ink/80; }
+  .prose-osl h2 { @apply mt-10 mb-3 text-2xl font-extrabold text-ink; }
+  .prose-osl h3 { @apply mt-8 mb-2 text-xl font-bold text-ink; }
+  .prose-osl p { @apply my-4; }
+  .prose-osl ul { @apply my-4 list-disc space-y-1.5 pl-5; }
+  .prose-osl a { @apply font-semibold text-tata underline decoration-tata/30 underline-offset-4 hover:decoration-tata; }
+  .prose-osl strong { @apply font-semibold text-ink; }
+  .prose-osl table { @apply my-6 w-full border-collapse text-sm; }
+  .prose-osl th { @apply border-b border-line py-2 pr-4 text-left font-semibold text-ink; }
+  .prose-osl td { @apply border-b border-line py-2 pr-4; }
+  .prose-osl em { @apply text-muted; }
 }
 
-@utility band-tight {
-  padding-block: 3rem;
-
-  @media (min-width: 768px) {
-    padding-block: 4.5rem;
-  }
-}
-
-/* Small uppercase label that sits above a headline */
-@utility kicker {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.625rem;
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--color-vw-cyan-deep);
-}
-
-@utility kicker-light {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.625rem;
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--color-vw-cyan);
-}
-
-/* Flat card. Hairline edge, no shadow. */
-@utility panel {
-  background-color: #ffffff;
-  border: 1px solid var(--color-hairline);
-}
-
-/* Studio backdrop behind a vehicle */
-@utility stage {
-  background:
-    radial-gradient(120% 80% at 50% 88%, rgba(0, 30, 80, 0.14) 0%, rgba(0, 30, 80, 0) 62%),
-    linear-gradient(180deg, var(--color-mist) 0%, #ffffff 100%);
-}
-
-@utility stage-dark {
-  background:
-    radial-gradient(120% 80% at 50% 90%, rgba(0, 176, 240, 0.22) 0%, rgba(0, 23, 61, 0) 60%),
-    linear-gradient(180deg, var(--color-vw-blue-deep) 0%, var(--color-vw-blue) 100%);
-}
-
-/* Link with an arrow that steps right on hover */
-@utility arrow-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-weight: 500;
-  color: var(--color-vw-blue);
-  transition: color 0.2s ease;
-
-  & svg {
-    transition: transform 0.3s var(--ease-out-soft);
-  }
-
-  &:hover {
-    color: var(--color-vw-cyan-deep);
-  }
-
-  &:hover svg {
-    transform: translateX(4px);
-  }
-}
-
-/* Hairline divider used between list rows */
-@utility rule-top {
-  border-top: 1px solid var(--color-hairline);
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }

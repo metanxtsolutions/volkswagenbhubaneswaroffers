@@ -1,0 +1,1 @@
+ALTER TABLE "vehicles" ADD COLUMN "hero_image_mobile" text;

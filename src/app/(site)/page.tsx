@@ -1,492 +1,350 @@
+import { BadgeCheck, BatteryCharging, CarFront, Handshake, IndianRupee, MapPinned, PhoneCall, ShieldCheck, Wrench } from "lucide-react";
 import Link from "next/link";
-import Arrow from "@/components/Arrow";
-import Button from "@/components/Button";
-import CityGrid from "@/components/CityGrid";
-import Faqs from "@/components/Faqs";
-import JsonLd from "@/components/JsonLd";
-import LeadForm from "@/components/LeadForm";
-import ModelCard from "@/components/ModelCard";
-import ModelVisual from "@/components/ModelVisual";
-import Reveal from "@/components/Reveal";
-import SectionHeader from "@/components/SectionHeader";
-import { articles, formatArticleDate } from "@/data/news";
-import { cities } from "@/data/cities";
-import { generalFaqs } from "@/data/faqs";
-import { modelBySlug, models } from "@/data/models";
-import { offers } from "@/data/offers";
-import { warrantyHeadline } from "@/data/ownership";
-import { locations, site, telHref, whatsappHref } from "@/data/site";
-import { testimonials } from "@/data/testimonials";
-import { faqSchema } from "@/lib/schema";
-import { buildMetadata } from "@/lib/seo";
+import type { ReactNode } from "react";
+import { LocationCard } from "@/components/content/location-card";
+import { OfferCard } from "@/components/content/offer-card";
+import { PostCard } from "@/components/content/post-card";
+import { LeadForm } from "@/components/forms/lead-form";
+import { Hero, type HeroSlide } from "@/components/home/hero";
+import { JsonLd } from "@/components/json-ld";
+import { ButtonLink } from "@/components/ui/button";
+import { Reveal } from "@/components/ui/reveal";
+import { SectionHeader } from "@/components/ui/section";
+import { PriceTag, VehicleCard } from "@/components/vehicle/vehicle-card";
+import { VehicleImage } from "@/components/vehicle/vehicle-image";
+import {
+  getActiveBanners,
+  getFormOptions,
+  getHomepageSettings,
+  getLiveOffers,
+  getLocations,
+  getPosts,
+  getSiteSettings,
+  getTestimonials,
+  getVehicles,
+  getVehicleSummaries,
+} from "@/lib/data/public";
+import { telHref, whatsappHref } from "@/lib/format";
+import { networkAreas, networkCounts } from "@/lib/maps";
+import { buildMetadata, dealerJsonLd, websiteJsonLd } from "@/lib/seo";
+import type { HomepageSection } from "@/lib/settings-types";
 
-export const metadata = buildMetadata({
-  title: "Volkswagen Bhubaneswar | Authorised Dealer, Showroom and Service",
-  description:
-    "Authorised Volkswagen dealer in Bhubaneswar. Explore the Taigun, Virtus, Tayron R-Line, Tiguan R-Line and Golf GTI, book a free test drive, check offers and EMI, and service your Volkswagen across Odisha.",
-  path: "/",
-  keywords: [
-    "volkswagen bhubaneswar",
-    "authorised volkswagen dealer bhubaneswar",
-    "volkswagen showroom odisha",
-    "volkswagen taigun price bhubaneswar",
-    "volkswagen virtus on road price odisha",
-    "volkswagen service centre bhubaneswar",
-  ],
-});
+export async function generateMetadata() {
+  return buildMetadata({
+    path: "/",
+    title: "TATA Showroom in Kolkata | OSL Future, Authorised Dealer",
+    description:
+      "Authorised TATA Motors dealer with 5 showrooms and 4 service centres across Kolkata, North 24 Parganas and Hooghly. Explore cars, prices and test drives.",
+  });
+}
 
-const quickActions = [
-  { label: "Book a test drive", href: "/book-test-drive" },
-  { label: "Current offers", href: "/offers" },
-  { label: "Calculate EMI", href: "/finance" },
-  { label: "Book a service", href: "/service" },
-];
+export default async function HomePage() {
+  const [home, site, banners, vehicles, fullVehicles, offers, locations, posts, testimonials, options] = await Promise.all([
+    getHomepageSettings(),
+    getSiteSettings(),
+    getActiveBanners(),
+    getVehicleSummaries(),
+    getVehicles(),
+    getLiveOffers(),
+    getLocations(),
+    getPosts(3),
+    getTestimonials(),
+    getFormOptions(),
+  ]);
 
-const hero = modelBySlug("volkswagen-taigun") ?? models[0];
-const spotlight = modelBySlug("volkswagen-tayron-r-line") ?? models[2];
+  const bySlug = new Map(fullVehicles.map((v) => [v.slug, v]));
+  const slides: HeroSlide[] = banners.map((b) => {
+    const v = b.vehicleSlug ? bySlug.get(b.vehicleSlug) : undefined;
+    return {
+      id: b.id,
+      eyebrow: b.eyebrow,
+      title: b.title,
+      subtitle: b.subtitle,
+      image: b.image,
+      mobileImage: b.mobileImage,
+      ctaLabel: b.ctaLabel,
+      ctaHref: b.ctaHref,
+      secondaryCtaLabel: b.secondaryCtaLabel,
+      secondaryCtaHref: b.secondaryCtaHref,
+      theme: b.theme,
+      vehicle: v
+        ? { name: v.name, silhouette: v.silhouette, accentColor: v.accentColor, isElectric: v.isElectric, startingPrice: v.startingPrice, priceLabel: v.priceLabel }
+        : null,
+    };
+  });
 
-export default function HomePage() {
-  const latest = articles.slice(0, 3);
+  const featured = vehicles.filter((v) => v.isFeatured).slice(0, 6);
+  const launches = vehicles.filter((v) => v.isNewLaunch).slice(0, 3);
+
+  const render: Record<HomepageSection["key"], (s: HomepageSection) => ReactNode> = {
+    hero: () => <Hero key="hero" headline={home.heroHeadline} subline={home.heroSubline} slides={slides} />,
+
+    quickActions: () => (
+      <section key="quick" className="relative z-10 -mt-px border-b border-line bg-white">
+        <div className="container-x grid grid-cols-2 lg:grid-cols-4">
+          {[
+            { href: "/offers#enquire", icon: IndianRupee, title: "Get On-road Price", text: "Today's price, offers & finance" },
+            { href: "/service#book", icon: Wrench, title: "Book a Service", text: "Maintenance & repairs" },
+            { href: "/contact#callback", icon: PhoneCall, title: "Request a Callback", text: "Prices, finance & exchange" },
+            { href: "/locations", icon: MapPinned, title: "Find a Showroom", text: networkCounts(locations) || "Showrooms & workshops" },
+          ].map((q, n) => (
+            <Link key={q.href} href={q.href} className={`group flex items-center gap-4 py-6 sm:py-8 ${n % 2 ? "pl-4 sm:pl-8" : "pr-4"} ${n > 0 ? "lg:border-l lg:border-line lg:pl-8" : ""}`}>
+              <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-tata-soft text-tata transition-colors group-hover:bg-tata group-hover:text-white">
+                <q.icon className="size-5" aria-hidden />
+              </span>
+              <span>
+                <span className="font-display block text-[15px] font-bold">{q.title}</span>
+                <span className="hidden text-xs text-muted sm:block">{q.text}</span>
+              </span>
+            </Link>
+          ))}
+        </div>
+      </section>
+    ),
+
+    featured: (s) =>
+      featured.length > 0 && (
+        <section key="featured" className="container-x py-20 sm:py-28">
+          <SectionHeader
+            eyebrow={s.eyebrow}
+            title={s.title ?? "Featured models"}
+            subtitle={s.subtitle}
+            action={<ButtonLink href="/cars" variant="secondary">View all {vehicles.length} models</ButtonLink>}
+          />
+          <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+            {featured.map((v, n) => (
+              <Reveal key={v.slug} delay={(n % 3) * 0.08}>
+                <VehicleCard v={v} />
+              </Reveal>
+            ))}
+          </div>
+        </section>
+      ),
+
+    launches: (s) =>
+      launches.length > 0 && (
+        <section key="launches" className="bg-mist py-20 sm:py-28">
+          <div className="container-x">
+            <SectionHeader eyebrow={s.eyebrow} title={s.title ?? "Latest launches"} subtitle={s.subtitle} />
+            <div className="grid gap-6 lg:grid-cols-3">
+              {launches.map((v, n) => (
+                <Reveal key={v.slug} delay={n * 0.08} className={n === 0 ? "lg:col-span-2 lg:row-span-2" : ""}>
+                  <Link href={`/cars/${v.slug}`} className={`group relative flex h-full min-h-[380px] flex-col justify-end overflow-hidden rounded-[var(--radius-card)] p-7 text-white ${v.isElectric ? "studio-ev" : "studio-dark"}`}>
+                    <VehicleImage
+                      vehicle={v}
+                      src={v.cardImage}
+                      fit="contain"
+                      tone="none"
+                      alt={`${v.name}, new launch`}
+                      className={`absolute inset-x-0 top-2 ${n === 0 ? "h-[66%]" : "h-[55%]"}`}
+                      artClassName="transition-transform duration-700 group-hover:scale-[1.04]"
+                      sizes="(min-width: 1024px) 50vw, 100vw"
+                    />
+                    <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-ink/90 to-transparent" />
+                    <div className="relative">
+                      <p className="eyebrow text-tata-bright">New · {v.bodyType}</p>
+                      <p className={`font-display mt-2 font-extrabold ${n === 0 ? "text-4xl" : "text-2xl"}`}>{v.name}</p>
+                      <p className="mt-2 max-w-md text-sm text-white/70">{v.shortDescription}</p>
+                      <div className="mt-5 flex items-end justify-between gap-4">
+                        <PriceTag v={v} tone="dark" />
+                        <span className="font-display text-sm font-bold">Explore →</span>
+                      </div>
+                    </div>
+                  </Link>
+                </Reveal>
+              ))}
+            </div>
+          </div>
+        </section>
+      ),
+
+    offers: (s) => (
+      <section key="offers" className="container-x py-20 sm:py-28">
+        <SectionHeader eyebrow={s.eyebrow} title={s.title ?? "Offers"} subtitle={s.subtitle} action={offers.length > 0 && <ButtonLink href="/offers" variant="secondary">All offers</ButtonLink>} />
+        {offers.length > 0 ? (
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {offers.slice(0, 3).map((o) => (
+              <OfferCard key={o.slug} o={o} />
+            ))}
+          </div>
+        ) : (
+          <div className="grid items-center gap-8 rounded-[var(--radius-card)] studio-dark p-8 text-white sm:p-12 lg:grid-cols-2">
+            <div>
+              <p className="eyebrow text-tata-bright">This month at OSL Future</p>
+              <p className="font-display mt-3 text-3xl font-extrabold">Ask us about current benefits</p>
+              <p className="mt-3 text-white/70">
+                Exchange, finance and corporate schemes change often. We only publish offers that have been verified, so tell us the model you like and we&apos;ll share today&apos;s benefits.
+              </p>
+            </div>
+            <LeadForm enquiryType="offer" formId="home-offers" options={options} fields={["vehicle"]} submitLabel="Get current offers" tone="dark" />
+          </div>
+        )}
+      </section>
+    ),
+
+    whyUs: (s) => (
+      <section key="why" className="studio-dark py-20 text-white sm:py-28">
+        <div className="container-x">
+          <SectionHeader tone="dark" eyebrow={s.eyebrow} title={s.title ?? "Why choose us"} subtitle={s.subtitle} />
+          <div className="grid gap-px overflow-hidden rounded-[var(--radius-card)] bg-white/10 sm:grid-cols-2 lg:grid-cols-3">
+            {[
+              { icon: BadgeCheck, title: "Authorised TATA Motors dealer", text: "Buy and service your TATA through an authorised dealership, with manufacturer-backed warranty and support." },
+              { icon: CarFront, title: "The complete line-up", text: `All ${vehicles.length} current TATA and Tata.ev passenger models in one place, from hatchbacks to flagship SUVs.` },
+              { icon: BatteryCharging, title: "Tata.ev guidance", text: "Help with range, charging at home and on the road, and battery warranty terms before you decide." },
+              { icon: Handshake, title: "Finance & exchange help", text: "Get your current car evaluated and compare finance options during one conversation." },
+              { icon: Wrench, title: "Showrooms + workshops", text: `${locations.length} OSL Future locations across ${networkAreas(locations)} for sales and after-sales.` },
+              { icon: ShieldCheck, title: "Transparent information", text: "Prices and specifications come from TATA Motors' own published information, with sources and dates." },
+            ].map((f) => (
+              <div key={f.title} className="bg-ink p-8">
+                <f.icon className="size-7 text-tata-bright" aria-hidden />
+                <h3 className="mt-5 text-xl font-extrabold">{f.title}</h3>
+                <p className="mt-2 text-sm leading-6 text-white/60">{f.text}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    ),
+
+    dasWeltAuto: (s) => (
+      <section key="dasWeltAuto" className="py-20 sm:py-28">
+        <div className="container-x">
+          <p className="eyebrow">{s.eyebrow}</p>
+          <h2 className="h-section mt-3">{s.title ?? "Das WeltAuto certified pre-owned"}</h2>
+          <p className="mt-4 max-w-xl">Every certified car passes a multi-point inspection and carries a warranty through the authorised network.</p>
+          <div className="mt-6">
+            <ButtonLink href="/used-cars">Explore Das WeltAuto</ButtonLink>
+          </div>
+        </div>
+      </section>
+    ),
+
+    locations: (s) => {
+      // Showrooms get full cards; the workshops share one card so the section stays two rows tall.
+      const showrooms = locations.filter((l) => l.type !== "workshop");
+      const workshops = locations.filter((l) => l.type === "workshop");
+      return (
+        locations.length > 0 && (
+          <section key="locations" className="container-x py-20 sm:py-28">
+            <SectionHeader eyebrow={s.eyebrow} title={s.title ?? "Locations"} subtitle={s.subtitle} action={<ButtonLink href="/locations" variant="secondary">All {locations.length} locations</ButtonLink>} />
+            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {showrooms.map((l) => (
+                <LocationCard key={l.slug} l={l} fallbackPhone={site.salesPhone} />
+              ))}
+              {workshops.length > 0 && (
+                <article className="studio-dark flex h-full flex-col rounded-[var(--radius-card)] p-6 text-white sm:p-7">
+                  <span className="w-fit rounded-full bg-white/10 px-3 py-1 text-[10px] font-bold tracking-[0.14em] uppercase">Service</span>
+                  <h3 className="mt-4 text-2xl font-extrabold">{workshops.length} service workshops</h3>
+                  <ul className="mt-5 space-y-3 text-sm">
+                    {workshops.map((w) => {
+                      const place = w.name.replace(/^TATA Workshop, /, "");
+                      return (
+                        <li key={w.slug}>
+                          <Link href={`/locations/${w.slug}`} className="flex items-start gap-3 text-white/85 hover:text-white">
+                            <Wrench className="mt-0.5 size-4 shrink-0 text-tata-bright" aria-hidden />
+                            <span>
+                              {place} <span className="text-white/50">· {w.locality && w.locality !== place ? w.locality : w.city}</span>
+                            </span>
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                  {site.servicePhone && (
+                    <a href={telHref(site.servicePhone)} className="mt-5 flex items-center gap-3 text-sm font-semibold hover:underline">
+                      <PhoneCall className="size-4 text-tata-bright" aria-hidden /> Service: {site.servicePhone}
+                    </a>
+                  )}
+                  <div className="mt-auto pt-6">
+                    <ButtonLink href="/service#book" variant="light" size="sm">Book a Service</ButtonLink>
+                  </div>
+                </article>
+              )}
+            </div>
+          </section>
+        )
+      );
+    },
+
+    testDrive: (s) => (
+      <section key="testdrive" className="bg-mist py-20 sm:py-28">
+        <div className="container-x grid gap-12 lg:grid-cols-2">
+          <div>
+            <p className="eyebrow text-tata">{s.eyebrow}</p>
+            <h2 className="h-section mt-3">{s.title ?? "Book a test drive"}</h2>
+            <p className="mt-4 max-w-md text-muted">Choose your TATA, pick a time that works, and our team will have it ready. It takes under a minute.</p>
+            <ul className="mt-8 space-y-4 text-[15px]">
+              {["Every current TATA and Tata.ev model", "Weekday or weekend slots", "Confirmation call from our sales team"].map((t) => (
+                <li key={t} className="flex gap-3"><BadgeCheck className="size-5 text-tata" aria-hidden /> {t}</li>
+              ))}
+            </ul>
+          </div>
+          <div className="rounded-[var(--radius-card)] bg-white p-6 shadow-[var(--shadow-card)] sm:p-8">
+            <LeadForm enquiryType="test_drive" formId="home-td" options={options} fields={["vehicle", "location", "date", "time"]} locationFilter="showroom" submitLabel="Book Test Drive" />
+          </div>
+        </div>
+      </section>
+    ),
+
+    testimonials: (s) =>
+      testimonials.length > 0 && (
+        <section key="testimonials" className="container-x py-20 sm:py-28">
+          <SectionHeader eyebrow={s.eyebrow} title={s.title ?? "Testimonials"} subtitle={s.subtitle} />
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {testimonials.map((t) => (
+              <figure key={t.id} className="flex h-full flex-col rounded-[var(--radius-card)] border border-line p-7">
+                {t.rating && <p className="text-tata" aria-label={`${t.rating} out of 5`}>{"★".repeat(t.rating)}<span className="text-line">{"★".repeat(5 - t.rating)}</span></p>}
+                <blockquote className="mt-4 flex-1 text-[15px] leading-7 text-ink/80">&ldquo;{t.quote}&rdquo;</blockquote>
+                <figcaption className="mt-6 border-t border-line pt-4 text-sm">
+                  <strong className="font-display">{t.customerName}</strong>
+                  <span className="text-muted">{[t.vehicle, t.locality].filter(Boolean).map((x) => ` · ${x}`)}</span>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </section>
+      ),
+
+    news: (s) =>
+      posts.length > 0 && (
+        <section key="news" className="border-t border-line py-20 sm:py-28">
+          <div className="container-x">
+            <SectionHeader eyebrow={s.eyebrow} title={s.title ?? "News"} subtitle={s.subtitle} action={<ButtonLink href="/news" variant="secondary">All news</ButtonLink>} />
+            <div className="grid gap-10 md:grid-cols-3">
+              {posts.map((p) => (
+                <PostCard key={p.slug} p={p} />
+              ))}
+            </div>
+          </div>
+        </section>
+      ),
+
+    contact: (s) => (
+      <section key="contact" id="callback" className="studio-dark py-20 text-white sm:py-28">
+        <div className="container-x grid gap-12 lg:grid-cols-2">
+          <div>
+            <p className="eyebrow text-tata-bright">{s.eyebrow}</p>
+            <h2 className="h-section mt-3">{s.title ?? "Contact us"}</h2>
+            <p className="mt-4 max-w-md text-white/70">Ask about prices, availability, finance, exchange or servicing. Leave your number and we&apos;ll call you.</p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              {site.salesPhone && <ButtonLink href={telHref(site.salesPhone)} variant="light">Call {site.salesPhone}</ButtonLink>}
+              {site.whatsappNumber && <ButtonLink href={whatsappHref(site.whatsappNumber, site.whatsappGreeting)} variant="whatsapp">WhatsApp us</ButtonLink>}
+              <ButtonLink href="/contact" variant="outline-light">Contact page</ButtonLink>
+            </div>
+          </div>
+          <div className="rounded-[var(--radius-card)] border border-white/10 bg-white/[0.04] p-6 sm:p-8">
+            <LeadForm enquiryType="callback" formId="home-callback" options={options} fields={["vehicle", "message"]} submitLabel="Request a Callback" tone="dark" />
+          </div>
+        </div>
+      </section>
+    ),
+  };
 
   return (
     <>
-      <JsonLd data={faqSchema(generalFaqs)} />
-
-      {/* Hero: the vehicle carries the page, text stays out of its way */}
-      <section className="stage-dark relative overflow-hidden text-white">
-        <div className="shell relative grid items-center gap-12 pb-0 pt-14 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:pt-20">
-          <Reveal className="relative z-10 pb-12 lg:pb-28">
-            <p className="kicker-light">Authorised Volkswagen dealer, Bhubaneswar</p>
-            <h1 className="mt-6 text-display font-extralight text-white">
-              German engineering,
-              <br />
-              delivered across Odisha.
-            </h1>
-            <p className="mt-7 max-w-xl text-lead font-light text-white/70">
-              Sales at Pahal, service at Bhanpur, and a free test drive brought to your door. Explore the full
-              Volkswagen range with transparent on road pricing and finance arranged in house.
-            </p>
-
-            <div className="mt-10 flex flex-wrap gap-3">
-              <Button href="/book-test-drive" size="lg">
-                Book a test drive
-              </Button>
-              <Button href="/models" variant="light" size="lg">
-                Explore the range
-              </Button>
-            </div>
-
-            <dl className="mt-12 grid max-w-lg grid-cols-3 gap-6 border-t border-white/15 pt-8">
-              <div>
-                <dt className="text-[11px] uppercase tracking-[0.14em] text-white/50">Warranty</dt>
-                <dd className="mt-2 font-display text-xl font-light">{warrantyHeadline.years}</dd>
-                <dd className="text-xs text-white/50">or {warrantyHeadline.distance}</dd>
-              </div>
-              <div>
-                <dt className="text-[11px] uppercase tracking-[0.14em] text-white/50">Free services</dt>
-                <dd className="mt-2 font-display text-xl font-light">3</dd>
-                <dd className="text-xs text-white/50">with roadside cover</dd>
-              </div>
-              <div>
-                <dt className="text-[11px] uppercase tracking-[0.14em] text-white/50">We deliver to</dt>
-                <dd className="mt-2 font-display text-xl font-light">{cities.length}</dd>
-                <dd className="text-xs text-white/50">Odisha towns</dd>
-              </div>
-            </dl>
-          </Reveal>
-
-          <Reveal delay={120} className="relative lg:pb-16">
-            {/* Vehicle slot, 16:9. Official photography drops in here. */}
-            <ModelVisual
-              model={hero}
-              priority
-              reflection
-              sizes="(max-width: 1024px) 92vw, 640px"
-              className="aspect-[16/9] w-full"
-            />
-            <p className="mt-2 text-center text-xs text-white/45 lg:text-right">
-              {hero.fullName} | from {hero.priceFrom} ex showroom
-            </p>
-          </Reveal>
-        </div>
-
-        {/* Quick actions, the dealer utility row */}
-        <div className="relative z-10 border-t border-white/15 bg-white/[0.04] backdrop-blur-sm">
-          <div className="shell grid grid-cols-2 divide-x divide-white/10 lg:grid-cols-4">
-            {quickActions.map((action) => (
-              <Link
-                key={action.href}
-                href={action.href}
-                className="group flex items-center justify-between gap-3 px-2 py-5 text-sm text-white/80 transition-colors first:pl-0 hover:text-white lg:px-6"
-              >
-                {action.label}
-                <Arrow className="shrink-0 text-vw-cyan transition-transform duration-300 group-hover:translate-x-1" />
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* The range */}
-      <section className="band">
-        <div className="shell">
-          <div className="flex flex-wrap items-end justify-between gap-6">
-            <SectionHeader
-              kicker="The range"
-              title="Five ways into a Volkswagen"
-              lead="Every model sold here runs a turbocharged TSI petrol engine and is built on a body shell engineered for crash protection. Prices are indicative ex showroom figures for Bhubaneswar."
-            />
-            <Reveal>
-              <Link href="/models" className="arrow-link text-sm">
-                Compare all models <Arrow />
-              </Link>
-            </Reveal>
-          </div>
-
-          <div className="mt-14 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-            {models.map((model, index) => (
-              <Reveal key={model.slug} delay={index * 70}>
-                <ModelCard model={model} priority={index < 2} />
-              </Reveal>
-            ))}
-
-            <Reveal delay={models.length * 70}>
-              <div className="flex h-full flex-col justify-between border border-hairline bg-mist p-8">
-                <div>
-                  <p className="kicker">Not sure yet</p>
-                  <h3 className="mt-5 text-title font-light">Let a Brand Advisor help you shortlist</h3>
-                  <p className="mt-4 text-sm leading-relaxed text-ink-soft">
-                    Tell us how you drive, who travels with you and what you want to spend each month. We will put two
-                    or three variants in front of you, with the real on road price for each.
-                  </p>
-                </div>
-                <Link href="/contact" className="arrow-link mt-8 text-sm">
-                  Talk to us <Arrow />
-                </Link>
-              </div>
-            </Reveal>
-          </div>
-        </div>
-      </section>
-
-      {/* Spotlight: one model, given room */}
-      <section className="stage border-y border-hairline">
-        <div className="shell grid items-center gap-12 py-16 lg:grid-cols-2 lg:py-24">
-          <Reveal>
-            <ModelVisual
-              model={spotlight}
-              reflection
-              sizes="(max-width: 1024px) 92vw, 620px"
-              className="aspect-[16/9] w-full"
-            />
-          </Reveal>
-          <Reveal delay={100}>
-            <p className="kicker">{spotlight.badge ?? "In focus"}</p>
-            <h2 className="mt-5 text-headline font-light">{spotlight.fullName}</h2>
-            <p className="mt-5 text-lead font-light text-ink-soft">{spotlight.strapline}</p>
-            <p className="mt-5 text-base leading-relaxed text-ink-soft">{spotlight.intro}</p>
-
-            <dl className="mt-9 grid grid-cols-2 gap-x-8 gap-y-6 border-t border-hairline pt-8 sm:grid-cols-4">
-              {[
-                { label: "From", value: spotlight.priceFrom },
-                { label: "Power", value: spotlight.power.split(" and ")[0] },
-                { label: "Drive", value: "4MOTION" },
-                { label: "Seats", value: `${spotlight.seating}` },
-              ].map((item) => (
-                <div key={item.label}>
-                  <dt className="text-[11px] uppercase tracking-[0.14em] text-ink-faint">{item.label}</dt>
-                  <dd className="mt-2 font-display text-lg font-light text-vw-blue">{item.value}</dd>
-                </div>
-              ))}
-            </dl>
-
-            <div className="mt-9 flex flex-wrap gap-3">
-              <Button href={`/models/${spotlight.slug}`}>Explore the {spotlight.name}</Button>
-              <Button href={`/book-test-drive?model=${spotlight.slug}`} variant="outline">
-                Book a test drive
-              </Button>
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* Offers */}
-      <section className="band">
-        <div className="shell">
-          <SectionHeader
-            kicker="Running scheme"
-            title="Offers live this month"
-            lead="Most benefits stack, so the saving on your chosen variant is usually higher than any single line here. We confirm the exact figure in writing before you book."
-          />
-          <div className="mt-14 grid gap-px border border-hairline bg-hairline md:grid-cols-2 xl:grid-cols-3">
-            {offers.map((offer, index) => (
-              <Reveal key={offer.id} delay={index * 60} className="bg-white p-8 lg:p-10">
-                <p className="text-[11px] uppercase tracking-[0.14em] text-ink-faint">{offer.title}</p>
-                <p className="mt-4 font-display text-2xl font-light text-vw-blue">{offer.value}</p>
-                <p className="mt-4 text-sm leading-relaxed text-ink-soft">{offer.detail}</p>
-              </Reveal>
-            ))}
-          </div>
-          <Reveal className="mt-10 flex flex-wrap items-center justify-between gap-4">
-            <p className="text-xs text-ink-faint">{site.offerValidity}</p>
-            <Link href="/offers" className="arrow-link text-sm">
-              See all offers and how they apply <Arrow />
-            </Link>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* Ownership and service */}
-      <section className="bg-vw-blue text-white">
-        <div className="shell band">
-          <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-20">
-            <SectionHeader
-              tone="light"
-              kicker="Owning a Volkswagen"
-              title="The part that starts after delivery"
-              lead="Every new Volkswagen carries four years or 1,00,000 km of warranty, three free services and four years of roadside assistance. Our workshop at Bhanpur handles the rest."
-            />
-
-            <Reveal delay={100}>
-              <dl className="grid gap-px bg-white/15">
-                {[
-                  { term: "Standard warranty", detail: `${warrantyHeadline.years} or ${warrantyHeadline.distance}` },
-                  { term: "Free services", detail: warrantyHeadline.freeServices },
-                  { term: "Roadside assistance", detail: `${warrantyHeadline.roadside}, 24x7 across India` },
-                  { term: "Service Value Package", detail: "Prepaid maintenance at today's prices" },
-                  { term: "Genuine parts", detail: "100 percent genuine, warranty safe" },
-                ].map((row) => (
-                  <div key={row.term} className="flex flex-wrap items-baseline justify-between gap-4 bg-vw-blue py-5">
-                    <dt className="text-sm text-white/60">{row.term}</dt>
-                    <dd className="font-display text-lg font-light">{row.detail}</dd>
-                  </div>
-                ))}
-              </dl>
-              <div className="mt-10 flex flex-wrap gap-3">
-                <Button href="/service" variant="light">
-                  Service and maintenance
-                </Button>
-                <Button href="/accessories" variant="light">
-                  Genuine accessories
-                </Button>
-              </div>
-            </Reveal>
-          </div>
-        </div>
-      </section>
-
-      {/* Finance */}
-      <section className="band">
-        <div className="shell grid gap-12 lg:grid-cols-2 lg:gap-20">
-          <div>
-            <SectionHeader
-              kicker="Purchase and financing"
-              title="Work backwards from the monthly figure"
-              lead="Tell us what you want to pay each month and we will find the structure that gets you there, across our partner banks and Volkswagen Secure."
-            />
-            <Reveal delay={80} className="mt-10 flex flex-wrap gap-3">
-              <Button href="/finance">Open the EMI calculator</Button>
-              <Button href="/finance#volkswagen-secure" variant="outline">
-                About Volkswagen Secure
-              </Button>
-            </Reveal>
-          </div>
-
-          <Reveal delay={120}>
-            <div className="grid gap-px border border-hairline bg-hairline sm:grid-cols-2">
-              {[
-                { label: "Funding up to", value: "90%", note: "of the on road price" },
-                { label: "Tenure", value: "1 to 7 years", note: "structured to your cash flow" },
-                { label: "Buy back assured", value: "Up to 55%", note: "with Volkswagen Secure" },
-                { label: "Lower monthly outgo", value: "Up to 35%", note: "against a standard loan" },
-              ].map((item) => (
-                <div key={item.label} className="bg-white p-8">
-                  <p className="text-[11px] uppercase tracking-[0.14em] text-ink-faint">{item.label}</p>
-                  <p className="mt-4 font-display text-3xl font-extralight text-vw-blue">{item.value}</p>
-                  <p className="mt-2 text-sm text-ink-soft">{item.note}</p>
-                </div>
-              ))}
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* Dealership */}
-      <section className="stage border-y border-hairline">
-        <div className="shell band">
-          <SectionHeader
-            kicker="Your dealership"
-            title="Two addresses on NH 16"
-            lead="Sales at Pahal, service at Bhanpur. Both staffed by Volkswagen trained teams, both on the highway, both easy to reach from Bhubaneswar and Cuttack."
-          />
-
-          <div className="mt-14 grid gap-px border border-hairline bg-hairline lg:grid-cols-2">
-            {locations.map((location, index) => (
-              <Reveal key={location.id} delay={index * 90} className="bg-white p-8 lg:p-12">
-                <p className="kicker">{location.kind}</p>
-                <h3 className="mt-5 text-title font-light">{location.name}</h3>
-                <address className="mt-5 not-italic text-base leading-relaxed text-ink-soft">
-                  {location.street}
-                  <br />
-                  {location.locality}, {location.region} {location.postalCode}
-                </address>
-                <dl className="mt-6 grid gap-2 border-t border-hairline pt-6 text-sm">
-                  {location.hours.map((slot) => (
-                    <div key={slot.days} className="flex justify-between gap-6">
-                      <dt className="text-ink-soft">{slot.days}</dt>
-                      <dd className="text-vw-blue">{slot.time}</dd>
-                    </div>
-                  ))}
-                </dl>
-                <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
-                  <a href={`tel:${location.phone}`} className="arrow-link text-sm">
-                    {location.phoneDisplay} <Arrow />
-                  </a>
-                  <a href={location.mapsUrl} target="_blank" rel="noopener" className="arrow-link text-sm">
-                    Directions <Arrow />
-                  </a>
-                </div>
-              </Reveal>
-            ))}
-          </div>
-
-          <Reveal className="mt-10">
-            <Link href="/dealership" className="arrow-link text-sm">
-              About the dealership <Arrow />
-            </Link>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* Das WeltAuto */}
-      <section className="band">
-        <div className="shell grid items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-20">
-          <SectionHeader
-            kicker="Das WeltAuto"
-            title="Certified pre owned, without the guesswork"
-            lead="Every certified car passes a multi point inspection, carries verified history and comes with a warranty and roadside assistance through the authorised network."
-          />
-          <Reveal delay={100}>
-            <div className="grid gap-px border border-hairline bg-hairline sm:grid-cols-2">
-              {[
-                "Multi point inspection before certification",
-                "Service history and odometer verified",
-                "Warranty and roadside assistance included",
-                "Exchange valued and finance arranged in house",
-              ].map((point) => (
-                <p key={point} className="bg-white p-7 text-sm leading-relaxed text-ink-soft">
-                  {point}
-                </p>
-              ))}
-            </div>
-            <Link href="/used-cars" className="arrow-link mt-8 text-sm">
-              Explore Das WeltAuto <Arrow />
-            </Link>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* Odisha reach */}
-      <section className="border-t border-hairline bg-mist">
-        <div className="shell band">
-          <SectionHeader
-            kicker="Across Odisha"
-            title="We deliver well beyond Bhubaneswar"
-            lead="Booking, finance, documentation and delivery can all be completed without you travelling to the capital."
-          />
-          <Reveal className="mt-14">
-            <CityGrid limit={12} />
-          </Reveal>
-          <Reveal className="mt-10">
-            <Link href="/volkswagen-showroom" className="arrow-link text-sm">
-              All {cities.length} locations <Arrow />
-            </Link>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* Reviews */}
-      <section className="band">
-        <div className="shell">
-          <SectionHeader kicker="Owners" title="What people tell us after delivery" />
-          <div className="mt-14 grid gap-px border border-hairline bg-hairline md:grid-cols-2 xl:grid-cols-4">
-            {testimonials.map((item, index) => (
-              <Reveal key={item.name} delay={index * 60} className="flex flex-col bg-white p-8">
-                <div className="text-sm tracking-[0.2em] text-vw-cyan-deep" aria-label={`${item.rating} out of 5`}>
-                  {"★".repeat(item.rating)}
-                </div>
-                <blockquote className="mt-5 flex-1 text-sm leading-relaxed text-ink-soft">{item.quote}</blockquote>
-                <figcaption className="mt-6 border-t border-hairline pt-4 text-sm">
-                  <span className="text-vw-blue">{item.name}</span>
-                  <span className="mt-1 block text-xs text-ink-faint">
-                    {item.city} | {item.model}
-                  </span>
-                </figcaption>
-              </Reveal>
-            ))}
-          </div>
-          <Reveal className="mt-10">
-            <Link href="/reviews" className="arrow-link text-sm">
-              Read more owner stories <Arrow />
-            </Link>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* News */}
-      <section className="border-t border-hairline bg-mist">
-        <div className="shell band">
-          <SectionHeader kicker="News and campaigns" title="What is happening at the showroom" />
-          <div className="mt-14 grid gap-px border border-hairline bg-hairline lg:grid-cols-3">
-            {latest.map((article, index) => (
-              <Reveal key={article.slug} delay={index * 70} className="bg-white p-8 lg:p-10">
-                <p className="text-[11px] uppercase tracking-[0.14em] text-vw-cyan-deep">{article.category}</p>
-                <h3 className="mt-5 text-title font-light">
-                  <Link href={`/news/${article.slug}`} className="transition-colors hover:text-vw-cyan-deep">
-                    {article.title}
-                  </Link>
-                </h3>
-                <p className="mt-4 text-sm leading-relaxed text-ink-soft">{article.summary}</p>
-                <p className="mt-6 text-xs text-ink-faint">
-                  {formatArticleDate(article.date)} | {article.readMinutes} min read
-                </p>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Enquiry */}
-      <section id="enquiry" className="scroll-mt-24 bg-vw-blue text-white">
-        <div className="shell band grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(400px,0.9fr)] lg:gap-20">
-          <div>
-            <SectionHeader
-              tone="light"
-              kicker="Enquire"
-              title="Get your on road price in writing"
-              lead="Share the model you have in mind. A Brand Advisor will send the full breakup of ex showroom price, Odisha registration, insurance and the running benefit, along with EMI options."
-            />
-            <Reveal delay={80} className="mt-10 flex flex-wrap gap-3">
-              <Button href={telHref} variant="light">
-                Call {site.phoneDisplay}
-              </Button>
-              <Button href={whatsappHref("Hi, I would like the on road price for a Volkswagen in Bhubaneswar.")} variant="whatsapp">
-                WhatsApp us
-              </Button>
-            </Reveal>
-          </div>
-          <Reveal delay={140}>
-            <LeadForm
-              source="home-enquiry"
-              heading="Request a callback"
-              subheading="We reply within working hours, usually inside the hour."
-              ctaLabel="Send my enquiry"
-            />
-          </Reveal>
-        </div>
-      </section>
-
-      <Faqs faqs={generalFaqs} subtitle="The questions our Bhubaneswar and Odisha customers ask most often." />
+      {home.sections.filter((s) => s.enabled).map((s) => render[s.key]?.(s))}
+      <JsonLd data={dealerJsonLd(site, locations)} />
+      <JsonLd data={websiteJsonLd(site)} />
     </>
   );
 }

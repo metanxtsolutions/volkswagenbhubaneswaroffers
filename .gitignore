@@ -45,3 +45,6 @@ next-env.d.ts
 /public/uploads/
 !.env.example
 .claude/settings.local.json
+
+# Parallel agent worktrees (never committed)
+/.claude/worktrees/

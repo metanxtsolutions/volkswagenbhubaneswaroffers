@@ -7,7 +7,7 @@ type TrackingWindow = Window & {
   dataLayer?: Dict[];
   gtag?: (...args: unknown[]) => void;
   fbq?: (...args: unknown[]) => void;
-  __OSL_TRACKING__?: { googleAdsId?: string; googleAdsLabels?: Record<string, string> };
+  __VWB_TRACKING__?: { googleAdsId?: string; googleAdsLabels?: Record<string, string> };
 };
 
 const w = () => (typeof window === "undefined" ? null : (window as TrackingWindow));
@@ -33,7 +33,7 @@ export function trackLead(enquiryType: string, details: { leadCode: string; vehi
   win.fbq?.("track", "Lead", { content_name: details.vehicle ?? enquiryType, content_category: enquiryType }, meta);
   if (enquiryType === "test_drive") win.fbq?.("track", "Schedule", {}, meta);
 
-  const cfg = win.__OSL_TRACKING__;
+  const cfg = win.__VWB_TRACKING__;
   const label = cfg?.googleAdsLabels?.[enquiryType] || cfg?.googleAdsLabels?.default;
   if (cfg?.googleAdsId && label) {
     win.gtag?.("event", "conversion", { send_to: `${cfg.googleAdsId}/${label}`, transaction_id: details.leadCode });
@@ -41,7 +41,7 @@ export function trackLead(enquiryType: string, details: { leadCode: string; vehi
 }
 
 /** Links that lead to an enquiry: booking pages and the in-page form anchors. */
-const CTA_HREF = /^\/(test-drive|contact|service#book|offers#)|#(enquire|test-drive|price|callback|book|ev-enquiry)$/;
+const CTA_HREF = /^\/(test-drive|contact|service#book|offers#|used-cars#)|#(enquire|test-drive|price|callback|book|used-car)$/;
 
 /** Where on the page a click happened: an explicit data-cta-location, else header, footer or the enclosing section. */
 function clickLocation(el: Element) {
@@ -70,7 +70,7 @@ export function trackClicks(e: MouseEvent) {
   }
 }
 
-const ATTR_KEY = "osl_attr";
+const ATTR_KEY = "vwb_attr";
 
 /**
  * Records how the visitor arrived (ad click, tagged link or another website) on every page load. The visitor's first

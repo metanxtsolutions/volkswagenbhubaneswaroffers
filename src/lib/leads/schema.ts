@@ -79,7 +79,7 @@ export const leadInputSchema = z
 export type LeadInput = z.infer<typeof leadInputSchema>;
 
 /** Version of the consent checkbox text in lead-form.tsx, saved on every lead. Change it whenever that text changes. */
-export const CONSENT_WORDING = "enquiry-contact-2026-11";
+export const CONSENT_WORDING = "enquiry-contact-2026-12";
 
 export type LeadFormState =
   | { status: "idle" }

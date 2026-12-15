@@ -15,9 +15,9 @@ export function TrackingScripts({ tracking }: { tracking: TrackingSettings }) {
   return (
     <>
       <script
-        id="osl-tracking-config"
+        id="vwb-tracking-config"
         dangerouslySetInnerHTML={{
-          __html: `window.dataLayer=window.dataLayer||[];window.__OSL_TRACKING__=${JSON.stringify({ googleAdsId: ads, googleAdsLabels: labels }).replace(/</g, "\\u003c")};`,
+          __html: `window.dataLayer=window.dataLayer||[];window.__VWB_TRACKING__=${JSON.stringify({ googleAdsId: ads, googleAdsLabels: labels }).replace(/</g, "\\u003c")};`,
         }}
       />
       {gtm && (

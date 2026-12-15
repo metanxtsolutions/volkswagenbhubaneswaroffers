@@ -15,9 +15,9 @@ export const CAMPAIGN_OBJECTIVES = [
 
 export const CAMPAIGN_AUDIENCES = {
   google_ads: [
-    { value: "brand", label: "Brand search (OSL Future, Tata showroom near me)" },
-    { value: "model", label: "Model search (Nexon price, Punch EV on-road price)" },
-    { value: "generic", label: "Generic search (best SUV in Kolkata)" },
+    { value: "brand", label: "Brand search (Volkswagen Bhubaneswar, Volkswagen showroom near me)" },
+    { value: "model", label: "Model search (Taigun price, Virtus on-road price)" },
+    { value: "generic", label: "Generic search (best SUV in Bhubaneswar)" },
     { value: "competitor", label: "Competitor search" },
     { value: "pmax", label: "Performance Max" },
     { value: "demandgen", label: "Demand Gen / YouTube" },
@@ -44,15 +44,15 @@ export function slugPart(v: string) {
     .replace(/-+$/, "");
 }
 
-/** "tata-nexon-ev" → "nexon-ev". */
-export const modelPart = (vehicleSlug: string) => slugPart(vehicleSlug.replace(/^tata-/, ""));
+/** "volkswagen-tiguan-r-line" → "tiguan-r-line". */
+export const modelPart = (vehicleSlug: string) => slugPart(vehicleSlug.replace(/^volkswagen-/, ""));
 
 /**
- * platform_objective_model_audience_area_yyyy-mm[_extra], for example meta_testdrive_nexon-ev_retargeting_kolkata_2026-11.
+ * platform_objective_model_audience_area_yyyy-mm[_extra], for example meta_testdrive_taigun_retargeting_bhubaneswar_2026-11.
  * Use it as the campaign name in Google Ads or Meta Ads Manager, so reports in all three places line up.
  */
 export function campaignName(p: { platform: BuilderPlatform; objective: string; model?: string; audience: string; area?: string; month: string; extra?: string }) {
-  return [p.platform === "google_ads" ? "google" : "meta", p.objective, p.model || "all-models", p.audience, p.area || "kolkata", p.month, p.extra ?? ""]
+  return [p.platform === "google_ads" ? "google" : "meta", p.objective, p.model || "all-models", p.audience, p.area || "bhubaneswar", p.month, p.extra ?? ""]
     .map(slugPart)
     .filter(Boolean)
     .join("_");
@@ -124,8 +124,8 @@ export function taggedUrl(base: string, tags: Record<string, string | undefined>
 export function exampleClick(platform: BuilderPlatform, landingUrl: string, campaign: string) {
   const sample: Record<string, string> =
     platform === "google_ads"
-      ? { campaignid: "21000000001", keyword: "tata nexon price kolkata", creative: "700000000001", adgroupid: "160000000001", matchtype: "p", network: "g", device: "m", placement: "" }
-      : { site_source_name: "ig", "campaign.name": campaign, "campaign.id": "120200000000001", "adset.name": "retargeting-site-visitors", "ad.name": "nexon-ev-reel-01", "adset.id": "120200000000002", "ad.id": "120200000000003", placement: "Instagram_Reels" };
+      ? { campaignid: "21000000001", keyword: "volkswagen taigun price bhubaneswar", creative: "700000000001", adgroupid: "160000000001", matchtype: "p", network: "g", device: "m", placement: "" }
+      : { site_source_name: "ig", "campaign.name": campaign, "campaign.id": "120200000000001", "adset.name": "retargeting-site-visitors", "ad.name": "taigun-reel-01", "adset.id": "120200000000002", "ad.id": "120200000000003", placement: "Instagram_Reels" };
   const params = (platform === "google_ads" ? googleFinalUrlSuffix(campaign) : META_URL_PARAMETERS).replace(/\{\{?([a-z_.]+)\}?\}/g, (_, k: string) => encodeURIComponent(sample[k] ?? ""));
   const url = new URL(landingUrl);
   for (const [k, v] of new URLSearchParams(params)) if (v) url.searchParams.set(k, v);

@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { FaqSection, RelatedLinks } from "@/components/content/landing";
 import { LeadForm } from "@/components/forms/lead-form";
 import { JsonLd } from "@/components/json-ld";
@@ -20,6 +21,14 @@ const CERTIFICATION = [
   { title: "History verified", text: "The service record, ownership and odometer reading are checked rather than taken on trust." },
   { title: "Warranty and service", text: "Certified cars carry a warranty and roadside assistance, and are serviced through the same authorised network as a new Volkswagen." },
 ];
+
+/**
+ * The Das WeltAuto form lists model years from today's date, so it renders per request inside Suspense rather than
+ * at build time. The placeholder keeps the card's height while it streams in.
+ */
+function FormPlaceholder() {
+  return <div className="h-[30rem] bg-mist" aria-hidden />;
+}
 
 export default async function UsedCarsPage() {
   const [options, site] = await Promise.all([getFormOptions(), getSiteSettings()]);
@@ -72,13 +81,17 @@ export default async function UsedCarsPage() {
               <Kicker>Buy</Kicker>
               <h2 className="h-title mt-4 text-vw-blue">Find a certified Volkswagen</h2>
               <p className="mt-2 mb-6 text-sm text-ink-soft">The model you are after and your budget.</p>
-              <LeadForm enquiryType="used_car" usedCarIntent="buy" formId="used-cars-buy" options={options} fields={["message"]} submitLabel="Send Enquiry" />
+              <Suspense fallback={<FormPlaceholder />}>
+                <LeadForm enquiryType="used_car" usedCarIntent="buy" formId="used-cars-buy" options={options} fields={["message"]} submitLabel="Send Enquiry" />
+              </Suspense>
             </div>
             <div id="sell" className="scroll-mt-[calc(var(--header-h)+1rem)] border border-hairline bg-white p-6 sm:p-8">
               <Kicker>Sell</Kicker>
               <h2 className="h-title mt-4 text-vw-blue">Sell your car to us</h2>
               <p className="mt-2 mb-6 text-sm text-ink-soft">Any brand. Share the make, model and year and we will arrange an evaluation.</p>
-              <LeadForm enquiryType="used_car" usedCarIntent="sell" formId="used-cars-sell" options={options} fields={["registration", "message"]} submitLabel="Request a Valuation" />
+              <Suspense fallback={<FormPlaceholder />}>
+                <LeadForm enquiryType="used_car" usedCarIntent="sell" formId="used-cars-sell" options={options} fields={["registration", "message"]} submitLabel="Request a Valuation" />
+              </Suspense>
             </div>
           </div>
         </div>

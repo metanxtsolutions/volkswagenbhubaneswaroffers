@@ -2,28 +2,32 @@ import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-type Variant = "primary" | "secondary" | "ghost" | "light" | "outline-light" | "ev" | "whatsapp";
-type Size = "sm" | "md" | "lg";
+/**
+ * Pill buttons. Primary is solid Volkswagen blue, secondary is a 1px outline that fills on hover. On a dark surface
+ * (stage-dark, studio-dark, bg-vw-blue) primary turns white and secondary turns to a white outline automatically.
+ * "light" and "outline-light" are the explicit white versions; "ev" is kept as an alias of primary for older callers.
+ */
+export type ButtonVariant = "primary" | "secondary" | "ghost" | "light" | "outline-light" | "ev" | "whatsapp";
+export type ButtonSize = "sm" | "md" | "lg";
 
-const base =
-  "inline-flex items-center justify-center gap-2 rounded-full font-display font-bold tracking-wide whitespace-nowrap transition-all duration-200 disabled:opacity-60 disabled:pointer-events-none active:scale-[0.98]";
-const variants: Record<Variant, string> = {
-  primary: "bg-tata text-white hover:bg-[#1a468f] shadow-[0_8px_20px_-8px_rgb(30_80_162/0.6)]",
-  secondary: "border border-ink/15 text-ink hover:border-ink/40 hover:bg-ink/[0.03]",
-  ghost: "text-ink hover:bg-ink/5",
-  light: "bg-white text-ink hover:bg-white/90",
-  "outline-light": "border border-white/30 text-white hover:border-white/70 hover:bg-white/5",
-  ev: "bg-ev-strong text-white hover:bg-[#006b63] shadow-[0_8px_20px_-8px_rgb(0_169_157/0.6)]",
-  whatsapp: "bg-whatsapp text-[#073b1d] hover:brightness-95",
-};
-const sizes: Record<Size, string> = {
-  sm: "h-9 px-4 text-[12px]",
-  md: "h-11 px-6 text-[13px]",
-  lg: "h-13 px-7 text-[14px]",
+const variants: Record<ButtonVariant, string> = {
+  primary: "btn-primary",
+  ev: "btn-primary",
+  secondary: "btn-secondary",
+  ghost: "btn-ghost",
+  light: "btn-light",
+  "outline-light": "btn-outline-light",
+  whatsapp: "btn-whatsapp",
 };
 
-export function buttonClass(variant: Variant = "primary", size: Size = "md", className?: string) {
-  return cn(base, variants[variant], sizes[size], className);
+const sizes: Record<ButtonSize, string> = {
+  sm: "h-9 px-4 text-[13px]",
+  md: "h-11 px-6 text-sm",
+  lg: "h-13 px-8 text-[15px]",
+};
+
+export function buttonClass(variant: ButtonVariant = "primary", size: ButtonSize = "md", className?: string) {
+  return cn("btn", variants[variant], sizes[size], className);
 }
 
 export function ButtonLink({
@@ -33,7 +37,7 @@ export function ButtonLink({
   className,
   children,
   ...rest
-}: { href: string; variant?: Variant; size?: Size; className?: string; children: ReactNode } & Omit<ComponentProps<typeof Link>, "href" | "className">) {
+}: { href: string; variant?: ButtonVariant; size?: ButtonSize; className?: string; children: ReactNode } & Omit<ComponentProps<typeof Link>, "href" | "className">) {
   const external = /^(https?:|tel:|mailto:)/.test(href);
   if (external) {
     return (
@@ -49,6 +53,6 @@ export function ButtonLink({
   );
 }
 
-export function Button({ variant, size, className, ...rest }: ComponentProps<"button"> & { variant?: Variant; size?: Size }) {
+export function Button({ variant, size, className, ...rest }: ComponentProps<"button"> & { variant?: ButtonVariant; size?: ButtonSize }) {
   return <button className={buttonClass(variant, size, className)} {...rest} />;
 }

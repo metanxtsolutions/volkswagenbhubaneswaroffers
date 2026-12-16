@@ -1,6 +1,21 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
+/** Kicker with the short leading rule used above headlines. */
+export function Kicker({ children, tone = "light", className }: { children: ReactNode; tone?: "light" | "dark"; className?: string }) {
+  return (
+    <p className={cn(tone === "dark" ? "kicker-light" : "kicker", className)}>
+      <span className="inline-block h-px w-8 bg-current opacity-50" aria-hidden />
+      {children}
+    </p>
+  );
+}
+
+/**
+ * Section opening: kicker, light headline, lead paragraph and an optional action on the right.
+ * `tone="dark"` is for sections on Volkswagen blue.
+ */
 export function SectionHeader({
   eyebrow,
   title,
@@ -8,6 +23,7 @@ export function SectionHeader({
   action,
   tone = "light",
   align = "left",
+  as: Heading = "h2",
   className,
 }: {
   eyebrow?: string;
@@ -16,58 +32,78 @@ export function SectionHeader({
   action?: ReactNode;
   tone?: "light" | "dark";
   align?: "left" | "center";
+  as?: "h2" | "h3";
   className?: string;
 }) {
+  const dark = tone === "dark";
   return (
-    <div className={cn("mb-10 flex flex-col gap-6 sm:mb-12", align === "center" ? "items-center text-center" : "md:flex-row md:items-end md:justify-between", className)}>
-      <div className={cn("max-w-2xl", align === "center" && "mx-auto")}>
-        {eyebrow && <p className={cn("eyebrow mb-3", tone === "dark" ? "text-tata-bright" : "text-tata")}>{eyebrow}</p>}
-        <h2 className={cn("h-section", tone === "dark" ? "text-white" : "text-ink")}>{title}</h2>
-        {subtitle && <p className={cn("mt-4 text-base leading-7", tone === "dark" ? "text-white/65" : "text-muted")}>{subtitle}</p>}
+    <div
+      className={cn(
+        "mb-10 flex flex-col gap-6 sm:mb-14",
+        align === "center" ? "items-center text-center" : "md:flex-row md:items-end md:justify-between",
+        className,
+      )}
+    >
+      <div className={cn("max-w-3xl", align === "center" && "mx-auto")}>
+        {eyebrow && <Kicker tone={tone}>{eyebrow}</Kicker>}
+        <Heading className={cn("h-section", eyebrow && "mt-5", dark ? "text-white" : "text-vw-blue")}>{title}</Heading>
+        {subtitle && <p className={cn("mt-5 text-lead font-light", dark ? "text-white/70" : "text-ink-soft")}>{subtitle}</p>}
       </div>
       {action && <div className="shrink-0">{action}</div>}
     </div>
   );
 }
 
+/**
+ * Inner page opening: kicker, light display headline, lead and optional actions. Dark (the default) sits on the
+ * Volkswagen blue studio; light is white with a hairline underneath. "ev" is an older name for dark.
+ */
 export function PageHero({
   eyebrow,
   title,
   subtitle,
   children,
+  crumbs,
   tone = "dark",
 }: {
   eyebrow?: string;
   title: ReactNode;
   subtitle?: ReactNode;
   children?: ReactNode;
-  tone?: "dark" | "ev";
+  /** Optional breadcrumb trail shown above the kicker. */
+  crumbs?: { name: string; href?: string }[];
+  tone?: "dark" | "light" | "ev";
 }) {
+  const dark = tone !== "light";
   return (
-    <section className={cn("relative overflow-hidden pt-32 pb-16 text-white sm:pt-36 sm:pb-20", tone === "ev" ? "studio-ev" : "studio-dark")}>
-      <div className="container-x relative z-[1]">
-        {eyebrow && <p className={cn("eyebrow mb-4", tone === "ev" ? "text-ev-bright" : "text-tata-bright")}>{eyebrow}</p>}
-        <h1 className="h-display max-w-4xl">{title}</h1>
-        {subtitle && <p className="mt-5 max-w-2xl text-base leading-7 text-white/70 sm:text-lg">{subtitle}</p>}
-        {children && <div className="mt-8">{children}</div>}
+    <section className={cn("relative overflow-hidden", dark ? "stage-dark text-white" : "border-b border-hairline bg-white")}>
+      <div className="shell relative pt-10 pb-14 md:pt-14 md:pb-20">
+        {crumbs && <Breadcrumbs items={crumbs} tone={dark ? "dark" : "light"} />}
+        <div className={cn("max-w-4xl", crumbs ? "mt-8" : "mt-2")}>
+          {eyebrow && <p className={dark ? "kicker-light" : "kicker"}>{eyebrow}</p>}
+          <h1 className={cn("h-display", eyebrow && "mt-5", dark ? "text-white" : "text-vw-blue")}>{title}</h1>
+          {subtitle && <p className={cn("mt-6 max-w-2xl text-lead font-light", dark ? "text-white/75" : "text-ink-soft")}>{subtitle}</p>}
+          {children && <div className="mt-9">{children}</div>}
+        </div>
       </div>
     </section>
   );
 }
 
 export function Breadcrumbs({ items, tone = "dark" }: { items: { name: string; href?: string }[]; tone?: "dark" | "light" }) {
+  const dark = tone === "dark";
   return (
-    <nav aria-label="Breadcrumb" className={cn("mb-6 text-xs", tone === "dark" ? "text-white/55" : "text-muted")}>
-      <ol className="flex flex-wrap items-center gap-1.5">
+    <nav aria-label="Breadcrumb" className={cn("mb-6 text-xs", dark ? "text-white/60" : "text-ink-faint")}>
+      <ol className="flex flex-wrap items-center gap-2">
         {items.map((it, i) => (
-          <li key={i} className="flex items-center gap-1.5">
+          <li key={`${it.name}-${i}`} className="flex items-center gap-2">
             {i > 0 && <span aria-hidden>/</span>}
             {it.href ? (
-              <a href={it.href} className={cn("hover:underline", tone === "dark" ? "hover:text-white" : "hover:text-ink")}>
+              <Link href={it.href} className={cn("transition-colors", dark ? "hover:text-vw-cyan" : "hover:text-vw-cyan-deep")}>
                 {it.name}
-              </a>
+              </Link>
             ) : (
-              <span aria-current="page" className={tone === "dark" ? "text-white/85" : "text-ink"}>
+              <span aria-current="page" className={dark ? "text-white/85" : "text-ink-soft"}>
                 {it.name}
               </span>
             )}

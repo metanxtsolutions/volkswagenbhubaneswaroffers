@@ -8,14 +8,14 @@ function day(word: string): number {
   return DAYS.findIndex((d) => d.toLowerCase().startsWith(w));
 }
 
-/** "Monday to Saturday", "Mon–Sat", "Mon, Wed, Fri", "Sunday", "Daily" → the days, or null if unreadable. */
+/** "Monday to Saturday", "Mon-Sat", "Mon, Wed, Fri", "Sunday", "Daily" → the days, or null if unreadable. */
 export function parseDays(text: string): Day[] | null {
   const t = text.trim().toLowerCase();
   if (/^(daily|every ?day|all days|all week|7 days)$/.test(t)) return [...DAYS];
   const out = new Set<Day>();
   for (const part of t.split(/\s*(?:,|&|\band\b)\s*/)) {
     if (!part) continue;
-    const range = /^([a-z]+)\.?\s*(?:to|-|–|—|through)\s*([a-z]+)\.?$/.exec(part);
+    const range = /^([a-z]+)\.?\s*(?:to|-|\u2013|\u2014|through)\s*([a-z]+)\.?$/.exec(part);
     if (range) {
       const a = day(range[1]);
       const b = day(range[2]);
@@ -46,9 +46,9 @@ function time24(text: string): string | null {
   return `${String(h).padStart(2, "0")}:${String(min).padStart(2, "0")}`;
 }
 
-/** "9:30 AM – 6:30 PM" → opens/closes, or null for "Closed" or text that can't be read. */
+/** "9:30 AM to 6:30 PM" (hyphen, en and em dashes also read) → opens/closes, or null for "Closed" or text that can't be read. */
 export function parseHours(text: string): { opens: string; closes: string } | null {
-  const [a, b] = text.split(/\s*(?:–|—|-|\bto\b)\s*/i);
+  const [a, b] = text.split(/\s*(?:\u2013|\u2014|-|\bto\b)\s*/i);
   if (!a || !b) return null;
   const opens = time24(a);
   const closes = time24(b);

@@ -3,7 +3,7 @@ import { describe, it } from "node:test";
 import { callStatus, extractRows, formatSeconds, normalisePhone, parseCallTime, parseIvrRecord, parseSeconds, recordingUrl, syntheticCallId } from "./parse";
 
 describe("parseCallTime", () => {
-  it("reads Omnisutra's report format as India time", () => {
+  it("reads the provider's report format as India time", () => {
     assert.equal(parseCallTime("09-Dec-2026 06:49:23 PM")?.toISOString(), "2026-12-09T13:19:23.000Z");
     assert.equal(parseCallTime("09-Dec-2026 12:05:00 AM")?.toISOString(), "2026-12-08T18:35:00.000Z");
   });
@@ -36,9 +36,9 @@ describe("normalisePhone", () => {
   });
 
   it("keeps other numbers' digits", () => {
-    assert.equal(normalisePhone("08047358250"), "8047358250"); // 10 digits like a mobile: stored the same way as in Settings
+    assert.equal(normalisePhone("08000000002"), "8000000002"); // 10 digits like a mobile: stored the same way as in Settings
     assert.equal(normalisePhone("03340001234"), "03340001234");
-    assert.equal(normalisePhone("7935429091"), "7935429091");
+    assert.equal(normalisePhone("7900000001"), "7900000001");
     assert.equal(normalisePhone(""), null);
     assert.equal(normalisePhone("anonymous"), null);
   });
@@ -57,7 +57,7 @@ describe("parseSeconds", () => {
 });
 
 describe("callStatus", () => {
-  it("maps Omnisutra's statuses", () => {
+  it("maps the provider's statuses", () => {
     assert.equal(callStatus("A-ANSWERED", 69), "answered");
     assert.equal(callStatus("ANSWERED", null), "answered");
     assert.equal(callStatus("NOANSWER", 0), "missed");
@@ -80,7 +80,7 @@ describe("parseIvrRecord", () => {
   it("reads a row shaped like the CDR report", () => {
     const c = parseIvrRecord({
       CallDate: "09-Dec-2026 06:49:23 PM",
-      Channel: "7935429091",
+      Channel: "7900000001",
       Caller: "+919800000001",
       Circle: "NA",
       Duration: "91.127258",
@@ -95,7 +95,7 @@ describe("parseIvrRecord", () => {
       providerCallId: null,
       startedAt: new Date("2026-12-09T13:19:23.000Z"),
       callerPhone: "9800000001",
-      ivrNumber: "7935429091",
+      ivrNumber: "7900000001",
       menuKey: "1",
       agentPhone: "9800000099",
       status: "answered",
@@ -106,7 +106,7 @@ describe("parseIvrRecord", () => {
     });
   });
 
-  it("reads a real Omnisutra getivrreports row (caller changed)", () => {
+  it("reads a real provider getivrreports row (numbers changed)", () => {
     const c = parseIvrRecord({
       cdrId: 8878877,
       callDateTime: "2026-12-09T18:49:23",
@@ -119,7 +119,7 @@ describe("parseIvrRecord", () => {
       startTime: "2026-12-09T18:49:23",
       answeredTime: "2026-12-09T18:49:45",
       endTime: "2026-12-09T18:50:54",
-      ivrChannel: "7935429091",
+      ivrChannel: "7900000001",
       disposition: "A-ANSWERED",
       callRecordingFileId: "6659_09_Dec_26_00000000-0000-4000-8000-000000000000.wav",
       reason: "1796822363.4277303",
@@ -133,7 +133,7 @@ describe("parseIvrRecord", () => {
       providerCallId: "1796822363.4277303",
       startedAt: new Date("2026-12-09T13:19:23.000Z"),
       callerPhone: "9800000001",
-      ivrNumber: "7935429091",
+      ivrNumber: "7900000001",
       menuKey: "1",
       agentPhone: "9800000099",
       status: "answered",
@@ -160,10 +160,10 @@ describe("parseIvrRecord", () => {
   });
 
   it("reads snake_case and nested webhook fields", () => {
-    const c = parseIvrRecord({ data: { call_id: "abc-1", caller_number: "9800000001", did: "08047358250", dtmf: "3", start_time: "2026-12-10 11:00:05" } });
+    const c = parseIvrRecord({ data: { call_id: "abc-1", caller_number: "9800000001", did: "08000000002", dtmf: "3", start_time: "2026-12-10 11:00:05" } });
     assert.equal(c?.providerCallId, "abc-1");
     assert.equal(c?.callerPhone, "9800000001");
-    assert.equal(c?.ivrNumber, "8047358250");
+    assert.equal(c?.ivrNumber, "8000000002");
     assert.equal(c?.menuKey, "3");
     assert.equal(c?.status, null);
     assert.equal(c?.startedAt?.toISOString(), "2026-12-10T05:30:05.000Z");
@@ -188,11 +188,17 @@ describe("extractRows", () => {
 });
 
 describe("helpers", () => {
-  it("builds recording links from URLs, paths and Omnisutra file names", () => {
-    assert.equal(recordingUrl("https://x.test/a.wav", "https://omnisutra.online"), "https://x.test/a.wav");
-    assert.equal(recordingUrl("/TempRecordFile/a.wav", "https://omnisutra.online/"), "https://omnisutra.online/TempRecordFile/a.wav");
-    assert.equal(recordingUrl("6659_09_Dec_26_4b.wav", "https://omnisutra.online"), "https://omnisutra.online/TempRecordFile/6659_09_Dec_26_4b.wav");
-    assert.equal(recordingUrl("not a file", "https://omnisutra.online"), null);
+  it("builds recording links from URLs, paths and provider file names", () => {
+    assert.equal(recordingUrl("https://x.test/a.wav", "https://ivr.example.com"), "https://x.test/a.wav");
+    assert.equal(recordingUrl("/TempRecordFile/a.wav", "https://ivr.example.com/"), "https://ivr.example.com/TempRecordFile/a.wav");
+    assert.equal(recordingUrl("6659_09_Dec_26_4b.wav", "https://ivr.example.com"), "https://ivr.example.com/TempRecordFile/6659_09_Dec_26_4b.wav");
+    assert.equal(recordingUrl("not a file", "https://ivr.example.com"), null);
+  });
+
+  it("links only full recording URLs while no IVR provider is set up", () => {
+    assert.equal(recordingUrl("https://x.test/a.wav", ""), "https://x.test/a.wav");
+    assert.equal(recordingUrl("/TempRecordFile/a.wav", ""), null);
+    assert.equal(recordingUrl("6659_09_Dec_26_4b.wav", ""), null);
   });
 
   it("gives a report row without an ID a stable one", () => {

@@ -6,7 +6,7 @@ export function AdminHeader({ title, subtitle, actions, back }: { title: string;
   return (
     <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
       <div>
-        {back && <Link href={back.href} className="mb-2 inline-block text-sm font-semibold text-tata hover:underline">← {back.label}</Link>}
+        {back && <Link href={back.href} className="mb-2 inline-block text-sm font-semibold text-vw-blue hover:underline">← {back.label}</Link>}
         <h1 className="font-display text-3xl font-extrabold">{title}</h1>
         {subtitle && <p className="mt-1 text-sm text-muted">{subtitle}</p>}
       </div>
@@ -25,7 +25,7 @@ export function Card({ title, description, children, className }: { title?: stri
   );
 }
 
-const inputCls = "block w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm outline-none transition-colors focus:border-tata";
+const inputCls = "block w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm outline-none transition-colors focus:border-vw-cyan";
 
 export function Field({ label, hint, children, className }: { label: string; hint?: ReactNode; children: ReactNode; className?: string }) {
   return (
@@ -56,7 +56,7 @@ export function Select({ className, children, ...rest }: ComponentProps<"select"
 export function Checkbox({ label, hint, ...rest }: ComponentProps<"input"> & { label: string; hint?: string }) {
   return (
     <label className="flex items-start gap-3 text-sm">
-      <input type="checkbox" className="mt-0.5 size-4 accent-tata" {...rest} />
+      <input type="checkbox" className="mt-0.5 size-4 accent-vw-blue" {...rest} />
       <span>
         <span className="font-semibold">{label}</span>
         {hint && <span className="block text-xs text-muted">{hint}</span>}
@@ -68,18 +68,18 @@ export function Checkbox({ label, hint, ...rest }: ComponentProps<"input"> & { l
 export function Badge({ children, tone = "neutral" }: { children: ReactNode; tone?: "neutral" | "blue" | "green" | "amber" | "red" | "teal" }) {
   const tones = {
     neutral: "bg-mist text-ink/70",
-    blue: "bg-tata-soft text-tata",
+    blue: "bg-vw-blue/10 text-vw-blue",
     green: "bg-[#e6f4ec] text-success",
     amber: "bg-[#fff4e0] text-[#9a5b00]",
     red: "bg-[#fdeceb] text-danger",
-    teal: "bg-ev-soft text-[#006b63]",
+    teal: "bg-[#e3f6f4] text-[#006b63]",
   };
   return <span className={cn("inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-bold whitespace-nowrap", tones[tone])}>{children}</span>;
 }
 
 export function AdminButton({ variant = "primary", className, ...rest }: ComponentProps<"button"> & { variant?: "primary" | "secondary" | "danger" }) {
   const v = {
-    primary: "bg-tata text-white hover:bg-[#1a468f]",
+    primary: "bg-vw-blue text-white hover:bg-[#00173d]",
     secondary: "border border-line bg-white text-ink hover:border-ink/30",
     danger: "bg-danger text-white hover:brightness-95",
   }[variant];
@@ -87,7 +87,7 @@ export function AdminButton({ variant = "primary", className, ...rest }: Compone
 }
 
 export function AdminLink({ variant = "primary", className, ...rest }: ComponentProps<typeof Link> & { variant?: "primary" | "secondary" }) {
-  const v = variant === "primary" ? "bg-tata text-white hover:bg-[#1a468f]" : "border border-line bg-white text-ink hover:border-ink/30";
+  const v = variant === "primary" ? "bg-vw-blue text-white hover:bg-[#00173d]" : "border border-line bg-white text-ink hover:border-ink/30";
   return <Link className={cn("inline-flex h-10 items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold transition-colors", v, className)} {...rest} />;
 }
 
@@ -110,4 +110,20 @@ export function Table({ head, children }: { head: ReactNode[]; children: ReactNo
 
 export function Empty({ children }: { children: ReactNode }) {
   return <div className="rounded-2xl border border-dashed border-line bg-white p-10 text-center text-sm text-muted">{children}</div>;
+}
+
+/**
+ * An integration that is in the code but not switched on yet (WhatsApp, IVR, Meta lead ads). Neutral, not an error:
+ * leads save and email as normal without it.
+ */
+export function NotSetUp({ what, children }: { what: string; children: ReactNode }) {
+  return (
+    <div className="rounded-xl border border-line bg-mist/60 px-4 py-3 text-[13px]">
+      <p className="font-semibold">
+        <span className="mr-2 inline-block rounded-full bg-white px-2 py-0.5 text-xs font-semibold text-muted ring-1 ring-line">Not set up yet</span>
+        {what}
+      </p>
+      <div className="mt-1.5 text-muted">{children}</div>
+    </div>
+  );
 }

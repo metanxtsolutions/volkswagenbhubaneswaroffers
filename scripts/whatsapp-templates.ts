@@ -7,8 +7,8 @@
  *
  * With WHATSAPP_TEMPLATE_PARAMS=positional the bodies use {{1}}, {{2}}… in the order the site sends them.
  * Needs WHATSAPP_ACCESS_TOKEN, WHATSAPP_BUSINESS_ACCOUNT_ID and NEXT_PUBLIC_SITE_URL, plus WHATSAPP_API_URL when
- * going through a provider (Omnisutra: https://icpaas.in). The site URL is baked into the team alerts'
- * "Open lead" button, so submit once the live domain (https://oslfuture.com) is set.
+ * going through a Meta Business Partner (its API host). The site URL is baked into the team alerts'
+ * "Open lead" button, so submit once the live domain (https://volkswagenbhubaneswaroffers.in) is set.
  */
 import { config } from "dotenv";
 import { DEFAULT_SITE } from "../src/lib/settings-types";
@@ -46,7 +46,7 @@ function print(t: TemplateDefinition) {
 
 async function main() {
   if (!/^https:\/\//.test(siteUrl)) throw new Error("Set NEXT_PUBLIC_SITE_URL to the live https:// address first.");
-  if (siteUrl.includes("vercel.app")) console.warn(`! NEXT_PUBLIC_SITE_URL is ${siteUrl}; team alert buttons will link there, not to oslfuture.com.`);
+  if (siteUrl.includes("vercel.app")) console.warn(`! NEXT_PUBLIC_SITE_URL is ${siteUrl}; team alert buttons will link there, not to the live domain.`);
 
   const defs = templateDefinitions({
     salesPhone: DEFAULT_SITE.salesPhone,

@@ -1,9 +1,10 @@
 "use client";
 
 import { CheckCircle2, Loader2, Plus } from "lucide-react";
-import { SERVICE_TYPES } from "@/lib/leads/options";
+import { SERVICE_TYPES, SPAM_TRAP_CODE, USED_CAR_BUDGETS, USED_CAR_INTENTS, usedCarYears, type UsedCarIntent } from "@/lib/leads/options";
+import { BRAND } from "@/lib/brand";
 import Script from "next/script";
-import { useActionState, useEffect, useRef } from "react";
+import { useActionState, useEffect, useRef, useState, type ReactNode } from "react";
 import type { LeadType } from "@/db/schema";
 import { submitLead } from "@/lib/leads/actions";
 import type { LeadFormState } from "@/lib/leads/schema";
@@ -11,7 +12,7 @@ import { readAttribution, trackEvent, trackLead } from "@/lib/tracking";
 import { cn } from "@/lib/utils";
 
 export type FormOptions = {
-  vehicles: { slug: string; name: string; isElectric: boolean }[];
+  vehicles: { slug: string; name: string; isElectric?: boolean }[];
   locations: { slug: string; name: string; type: string }[];
 };
 
@@ -39,11 +40,14 @@ type Props = {
   formId: string;
   submitLabel?: string;
   tone?: "light" | "dark";
+  /** @deprecated Ignored: every model is offered. Kept so older callers still compile; remove it from callers. */
   vehicleFilter?: "electric";
   locationFilter?: "showroom" | "workshop";
   messagePlaceholder?: string;
   /** Shows the message box up front rather than under "Add details", for forms where the message is the point. */
   openMessage?: boolean;
+  /** Das WeltAuto (used_car) forms: start on buying or selling. The visitor can still switch. */
+  usedCarIntent?: UsedCarIntent;
   className?: string;
 };
 
@@ -52,10 +56,11 @@ const SUCCESS_COPY: Record<string, string> = {
   service: "Your service request is in. Our service advisor will call you to confirm the appointment.",
   callback: "Thank you. A member of our team will call you back shortly.",
   price_request: "Thank you. Our sales team will call you with current prices and offers.",
-  finance: "Thank you. Our team will call you to discuss loan options for your new TATA.",
+  finance: "Thank you. Our team will call you to discuss loan options for your new Volkswagen.",
   exchange: "Thank you. Our team will call you to arrange an evaluation of your car.",
   insurance: "Thank you. Our team will call you about your car insurance.",
   accessories: "Thank you. Our team will call you about the accessories for your car.",
+  used_car: "Thank you. Our Das WeltAuto team will call you about your pre-owned car enquiry.",
 };
 
 export function LeadForm({
@@ -68,10 +73,10 @@ export function LeadForm({
   formId,
   submitLabel = "Submit",
   tone = "light",
-  vehicleFilter,
   locationFilter,
   messagePlaceholder,
   openMessage = false,
+  usedCarIntent,
   className,
 }: Props) {
   const [state, action, pending] = useActionState<LeadFormState, FormData>(submitLead, { status: "idle" });
@@ -121,7 +126,7 @@ export function LeadForm({
   };
 
   const dark = tone === "dark";
-  const vehicles = vehicleFilter === "electric" ? options.vehicles.filter((v) => v.isElectric) : options.vehicles;
+  const vehicles = options.vehicles;
   const locations = locationFilter
     ? options.locations.filter((l) => l.type === locationFilter || l.type === "showroom_workshop")
     : options.locations;
@@ -135,11 +140,11 @@ export function LeadForm({
     return (
       <div role="status" className={cn("rounded-[var(--radius-card)] p-6 sm:p-8", dark ? "bg-white/5 text-white" : "bg-mist text-ink", className)}>
         <CheckCircle2 className="size-10 text-success" aria-hidden />
-        <h3 className="mt-4 text-2xl font-extrabold">Thank you!</h3>
+        <h3 className="font-display mt-4 text-2xl font-normal">Thank you!</h3>
         <p className={cn("mt-2 text-sm leading-6", dark ? "text-white/70" : "text-muted")}>
           {SUCCESS_COPY[state.enquiryType] ?? "We have received your enquiry and will get in touch shortly."}
         </p>
-        {state.leadCode !== "OSL-RECEIVED" && (
+        {state.leadCode !== SPAM_TRAP_CODE && (
           <p className="mt-4 text-sm">
             Reference: <strong className="font-display tracking-wide">{state.leadCode}</strong>
           </p>
@@ -163,8 +168,8 @@ export function LeadForm({
     // 16px on phones: iOS zooms the page into any field smaller than that when it is tapped.
     "block h-12 w-full rounded-xl border px-4 text-base transition-colors outline-none sm:text-[15px]",
     dark
-      ? "border-white/15 bg-white/5 text-white placeholder:text-white/35 focus:border-tata-bright"
-      : "border-line bg-white text-ink placeholder:text-ink/35 focus:border-tata",
+      ? "border-white/15 bg-white/5 text-white placeholder:text-white/35 focus:border-vw-cyan"
+      : "border-line bg-white text-ink placeholder:text-ink/35 focus:border-vw-cyan",
   );
   const errCls = "mt-1 text-xs font-medium text-[#ff6b5e]";
   const fieldError = (k: string) => (err[k] ? <p id={`${formId}-${k}-err`} className={errCls}>{err[k]}</p> : null);
@@ -172,7 +177,7 @@ export function LeadForm({
 
   const messageBox = (
     <div>
-      <label htmlFor={`${formId}-msg`} className={label}>{enquiryType === "service" ? "Describe the work needed" : "Message"}</label>
+      <label htmlFor={`${formId}-msg`} className={label}>{enquiryType === "service" ? "Describe the work needed" : enquiryType === "used_car" ? "Anything else?" : "Message"}</label>
       <textarea
         id={`${formId}-msg`}
         name="message"
@@ -261,6 +266,19 @@ export function LeadForm({
         </div>
       )}
 
+      {enquiryType === "used_car" && (
+        <UsedCarFields
+          formId={formId}
+          initialIntent={(v.usedCarIntent as UsedCarIntent | undefined) ?? usedCarIntent}
+          values={v}
+          label={label}
+          input={input}
+          dark={dark}
+          fieldError={fieldError}
+          aria={aria}
+        />
+      )}
+
       {show("serviceType") && (
         <div>
           <label htmlFor={`${formId}-svc`} className={label}>Service requirement</label>
@@ -276,7 +294,7 @@ export function LeadForm({
       {/* Everything the team can ask for on the call stays out of the way, so the form needs only name, mobile and model. */}
       {extra.length > 0 && (
         <details open={extraOpen} className="group">
-          <summary className={cn("flex cursor-pointer list-none flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[13px] font-semibold [&::-webkit-details-marker]:hidden", dark ? "text-white/80 hover:text-white" : "text-tata hover:underline")}>
+          <summary className={cn("flex cursor-pointer list-none flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[13px] font-semibold [&::-webkit-details-marker]:hidden", dark ? "text-white/80 hover:text-white" : "text-vw-blue hover:underline")}>
             <Plus className="size-4 transition-transform group-open:rotate-45" aria-hidden />
             <span className="whitespace-nowrap">Add details</span>
             <span className={cn("font-normal", dark ? "text-white/50" : "text-muted")}>(optional: {extra.map((f) => f.name).join(", ")})</span>
@@ -293,7 +311,7 @@ export function LeadForm({
             {show("registration") && (
               <div>
                 <label htmlFor={`${formId}-reg`} className={label}>Registration number</label>
-                <input id={`${formId}-reg`} name="registrationNumber" defaultValue={v.registrationNumber} className={cn(input, "uppercase")} placeholder="WB 02 AB 1234" maxLength={16} />
+                <input id={`${formId}-reg`} name="registrationNumber" defaultValue={v.registrationNumber} className={cn(input, "uppercase")} placeholder="OD 02 AB 1234" maxLength={16} />
               </div>
             )}
 
@@ -330,10 +348,10 @@ export function LeadForm({
       {turnstileKey && <div className="cf-turnstile" data-sitekey={turnstileKey} data-theme={dark ? "dark" : "light"} />}
 
       <label className={cn("flex items-start gap-3 text-xs leading-5", dark ? "text-white/60" : "text-muted")}>
-        <input type="checkbox" name="consent" required defaultChecked={v.consent === "on"} className="mt-0.5 size-4 shrink-0 accent-tata" {...aria("consent")} />
+        <input type="checkbox" name="consent" required defaultChecked={v.consent === "on"} className="mt-0.5 size-4 shrink-0 accent-vw-blue" {...aria("consent")} />
         {/* Saved with each lead as CONSENT_WORDING (lib/leads/schema.ts): bump that version when this text changes. */}
         <span>
-          I agree that OSL Future may contact me by call, SMS, WhatsApp or email about this enquiry, as described in the{" "}
+          I agree that {BRAND.name} may contact me by call, SMS, WhatsApp or email about this enquiry, as described in the{" "}
           <a href="/privacy-policy" className="underline underline-offset-2">privacy policy</a>.
         </span>
       </label>
@@ -349,14 +367,92 @@ export function LeadForm({
         type="submit"
         disabled={pending}
         onClick={stampMeta}
-        className={cn(
-          "font-display mt-1 inline-flex h-12 items-center justify-center gap-2 rounded-full px-7 text-[14px] font-bold tracking-wide text-white transition-all disabled:opacity-70",
-          enquiryType === "ev_enquiry" ? "bg-ev-strong hover:bg-[#006b63]" : "bg-tata hover:bg-[#1a468f]",
-        )}
+        className="font-display mt-1 inline-flex h-12 items-center justify-center gap-2 rounded-full bg-vw-blue px-7 text-[14px] font-medium tracking-wide text-white transition-colors hover:bg-[#00173d] disabled:opacity-70"
       >
         {pending && <Loader2 className="size-4 animate-spin" aria-hidden />}
         {pending ? "Sending…" : submitLabel}
       </button>
     </form>
+  );
+}
+
+type UsedCarFieldsProps = {
+  formId: string;
+  initialIntent?: UsedCarIntent;
+  values: Record<string, string>;
+  label: string;
+  input: string;
+  dark: boolean;
+  fieldError: (k: string) => ReactNode;
+  aria: (k: string) => Record<string, unknown>;
+};
+
+/** Das WeltAuto: buy (budget and preferred model) or sell (the car's model and year, for a valuation). */
+function UsedCarFields({ formId, initialIntent, values, label, input, dark, fieldError, aria }: UsedCarFieldsProps) {
+  const [intent, setIntent] = useState<UsedCarIntent | undefined>(initialIntent);
+  const years = usedCarYears();
+  return (
+    <>
+      <fieldset {...aria("usedCarIntent")}>
+        <legend className={label}>I want to *</legend>
+        <div className="grid grid-cols-2 gap-3">
+          {USED_CAR_INTENTS.map((i) => (
+            <label
+              key={i.value}
+              className={cn(
+                "flex h-12 cursor-pointer items-center justify-center rounded-full border px-4 text-sm font-medium transition-colors has-focus-visible:ring-2 has-focus-visible:ring-vw-cyan",
+                intent === i.value
+                  ? "border-vw-blue bg-vw-blue text-white"
+                  : dark
+                    ? "border-white/15 text-white hover:border-white/40"
+                    : "border-line text-ink hover:border-vw-blue",
+              )}
+            >
+              <input type="radio" name="usedCarIntent" value={i.value} checked={intent === i.value} onChange={() => setIntent(i.value)} className="sr-only" />
+              {i.label}
+            </label>
+          ))}
+        </div>
+        {fieldError("usedCarIntent")}
+      </fieldset>
+
+      {intent === "sell" && (
+        <div className="grid gap-4 sm:grid-cols-[1fr_9rem]">
+          <div>
+            <label htmlFor={`${formId}-car-model`} className={label}>Make and model of your car *</label>
+            <input id={`${formId}-car-model`} name="carModel" defaultValue={values.carModel} maxLength={80} className={input} placeholder="e.g. Volkswagen Polo" {...aria("carModel")} />
+            {fieldError("carModel")}
+          </div>
+          <div>
+            <label htmlFor={`${formId}-car-year`} className={label}>Year</label>
+            <select id={`${formId}-car-year`} name="carYear" defaultValue={values.carYear ?? ""} className={cn(input, "appearance-none")} {...aria("carYear")}>
+              <option value="">Select</option>
+              {years.map((y) => (
+                <option key={y} value={y}>{y}</option>
+              ))}
+            </select>
+            {fieldError("carYear")}
+          </div>
+        </div>
+      )}
+
+      {intent === "buy" && (
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label htmlFor={`${formId}-budget`} className={label}>Budget</label>
+            <select id={`${formId}-budget`} name="budget" defaultValue={values.budget ?? ""} className={cn(input, "appearance-none")}>
+              <option value="">Select a budget</option>
+              {USED_CAR_BUDGETS.map((b) => (
+                <option key={b} value={b}>{b}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label htmlFor={`${formId}-car-model`} className={label}>Preferred model</label>
+            <input id={`${formId}-car-model`} name="carModel" defaultValue={values.carModel} maxLength={80} className={input} placeholder="e.g. Polo, Taigun" />
+          </div>
+        </div>
+      )}
+    </>
   );
 }

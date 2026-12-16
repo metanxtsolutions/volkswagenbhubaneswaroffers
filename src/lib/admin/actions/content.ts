@@ -10,6 +10,7 @@ import { bool, compact, date, fail, int, json, lines, multi, ok, optStr, str, ty
 import { checkImages } from "@/lib/admin/images";
 import { requireAdmin } from "@/lib/auth/dal";
 import { slugify } from "@/lib/utils";
+import { BRAND } from "@/lib/brand";
 
 function uniqueError(e: unknown, slug: string): ActionState | null {
   return e instanceof Error && /unique/i.test(e.message) ? fail(`The URL slug "${slug}" is already in use.`) : null;
@@ -152,7 +153,7 @@ export async function saveLocation(_prev: ActionState, fd: FormData): Promise<Ac
     description: str(fd, "description"),
     addressLine: str(fd, "addressLine"),
     locality: str(fd, "locality"),
-    city: str(fd, "city") || "Kolkata",
+    city: str(fd, "city") || BRAND.city,
     state: str(fd, "state") || "West Bengal",
     pincode: str(fd, "pincode"),
     phone: str(fd, "phone"),
@@ -219,7 +220,7 @@ export async function savePost(_prev: ActionState, fd: FormData): Promise<Action
     content: str(fd, "content"),
     coverImage,
     category: str(fd, "category") || "News",
-    author: str(fd, "author") || "OSL Future",
+    author: str(fd, "author") || BRAND.name,
     sourceUrl: optStr(fd, "sourceUrl"),
     isPublished,
     publishedAt,

@@ -14,16 +14,16 @@ import {
 } from "./meta-lead-map";
 
 const vehicles = [
-  { slug: "tata-tiago", name: "Tata Tiago", isElectric: false },
-  { slug: "tata-tiago-ev", name: "Tata Tiago.ev", isElectric: true },
-  { slug: "tata-punch", name: "Tata Punch", isElectric: false },
-  { slug: "tata-punch-ev", name: "Tata Punch.ev", isElectric: true },
-  { slug: "tata-harrier", name: "Tata Harrier", isElectric: false },
-  { slug: "tata-harrier-ev", name: "Tata Harrier.ev", isElectric: true },
-  { slug: "tata-aeris", name: "Tata Aeris", isElectric: false },
+  { slug: "volkswagen-taigun", name: "Volkswagen Taigun" },
+  { slug: "volkswagen-virtus", name: "Volkswagen Virtus" },
+  { slug: "volkswagen-tayron-r-line", name: "Volkswagen Tayron R-Line" },
+  { slug: "volkswagen-tiguan-r-line", name: "Volkswagen Tiguan R-Line" },
+  { slug: "volkswagen-golf-gti", name: "Volkswagen Golf GTI" },
+  // A shorter slug that prefixes a longer one, to prove the longest match wins.
+  { slug: "volkswagen-tayron", name: "Volkswagen Tayron" },
 ];
 
-// Shaped like the Graph API's answer for the "OSL TATA Universal form 2026" instant form.
+// Shaped like the Graph API's answer for an "all models" instant form (IDs are made up).
 const lead = (over: Partial<MetaLead> = {}): MetaLead => ({
   id: "1234567890123456",
   created_time: "2026-11-14T10:20:30+0000",
@@ -31,15 +31,15 @@ const lead = (over: Partial<MetaLead> = {}): MetaLead => ({
     { name: "what_are_you_looking_for?", values: ["SUV"] },
     { name: "best_time_to_reach_you", values: ["This week"] },
     { name: "full_name", values: ["Rahul Das"] },
-    { name: "phone_number", values: ["+919830012345"] },
+    { name: "phone_number", values: ["+919437012345"] },
   ],
   form_id: "1217823943813079",
   ad_id: "120252476611030234",
-  ad_name: "tiago-kv-01",
+  ad_name: "taigun-kv-01",
   adset_id: "120252476556790234",
-  adset_name: "osl-branches-18-65-instant-form",
+  adset_name: "bhubaneswar-18-65-instant-form",
   campaign_id: "120252476550450234",
-  campaign_name: "meta_leads_all-models_prospecting_kolkata_2026-11_ice",
+  campaign_name: "meta_leads_all-models_prospecting_bhubaneswar_2026-11_ice",
   platform: "fb",
   is_organic: false,
   ...over,
@@ -65,20 +65,22 @@ describe("Meta lead fields", () => {
 
 describe("model from the ad name", () => {
   it("picks the longest matching model", () => {
-    assert.equal(vehicleFromAdName("tiago-kv-01", vehicles)?.slug, "tata-tiago");
-    assert.equal(vehicleFromAdName("tiago-ev-kv-01", vehicles)?.slug, "tata-tiago-ev");
-    assert.equal(vehicleFromAdName("punch-ev-carousel-01", vehicles)?.slug, "tata-punch-ev");
-    assert.equal(vehicleFromAdName("Harrier KV 01", vehicles)?.slug, "tata-harrier");
-    assert.equal(vehicleFromAdName("aeris-kv-01", vehicles)?.slug, "tata-aeris");
+    assert.equal(vehicleFromAdName("taigun-kv-01", vehicles)?.slug, "volkswagen-taigun");
+    assert.equal(vehicleFromAdName("tayron-r-line-kv-01", vehicles)?.slug, "volkswagen-tayron-r-line");
+    assert.equal(vehicleFromAdName("tayron-carousel-01", vehicles)?.slug, "volkswagen-tayron");
+    assert.equal(vehicleFromAdName("Golf GTI Reel 01", vehicles)?.slug, "volkswagen-golf-gti");
+    assert.equal(vehicleFromAdName("virtus-kv-01", vehicles)?.slug, "volkswagen-virtus");
   });
   it("finds nothing for ads not named by model", () => {
-    assert.equal(vehicleFromAdName("Sierra Olive | Lead Gen | Creative 01", vehicles), null);
-    assert.equal(vehicleFromAdName("tiagoev-kv-01", vehicles), null);
+    assert.equal(vehicleFromAdName("Diwali | Lead Gen | Creative 01", vehicles), null);
+    assert.equal(vehicleFromAdName("golfgti-kv-01", vehicles), null);
     assert.equal(vehicleFromAdName(undefined, vehicles), null);
   });
-  it("calls it an EV enquiry for electric models or an EV answer", () => {
-    assert.equal(metaEnquiryType(vehicles[1], []), "ev_enquiry");
-    assert.equal(metaEnquiryType(null, ["Electric (EV)"]), "ev_enquiry");
+  it("calls every Meta lead a price request, never an EV enquiry", () => {
+    for (const v of [null, ...vehicles]) {
+      assert.equal(metaEnquiryType(v, []), "price_request", v?.slug);
+      assert.equal(metaEnquiryType(v, ["Electric (EV)"]), "price_request", v?.slug);
+    }
     assert.equal(metaEnquiryType(vehicles[0], ["SUV", "This week"]), "price_request");
   });
 });
@@ -88,10 +90,10 @@ describe("lead row from a Meta lead", () => {
     const v = metaLeadValues(lead(), vehicles);
     assert.equal(v.metaLeadId, "1234567890123456");
     assert.equal(v.name, "Rahul Das");
-    assert.equal(v.phone, "9830012345");
+    assert.equal(v.phone, "9437012345");
     assert.equal(v.email, null);
     assert.equal(v.enquiryType, "price_request");
-    assert.equal(v.vehicleSlug, "tata-tiago");
+    assert.equal(v.vehicleSlug, "volkswagen-taigun");
     assert.equal(v.message, "What are you looking for?: SUV\nBest time to reach you: This week");
     assert.equal(v.formId, "meta:1217823943813079");
     assert.equal(v.createdAt.toISOString(), "2026-11-14T10:20:30.000Z");
@@ -103,10 +105,10 @@ describe("lead row from a Meta lead", () => {
     assert.equal(v.adPlatform, "meta_ads");
     assert.equal(v.utmSource, "fb");
     assert.equal(v.utmMedium, "paid_social");
-    assert.equal(v.utmCampaign, "meta_leads_all-models_prospecting_kolkata_2026-11_ice");
+    assert.equal(v.utmCampaign, "meta_leads_all-models_prospecting_bhubaneswar_2026-11_ice");
     assert.equal(v.utmId, "120252476550450234");
-    assert.equal(v.utmTerm, "osl-branches-18-65-instant-form");
-    assert.equal(v.utmContent, "tiago-kv-01");
+    assert.equal(v.utmTerm, "bhubaneswar-18-65-instant-form");
+    assert.equal(v.utmContent, "taigun-kv-01");
     assert.deepEqual(v.lastTouch, v.firstTouch);
     assert.equal(v.lastTouch.ad_group, "120252476556790234");
     assert.equal(v.lastTouch.ad_id, "120252476611030234");
@@ -129,7 +131,7 @@ describe("lead row from a Meta lead", () => {
     assert.equal(v.phone, "+442079460958");
   });
   it("writes a history line naming the form and ad", () => {
-    assert.equal(metaLeadHistoryAction(lead()), "Lead received from a Meta lead ad (form 1217823943813079, ad tiago-kv-01)");
+    assert.equal(metaLeadHistoryAction(lead()), "Lead received from a Meta lead ad (form 1217823943813079, ad taigun-kv-01)");
   });
 });
 
@@ -138,14 +140,14 @@ describe("leadgen webhook", () => {
     const body = {
       object: "page",
       entry: [
-        { id: "427910577067619", changes: [{ field: "leadgen", value: { leadgen_id: 111, page_id: "427910577067619", form_id: "1" } }] },
-        { id: "427910577067619", changes: [{ field: "leadgen", value: { leadgen_id: "111", page_id: 427910577067619 } }, { field: "feed", value: { leadgen_id: "222" } }] },
+        { id: "100000000000001", changes: [{ field: "leadgen", value: { leadgen_id: 111, page_id: "100000000000001", form_id: "1" } }] },
+        { id: "100000000000001", changes: [{ field: "leadgen", value: { leadgen_id: "111", page_id: 100000000000001 } }, { field: "feed", value: { leadgen_id: "222" } }] },
         { id: "999", changes: [{ field: "leadgen", value: { leadgen_id: "333", page_id: "999" } }] },
       ],
     };
-    assert.deepEqual(leadgenIds(body, "427910577067619"), ["111"]);
+    assert.deepEqual(leadgenIds(body, "100000000000001"), ["111"]);
     assert.deepEqual(leadgenIds(body, undefined), ["111", "333"]);
-    assert.deepEqual(leadgenIds({}, "427910577067619"), []);
+    assert.deepEqual(leadgenIds({}, "100000000000001"), []);
   });
 });
 
@@ -163,8 +165,8 @@ describe("Meta test leads", () => {
   });
 
   it("imports real leads, even ones that mention a test", () => {
-    assert.ok(!isMetaTestLead({ field_data: [{ name: "full_name", values: ["Rahul Das"] }, { name: "phone_number", values: ["+919830012345"] }] }));
-    assert.ok(!isMetaTestLead({ field_data: [{ name: "what_are_you_looking_for?", values: ["test drive of the Nexon <test lead>"] }] }));
+    assert.ok(!isMetaTestLead({ field_data: [{ name: "full_name", values: ["Rahul Das"] }, { name: "phone_number", values: ["+919437012345"] }] }));
+    assert.ok(!isMetaTestLead({ field_data: [{ name: "what_are_you_looking_for?", values: ["test drive of the Taigun <test lead>"] }] }));
     assert.ok(!isMetaTestLead({}));
   });
 });

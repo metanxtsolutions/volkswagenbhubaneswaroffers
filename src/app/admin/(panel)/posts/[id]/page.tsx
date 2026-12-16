@@ -25,7 +25,7 @@ export default async function PostEdit({ params }: PageProps<"/admin/posts/[id]"
             <Field label="Title *" className="sm:col-span-2"><Input name="title" required defaultValue={p?.title} /></Field>
             <Field label="URL slug"><Input name="slug" defaultValue={p?.slug} /></Field>
             <Field label="Category"><Input name="category" defaultValue={p?.category ?? "News"} /></Field>
-            <Field label="Author"><Input name="author" defaultValue={p?.author ?? "OSL Future"} /></Field>
+            <Field label="Author"><Input name="author" defaultValue={p?.author ?? "Volkswagen Bhubaneswar"} /></Field>
             <Field label="Source URL (for facts)"><Input type="url" name="sourceUrl" defaultValue={p?.sourceUrl ?? ""} /></Field>
           </div>
           <Field label="Excerpt" className="mt-4"><Textarea name="excerpt" rows={2} defaultValue={p?.excerpt} /></Field>

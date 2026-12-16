@@ -34,7 +34,7 @@ export function add(f: Funnel, r: Pick<GrowthRow, "enquiryType" | "status">, cha
   if (ORGANIC_CHANNELS.includes(channel)) f.organic++;
 }
 
-/** "/cars/tata-nexon?utm_source=gbp" → "/cars/tata-nexon". */
+/** "/cars/volkswagen-taigun?utm_source=gbp" → "/cars/volkswagen-taigun". */
 export function landingPath(page: string | null) {
   if (!page) return "(not recorded)";
   return page.split(/[?#]/)[0] || "/";

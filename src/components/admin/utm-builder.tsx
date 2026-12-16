@@ -22,7 +22,7 @@ import { cn } from "@/lib/utils";
 type Mode = BuilderPlatform | "other";
 type Page = { path: string; label: string; group: string };
 
-const input = "block w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm outline-none transition-colors focus:border-tata";
+const input = "block w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm outline-none transition-colors focus:border-vw-cyan";
 
 function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
   return (
@@ -75,7 +75,7 @@ export function UtmBuilder({ siteUrl, vehicles, pages, defaultMonth }: { siteUrl
   const [objective, setObjective] = useState<string>("testdrive");
   const [model, setModel] = useState("");
   const [audiences, setAudiences] = useState<Record<BuilderPlatform, string>>({ google_ads: "model", meta_ads: "prospecting" });
-  const [area, setArea] = useState("kolkata");
+  const [area, setArea] = useState("bhubaneswar");
   const [month, setMonth] = useState(defaultMonth);
   const [extra, setExtra] = useState("");
   const [path, setPath] = useState("/test-drive");
@@ -162,7 +162,7 @@ export function UtmBuilder({ siteUrl, vehicles, pages, defaultMonth }: { siteUrl
                 </select>
               </Field>
               <div className="grid gap-4 sm:grid-cols-2">
-                <Field label="Area" hint="kolkata, howrah, a centre…">
+                <Field label="Area" hint="bhubaneswar, cuttack, odisha, a centre…">
                   <input value={area} onChange={(e) => setArea(e.target.value)} className={input} />
                 </Field>
                 <Field label="Month started">
@@ -190,7 +190,7 @@ export function UtmBuilder({ siteUrl, vehicles, pages, defaultMonth }: { siteUrl
                   <input value={medium} onChange={(e) => setMedium(e.target.value)} className={input} />
                 </Field>
               </div>
-              <Field label="Campaign (utm_campaign)" hint="Short and lowercase, e.g. diwali-offer-2026 or nexon-ev-launch.">
+              <Field label="Campaign (utm_campaign)" hint="Short and lowercase, e.g. diwali-offer-2026 or tayron-launch.">
                 <input value={campaign} onChange={(e) => setCampaign(e.target.value)} placeholder="diwali-offer-2026" className={input} />
               </Field>
               <Field label="Content (optional)" hint="To compare versions: poster-a3, story-2, button-link.">
@@ -209,7 +209,7 @@ export function UtmBuilder({ siteUrl, vehicles, pages, defaultMonth }: { siteUrl
               <CopyField label="URL parameters" value={META_URL_PARAMETERS} hint="The same on every ad. Meta fills in the campaign, ad set and ad names and IDs." />
               <Steps
                 items={[
-                  <>Create the campaign with the name above. Name ad sets and ads in lowercase with hyphens too, e.g. <code>retargeting-site-visitors</code>, <code>nexon-ev-reel-01</code>.</>,
+                  <>Create the campaign with the name above. Name ad sets and ads in lowercase with hyphens too, e.g. <code>retargeting-site-visitors</code>, <code>taigun-reel-01</code>.</>,
                   <>In each ad, under Destination, paste the Website URL, then paste the URL parameters into &ldquo;URL parameters&rdquo; (below the Website URL, under &ldquo;Build a URL parameter&rdquo;).</>,
                   <>To fix existing ads, select them all in Ads Manager, click Edit and paste the URL parameters once.</>,
                   <>Leave the Meta Pixel and Conversions API as they are: the Lead event is already sent with each enquiry.</>,
@@ -261,7 +261,7 @@ export function UtmBuilder({ siteUrl, vehicles, pages, defaultMonth }: { siteUrl
                 <p className="mt-1 font-mono text-[11px] leading-5 break-all text-muted">{preview.url}</p>
               </>
             )}
-            <a href={preview.url} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block text-xs font-semibold text-tata hover:underline">
+            <a href={preview.url} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block text-xs font-semibold text-vw-blue hover:underline">
               Open the {platform ? "example click" : "link"} on the site →
             </a>
             <p className="mt-1 text-xs text-muted">A test enquiry from this link appears in Leads with these details. Mark test enquiries Closed.</p>

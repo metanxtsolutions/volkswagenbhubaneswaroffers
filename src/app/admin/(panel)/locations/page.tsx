@@ -17,7 +17,7 @@ export default async function LocationsAdmin() {
       <Table head={["Location", "Type", "Address", "Phone", "Status"]}>
         {rows.map((l) => (
           <tr key={l.id} className="hover:bg-mist/40">
-            <td className="px-4 py-3"><Link href={`/admin/locations/${l.id}`} className="font-semibold text-tata hover:underline">{l.name}</Link></td>
+            <td className="px-4 py-3"><Link href={`/admin/locations/${l.id}`} className="font-semibold text-vw-blue hover:underline">{l.name}</Link></td>
             <td className="px-4 py-3">{LOCATION_TYPE_LABELS[l.type]}</td>
             <td className="px-4 py-3 text-xs">{l.addressLine || <span className="text-danger">Missing</span>}</td>
             <td className="px-4 py-3 text-xs">{l.phone || <span className="text-danger">Missing</span>}</td>

@@ -4,7 +4,7 @@ import type { AddressInfo } from "node:net";
 import { after, before, describe, it } from "node:test";
 import { errorMessage, sendTemplate, whatsappApiHost } from "./meta";
 
-// A local stand-in for the provider's API (Omnisutra or Meta): records each request and answers by recipient.
+// A local stand-in for the provider's API (a Meta partner or Meta itself): records each request and answers by recipient.
 const seen: { url?: string; auth?: string; body: Record<string, unknown> }[] = [];
 const server = createServer((req: IncomingMessage, res) => {
   let raw = "";
@@ -22,7 +22,7 @@ const server = createServer((req: IncomingMessage, res) => {
   });
 });
 
-const message = { template: "osl_test_drive_received_v1", params: { customer_name: "Rahul Das", lead_id: "OSL-2611-0042" }, ref: "row-1" };
+const message = { template: "vwb_test_drive_confirmation_v1", params: { customer_name: "Rahul Das", lead_id: "VWB-S-2611-0042" }, ref: "row-1" };
 
 describe("sendTemplate through a provider URL", () => {
   before(async () => {
@@ -34,7 +34,7 @@ describe("sendTemplate through a provider URL", () => {
   after(() => server.close());
 
   it("posts a Cloud API template message with the provider key", async () => {
-    const result = await sendTemplate({ to: "919830012345", ...message, buttonParam: "lead-uuid" });
+    const result = await sendTemplate({ to: "919437012345", ...message, buttonParam: "lead-uuid" });
     assert.deepEqual(result, { ok: true, messageId: "wamid.TEST1" });
     const req = seen.at(-1)!;
     assert.equal(req.url, "/v26.0/PHONE123/messages");
@@ -42,10 +42,10 @@ describe("sendTemplate through a provider URL", () => {
     assert.equal(req.body.type, "template");
     assert.equal(req.body.biz_opaque_callback_data, "row-1");
     assert.deepEqual(req.body.template, {
-      name: "osl_test_drive_received_v1",
+      name: "vwb_test_drive_confirmation_v1",
       language: { code: "en" },
       components: [
-        { type: "body", parameters: [{ type: "text", parameter_name: "customer_name", text: "Rahul Das" }, { type: "text", parameter_name: "lead_id", text: "OSL-2611-0042" }] },
+        { type: "body", parameters: [{ type: "text", parameter_name: "customer_name", text: "Rahul Das" }, { type: "text", parameter_name: "lead_id", text: "VWB-S-2611-0042" }] },
         { type: "button", sub_type: "url", index: "0", parameters: [{ type: "text", text: "lead-uuid" }] },
       ],
     });
@@ -55,30 +55,30 @@ describe("sendTemplate through a provider URL", () => {
     process.env.WHATSAPP_TEMPLATE_PARAMS = "positional";
     try {
       // Stored params come back from jsonb in its own key order, not the template's.
-      const params = { lead_id: "OSL-2611-0042", vehicle: "Tata Nexon", showroom: "TATA Showroom, Beleghata", customer_name: "Rahul Das" };
-      await sendTemplate({ to: "919830012345", template: "osl_test_drive_received_v1", params, ref: "row-2" });
+      const params = { lead_id: "VWB-S-2611-0042", vehicle: "Volkswagen Taigun", showroom: "Volkswagen Showroom, Pahal", customer_name: "Rahul Das" };
+      await sendTemplate({ to: "919437012345", template: "vwb_test_drive_confirmation_v1", params, ref: "row-2" });
       const body = (seen.at(-1)!.body.template as { components: { parameters: unknown[] }[] }).components[0];
       assert.deepEqual(body.parameters, [
         { type: "text", text: "Rahul Das" },
-        { type: "text", text: "Tata Nexon" },
-        { type: "text", text: "TATA Showroom, Beleghata" },
-        { type: "text", text: "OSL-2611-0042" },
+        { type: "text", text: "Volkswagen Taigun" },
+        { type: "text", text: "Volkswagen Showroom, Pahal" },
+        { type: "text", text: "VWB-S-2611-0042" },
       ]);
     } finally {
       delete process.env.WHATSAPP_TEMPLATE_PARAMS;
     }
   });
 
-  it("sends a message queued under a retired name as the current template", async () => {
+  it("sends a service confirmation's variables in the template's body order", async () => {
     process.env.WHATSAPP_TEMPLATE_PARAMS = "positional";
     try {
-      const params = { lead_id: "OSL-2611-0010", service_type: "Periodic maintenance", workshop: "TATA Workshop, Baidyabati", vehicle: "Tata Sierra", customer_name: "Md Salahuddin" };
-      await sendTemplate({ to: "919830012345", template: "osl_service_request_received_v2", params, ref: "row-3" });
+      const params = { lead_id: "VWB-AS-2611-0010", service_type: "Periodic maintenance", workshop: "Volkswagen Service Centre, Bhanpur", vehicle: "Volkswagen Virtus", customer_name: "Priya Mohanty" };
+      await sendTemplate({ to: "919437012345", template: "vwb_service_request_received_v1", params, ref: "row-3" });
       const template = seen.at(-1)!.body.template as { name: string; components: { parameters: unknown[] }[] };
-      assert.equal(template.name, "osl_service_request_received_v1");
+      assert.equal(template.name, "vwb_service_request_received_v1");
       assert.deepEqual(
         template.components[0].parameters,
-        ["Md Salahuddin", "Tata Sierra", "TATA Workshop, Baidyabati", "Periodic maintenance", "OSL-2611-0010"].map((text) => ({ type: "text", text })),
+        ["Priya Mohanty", "Volkswagen Virtus", "Volkswagen Service Centre, Bhanpur", "Periodic maintenance", "VWB-AS-2611-0010"].map((text) => ({ type: "text", text })),
       );
     } finally {
       delete process.env.WHATSAPP_TEMPLATE_PARAMS;
@@ -101,7 +101,7 @@ describe("sendTemplate through a provider URL", () => {
 
   it("marks an unreachable API as uncertain, so the status webhook can settle it", async () => {
     process.env.WHATSAPP_API_URL = "http://127.0.0.1:9";
-    const result = await sendTemplate({ to: "919830012345", ...message });
+    const result = await sendTemplate({ to: "919437012345", ...message });
     assert.equal(result.ok, false);
     assert.ok(!result.ok && result.retryable && result.uncertain);
     assert.equal(whatsappApiHost(), "127.0.0.1:9");

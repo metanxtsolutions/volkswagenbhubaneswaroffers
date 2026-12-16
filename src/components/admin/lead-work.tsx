@@ -4,7 +4,7 @@ import { Loader2, Pencil } from "lucide-react";
 import { startTransition, useActionState, useEffect, useState, type ReactNode } from "react";
 import type { LeadStatus } from "@/db/schema";
 import { logLeadCall, saveLeadDetails } from "@/lib/admin/actions/lead-work";
-import { FUEL_TYPES, SERVICE_TYPES } from "@/lib/leads/options";
+import { FUEL_TYPES, SERVICE_TYPES, USED_CAR_INTENTS } from "@/lib/leads/options";
 import type { LeadSegment } from "@/lib/leads/segment";
 import { addDays, FOLLOW_UP_SHORTCUTS, QUICK_REMARKS, SEGMENT_STATUSES, statusLabel, STATUS_TONES, VISIT_LABELS } from "@/lib/leads/status";
 import { cn } from "@/lib/utils";
@@ -12,7 +12,7 @@ import { OwnerSelect, TONE_FIELD, type OwnerOption } from "./lead-board";
 
 type ActionState = { ok?: boolean; error?: string; message?: string; at?: number };
 
-const input = "block w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm outline-none focus:border-tata";
+const input = "block w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm outline-none focus:border-vw-cyan";
 const label = "mb-1.5 block text-[13px] font-semibold text-ink/80";
 
 function SaveBar({ state, pending, children }: { state: ActionState; pending: boolean; children: ReactNode }) {
@@ -28,7 +28,7 @@ function SaveBar({ state, pending, children }: { state: ActionState; pending: bo
       <p role="status" className={cn("mr-auto text-sm font-semibold", shown ? "opacity-100" : "opacity-0", state.ok ? "text-success" : "text-danger")}>
         {state.ok ? state.message : state.error}
       </p>
-      <button type="submit" disabled={pending} className="inline-flex h-10 items-center gap-2 rounded-lg bg-tata px-5 text-sm font-semibold text-white hover:bg-[#1a468f] disabled:opacity-60">
+      <button type="submit" disabled={pending} className="inline-flex h-10 items-center gap-2 rounded-lg bg-vw-blue px-5 text-sm font-semibold text-white hover:bg-[#00173d] disabled:opacity-60">
         {pending && <Loader2 className="size-4 animate-spin" aria-hidden />}
         {children}
       </button>
@@ -84,7 +84,7 @@ export function LeadWorkPanel({
             <label
               key={s}
               className={cn(
-                "cursor-pointer rounded-full border px-3 py-1.5 text-xs font-semibold has-focus-visible:ring-2 has-focus-visible:ring-tata/40",
+                "cursor-pointer rounded-full border px-3 py-1.5 text-xs font-semibold has-focus-visible:ring-2 has-focus-visible:ring-vw-cyan/40",
                 status === s ? TONE_FIELD[STATUS_TONES[s]] : "border-line bg-white text-ink/70 hover:border-ink/30",
                 status === s && "ring-1 ring-current",
               )}
@@ -104,7 +104,7 @@ export function LeadWorkPanel({
               key={q}
               type="button"
               onClick={() => setRemark((r) => (r.trim() ? `${r.trim()}, ${q.toLowerCase()}` : q))}
-              className="rounded-full border border-line bg-white px-2.5 py-1 text-xs font-medium hover:border-tata hover:text-tata"
+              className="rounded-full border border-line bg-white px-2.5 py-1 text-xs font-medium hover:border-vw-blue hover:text-vw-blue"
             >
               {q}
             </button>
@@ -133,7 +133,7 @@ export function LeadWorkPanel({
                   key={s.label}
                   type="button"
                   onClick={() => setNext(day)}
-                  className={cn("rounded-full border px-2.5 py-1 text-xs font-medium", next === day ? "border-tata bg-tata text-white" : "border-line bg-white hover:border-tata")}
+                  className={cn("rounded-full border px-2.5 py-1 text-xs font-medium", next === day ? "border-vw-blue bg-vw-blue text-white" : "border-line bg-white hover:border-vw-blue")}
                 >
                   {s.label}
                 </button>
@@ -191,6 +191,7 @@ export function LeadDetailsEditor({
     exchangeCar: boolean | null;
     registrationNumber: string | null;
     serviceType: string | null;
+    enquiryType?: string;
   };
   vehicles: Option[];
   locations: Option[];
@@ -210,7 +211,7 @@ export function LeadDetailsEditor({
       <div className="flex items-center justify-between gap-3">
         <h2 className="font-display text-lg font-bold">Customer & enquiry</h2>
         {!editing && (
-          <button type="button" onClick={() => setEditing(true)} className="inline-flex items-center gap-1.5 text-sm font-semibold text-tata hover:underline">
+          <button type="button" onClick={() => setEditing(true)} className="inline-flex items-center gap-1.5 text-sm font-semibold text-vw-blue hover:underline">
             <Pencil className="size-3.5" aria-hidden /> Edit
           </button>
         )}
@@ -276,10 +277,10 @@ export function LeadDetailsEditor({
                 </label>
               ) : (
                 <label className="block">
-                  <span className={label}>Service requirement</span>
+                  <span className={label}>{lead.enquiryType === "used_car" ? "Pre-owned requirement" : "Service requirement"}</span>
                   <select name="serviceType" defaultValue={lead.serviceType ?? ""} className={cn(input, "pr-8")}>
                     <option value="">Not known</option>
-                    {[...new Set([...SERVICE_TYPES, ...(lead.serviceType ? [lead.serviceType] : [])])].map((t) => <option key={t} value={t}>{t}</option>)}
+                    {[...new Set([...(lead.enquiryType === "used_car" ? USED_CAR_INTENTS.map((i) => i.serviceType) : SERVICE_TYPES), ...(lead.serviceType ? [lead.serviceType] : [])])].map((t) => <option key={t} value={t}>{t}</option>)}
                   </select>
                 </label>
               )}
@@ -287,7 +288,7 @@ export function LeadDetailsEditor({
             <div className="flex flex-wrap items-center justify-end gap-3">
               {state.error && <p role="alert" className="mr-auto text-sm font-semibold text-danger">{state.error}</p>}
               <button type="button" onClick={() => setEditing(false)} className="h-10 rounded-lg px-4 text-sm font-semibold text-muted hover:text-ink">Cancel</button>
-              <button type="submit" disabled={pending} className="inline-flex h-10 items-center gap-2 rounded-lg bg-tata px-5 text-sm font-semibold text-white disabled:opacity-60">
+              <button type="submit" disabled={pending} className="inline-flex h-10 items-center gap-2 rounded-lg bg-vw-blue px-5 text-sm font-semibold text-white disabled:opacity-60">
                 {pending && <Loader2 className="size-4 animate-spin" aria-hidden />} Save details
               </button>
             </div>

@@ -29,7 +29,7 @@ export type MetaLead = {
   is_organic?: boolean;
 };
 
-export type CatalogueVehicle = { slug: string; name: string; isElectric: boolean };
+export type CatalogueVehicle = { slug: string; name: string };
 
 const NAME_FIELDS = ["full_name", "name"];
 const PHONE_FIELDS = ["phone_number", "phone", "mobile_number", "mobile"];
@@ -69,8 +69,9 @@ export function questionLabel(field: string) {
 }
 
 /**
- * The model an ad promotes, from the ad name. Ads are named <model>-…, e.g. "tiago-kv-01" or "tiago-ev-kv-01"
- * (docs/utm-guide.md); the longest matching catalogue slug wins, so "tiago-ev-…" is the Tiago.ev, not the Tiago.
+ * The model an ad promotes, from the ad name. Ads are named <model>-…, e.g. "taigun-kv-01" or "tiguan-r-line-reel-01"
+ * (docs/utm-guide.md); the longest matching catalogue slug wins, so "tayron-r-line-…" is the Tayron R-Line even if a
+ * plain "tayron" model is ever added.
  */
 export function vehicleFromAdName(adName: string | undefined, vehicles: CatalogueVehicle[]) {
   const ad = (adName ?? "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -78,7 +79,7 @@ export function vehicleFromAdName(adName: string | undefined, vehicles: Catalogu
   let best: CatalogueVehicle | null = null;
   let bestLen = 0;
   for (const v of vehicles) {
-    const key = v.slug.replace(/^tata-/, "");
+    const key = v.slug.replace(/^volkswagen-/, "");
     if ((ad === key || ad.startsWith(`${key}-`)) && key.length > bestLen) {
       best = v;
       bestLen = key.length;
@@ -87,10 +88,12 @@ export function vehicleFromAdName(adName: string | undefined, vehicles: Catalogu
   return best;
 }
 
-/** EV enquiry when the model is electric or the person chose an EV in the form; otherwise a price request. */
-export function metaEnquiryType(vehicle: CatalogueVehicle | null, customAnswers: string[]): LeadType {
-  if (vehicle?.isElectric) return "ev_enquiry";
-  if (customAnswers.some((a) => /\b(ev|electric)\b/i.test(a))) return "ev_enquiry";
+/**
+ * Every Meta lead ad lead is a price request: this site takes no EV enquiries, so "ev_enquiry" (kept in
+ * the enum for old rows) is never produced. The arguments stay so a future form question can steer the type.
+ */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+export function metaEnquiryType(_vehicle: CatalogueVehicle | null, _customAnswers: string[]): LeadType {
   return "price_request";
 }
 

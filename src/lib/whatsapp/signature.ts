@@ -10,7 +10,7 @@ export function verifyMetaSignature(rawBody: string, header: string | null, appS
 
 /**
  * Checks a provider's shared webhook token, sent as "Authorization: Bearer <token>" or an "x-api-key" header
- * (Omnisutra's two authorization options). Constant-time, and never passes without a configured token.
+ * (the two authorization options partner APIs offer). Constant-time, and never passes without a configured token.
  */
 export function verifyWebhookToken(headers: { authorization: string | null; apiKey: string | null }, token: string) {
   if (!token) return false;

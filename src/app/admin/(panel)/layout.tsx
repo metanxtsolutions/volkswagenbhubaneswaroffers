@@ -8,7 +8,7 @@ export const instant = false;
 export default function PanelLayout({ children }: LayoutProps<"/admin">) {
   return (
     <>
-      <Suspense fallback={<div className="fixed inset-y-0 left-0 hidden w-64 bg-ink lg:block" aria-hidden />}>
+      <Suspense fallback={<div className="fixed inset-y-0 left-0 hidden w-64 bg-vw-blue lg:block" aria-hidden />}>
         <AuthedSidebar />
       </Suspense>
       <div className="lg:pl-64">

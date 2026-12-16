@@ -156,7 +156,7 @@ export async function importMetaLead(raw: MetaLead): Promise<ImportResult> {
 /** Fetches one lead Meta told us about (webhook) and saves it. Never throws. */
 export async function importMetaLeadById(leadgenId: string) {
   const cfg = metaLeadsConfig();
-  if (!cfg) return { ok: false as const, error: "META_LEADS_ACCESS_TOKEN or META_LEADS_PAGE_ID is not set" };
+  if (!cfg) return { ok: false as const, error: "Meta lead ads are not set up yet (META_LEADS_ACCESS_TOKEN, META_LEADS_PAGE_ID)" };
   const r = await fetchMetaLead(cfg, leadgenId);
   if (!r.ok) return { ok: false as const, error: r.error };
   try {
@@ -167,18 +167,19 @@ export async function importMetaLeadById(leadgenId: string) {
   }
 }
 
-export type SyncResult = { ok: boolean; forms: number; checked: number; created: string[]; errors: string[] };
+/** `configured` is false while META_LEADS_ACCESS_TOKEN / META_LEADS_PAGE_ID are missing: nothing ran, nothing failed. */
+export type SyncResult = { ok: boolean; configured: boolean; forms: number; checked: number; created: string[]; errors: string[] };
 
 /** Fetches every form's leads from the last `days` days and saves the ones the site doesn't have yet. */
 export async function syncMetaLeads({ days = 3 }: { days?: number } = {}): Promise<SyncResult> {
   const cfg = metaLeadsConfig();
-  if (!cfg) return { ok: false, forms: 0, checked: 0, created: [], errors: ["Meta lead ads are not set up (META_LEADS_ACCESS_TOKEN, META_LEADS_PAGE_ID)."] };
+  if (!cfg) return { ok: true, configured: false, forms: 0, checked: 0, created: [], errors: [] };
   const forms = await listLeadForms(cfg);
-  if (!forms.ok) return { ok: false, forms: 0, checked: 0, created: [], errors: [`Lead forms: ${forms.error}`] };
+  if (!forms.ok) return { ok: false, configured: true, forms: 0, checked: 0, created: [], errors: [`Lead forms: ${forms.error}`] };
 
   // Meta keeps leads for 90 days.
   const since = Math.floor(Date.now() / 1000) - Math.min(Math.max(days, 1), 90) * 86_400;
-  const result: SyncResult = { ok: true, forms: 0, checked: 0, created: [], errors: [] };
+  const result: SyncResult = { ok: true, configured: true, forms: 0, checked: 0, created: [], errors: [] };
   for (const form of forms.data) {
     if (form.leads_count === 0) continue;
     result.forms++;
@@ -210,7 +211,7 @@ export async function checkMetaLeads(): Promise<MetaCheck[]> {
     {
       label: "Settings",
       ok: Boolean(cfg),
-      detail: cfg ? `Page ${cfg.pageId}, Graph API ${cfg.version}` : "Set META_LEADS_ACCESS_TOKEN and META_LEADS_PAGE_ID in Vercel, then redeploy.",
+      detail: cfg ? `Page ${cfg.pageId}, Graph API ${cfg.version}` : "Not set up yet. Set META_LEADS_ACCESS_TOKEN and META_LEADS_PAGE_ID in Vercel, then redeploy.",
     },
   ];
   if (!cfg) return checks;

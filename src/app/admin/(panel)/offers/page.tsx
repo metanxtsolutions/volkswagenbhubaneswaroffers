@@ -23,7 +23,7 @@ export default async function OffersAdmin() {
             const expired = o.validTo < today;
             return (
               <tr key={o.id} className="hover:bg-mist/40">
-                <td className="px-4 py-3"><Link href={`/admin/offers/${o.id}`} className="font-semibold text-tata hover:underline">{o.title}</Link></td>
+                <td className="px-4 py-3"><Link href={`/admin/offers/${o.id}`} className="font-semibold text-vw-blue hover:underline">{o.title}</Link></td>
                 <td className="px-4 py-3 whitespace-nowrap">{formatDate(o.validFrom)} – {formatDate(o.validTo)}</td>
                 <td className="px-4 py-3 space-x-1">
                   {live ? <Badge tone="green">Live</Badge> : expired ? <Badge tone="red">Expired</Badge> : o.isPublished ? <Badge tone="amber">Scheduled</Badge> : <Badge>Draft</Badge>}

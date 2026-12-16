@@ -8,7 +8,9 @@ import { cn } from "@/lib/utils";
 export type EmiVehicle = { slug: string; name: string; startingPrice: number | null };
 
 const TENURES = [1, 2, 3, 4, 5, 6, 7];
-const inr = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
+// "Rs 12,34,567": Indian grouping, written Rs as across the site.
+const rupees = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 });
+const inr = { format: (n: number) => `Rs ${rupees.format(n)}` };
 
 /** Standard reducing-balance EMI: P × r × (1 + r)^n / ((1 + r)^n − 1), with r the monthly rate. */
 export function emi(principal: number, annualRatePct: number, months: number) {
@@ -58,7 +60,7 @@ export function EmiCalculator({ vehicles }: { vehicles: EmiVehicle[] }) {
   };
 
   const label = "mb-1.5 block text-[12px] font-semibold tracking-wide text-ink/70";
-  const input = "block h-12 w-full rounded-xl border border-line bg-white px-4 text-[15px] text-ink outline-none transition-colors placeholder:text-ink/35 focus:border-tata";
+  const input = "block h-12 w-full rounded-xl border border-line bg-white px-4 text-[15px] text-ink outline-none transition-colors placeholder:text-ink/35 focus:border-vw-cyan";
 
   return (
     <div className="grid gap-8 lg:grid-cols-2">
@@ -75,11 +77,11 @@ export function EmiCalculator({ vehicles }: { vehicles: EmiVehicle[] }) {
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label htmlFor="emi-price" className={label}>Car price (₹)</label>
+            <label htmlFor="emi-price" className={label}>Car price (Rs)</label>
             <input id="emi-price" inputMode="numeric" value={price} onChange={(e) => setPrice(e.target.value.replace(/[^\d]/g, ""))} className={input} placeholder="e.g. 800000" />
           </div>
           <div>
-            <label htmlFor="emi-down" className={label}>Down payment (₹)</label>
+            <label htmlFor="emi-down" className={label}>Down payment (Rs)</label>
             <input id="emi-down" inputMode="numeric" value={down} onChange={(e) => setDown(e.target.value.replace(/[^\d]/g, ""))} className={input} placeholder="e.g. 160000" />
           </div>
         </div>
@@ -99,11 +101,11 @@ export function EmiCalculator({ vehicles }: { vehicles: EmiVehicle[] }) {
         </div>
       </div>
 
-      <div aria-live="polite" className="flex flex-col justify-between rounded-[var(--radius-card)] bg-ink p-6 text-white sm:p-8">
+      <div aria-live="polite" className="flex flex-col justify-between rounded-[var(--radius-card)] bg-vw-blue p-6 text-white sm:p-8">
         {result ? (
           <div>
-            <p className="eyebrow text-tata-bright">Estimated EMI</p>
-            <p className="mt-2 font-display text-4xl font-extrabold sm:text-5xl">{inr.format(Math.round(result.monthly))}<span className="text-base font-semibold text-white/60"> / month</span></p>
+            <p className="eyebrow text-vw-cyan">Estimated EMI</p>
+            <p className="mt-2 font-display text-4xl font-light sm:text-5xl">{inr.format(Math.round(result.monthly))}<span className="text-base font-semibold text-white/60"> / month</span></p>
             <dl className="mt-6 grid grid-cols-2 gap-4 text-sm">
               <div><dt className="text-white/55">Loan amount</dt><dd className="mt-1 font-semibold">{inr.format(loan)}</dd></div>
               <div><dt className="text-white/55">Total interest</dt><dd className="mt-1 font-semibold">{inr.format(Math.round(result.interest))}</dd></div>
@@ -113,14 +115,14 @@ export function EmiCalculator({ vehicles }: { vehicles: EmiVehicle[] }) {
           </div>
         ) : (
           <div>
-            <p className="eyebrow text-tata-bright">Estimated EMI</p>
+            <p className="eyebrow text-vw-cyan">Estimated EMI</p>
             <p className="mt-3 text-white/70">
               {loan > 0 ? "Enter the interest rate you were quoted to see your monthly instalment." : "Enter the car price and your down payment to begin."}
             </p>
           </div>
         )}
         <div className="mt-8">
-          <a href="#finance-enquiry" data-cta="emi_get_loan_offers" className="font-display inline-flex h-12 items-center justify-center rounded-full bg-tata px-7 text-[14px] font-bold text-white hover:bg-[#1a468f]">
+          <a href="#finance-enquiry" data-cta="emi_get_loan_offers" className="font-display inline-flex h-12 items-center justify-center rounded-full bg-white px-7 text-[14px] font-medium text-vw-blue transition-colors hover:bg-mist">
             Get loan help for this car
           </a>
           <p className="mt-3 text-xs leading-5 text-white/45">An estimate only. The lender decides the rate, amount and tenure; processing fees and charges are extra.</p>

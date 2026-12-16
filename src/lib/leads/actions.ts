@@ -8,6 +8,7 @@ import { db } from "@/db";
 import { leads, type LeadEvent } from "@/db/schema";
 import { getActiveTracking, getFormOptions, getLiveOffer, getLocations, getSiteSettings, getWhatsAppSettings } from "@/lib/data/public";
 import { whatsappHref } from "@/lib/format";
+import { BRAND } from "@/lib/brand";
 import { parseSubmittedAttribution } from "@/lib/attribution";
 import { adPlatform } from "@/lib/leads/campaign";
 import { leadChannel } from "@/lib/leads/channel";
@@ -18,6 +19,7 @@ import { CONSENT_WORDING, leadInputSchema, type LeadFormState } from "@/lib/lead
 import { dispatchDue, dispatchLeadNotifications, queueLeadNotifications } from "@/lib/whatsapp/outbox";
 import { unstable_rethrow } from "next/navigation";
 import { leadSegment } from "@/lib/leads/segment";
+import { SPAM_TRAP_CODE, usedCarSummary, withDetails } from "@/lib/leads/options";
 
 const MIN_FILL_MS = 2500; // humans take longer than this to fill a form
 const RATE_WINDOW_MIN = 10;
@@ -25,7 +27,7 @@ const RATE_MAX = 6;
 
 function hashIp(ip: string) {
   return createHash("sha256")
-    .update(`${process.env.IP_HASH_SALT ?? "osl"}:${ip}`)
+    .update(`${process.env.IP_HASH_SALT ?? "vwb"}:${ip}`)
     .digest("hex")
     .slice(0, 32);
 }
@@ -42,7 +44,10 @@ async function verifyTurnstile(token: string | null, ip: string) {
   return Boolean(data.success);
 }
 
-const ECHO_FIELDS = ["name", "phone", "email", "vehicleSlug", "locationSlug", "preferredDate", "preferredTime", "registrationNumber", "serviceType", "message", "consent"];
+const ECHO_FIELDS = [
+  "name", "phone", "email", "vehicleSlug", "locationSlug", "preferredDate", "preferredTime", "registrationNumber", "serviceType", "message", "consent",
+  "usedCarIntent", "carModel", "carYear", "budget",
+];
 
 /** Values sent back after a validation error so the visitor does not have to retype them. */
 function echoValues(raw: Record<string, string>) {
@@ -76,7 +81,7 @@ async function saveLead(_prev: LeadFormState, formData: FormData): Promise<LeadF
   const honeypot = String(formData.get("company_website") ?? "");
   const startedAt = Number(formData.get("started_at") ?? 0);
   if (honeypot || (startedAt && Date.now() - startedAt < MIN_FILL_MS)) {
-    return { status: "success", leadCode: "OSL-RECEIVED", enquiryType: String(formData.get("enquiryType") ?? "") };
+    return { status: "success", leadCode: SPAM_TRAP_CODE, enquiryType: String(formData.get("enquiryType") ?? "") };
   }
 
   const raw = Object.fromEntries(
@@ -114,6 +119,8 @@ async function saveLead(_prev: LeadFormState, formData: FormData): Promise<LeadF
   const offer = input.offerSlug ? await getLiveOffer(input.offerSlug) : null;
 
   const { last, first, touches, visits } = parseSubmittedAttribution(input.attribution);
+  // Das WeltAuto enquiries keep buy / sell in serviceType and the car details at the top of the message.
+  const usedCar = input.enquiryType === "used_car" ? usedCarSummary({ intent: input.usedCarIntent, carModel: input.carModel, carYear: input.carYear, budget: input.budget }) : null;
   const leadCode = await nextLeadCode(input.enquiryType);
   const history: LeadEvent[] = [{ at: new Date().toISOString(), by: "website", action: "Lead created" }];
   const [whatsapp, site, tracking] = await Promise.all([getWhatsAppSettings(), getSiteSettings(), getActiveTracking()]);
@@ -137,9 +144,9 @@ async function saveLead(_prev: LeadFormState, formData: FormData): Promise<LeadF
         preferredDate: input.preferredDate ?? null,
         preferredTime: input.preferredTime ?? null,
         registrationNumber: input.registrationNumber ?? null,
-        serviceType: input.serviceType ?? null,
+        serviceType: usedCar?.serviceType ?? input.serviceType ?? null,
         offerSlug: offer?.slug ?? null,
-        message: input.message ?? null,
+        message: usedCar ? withDetails(usedCar.details, input.message) : (input.message ?? null),
         consent: true,
         consentAt: new Date(),
         consentWording: CONSENT_WORDING,
@@ -191,12 +198,12 @@ async function saveLead(_prev: LeadFormState, formData: FormData): Promise<LeadF
     if (emailed) await db.update(leads).set({ notified: true }).where(eq(leads.id, lead.id));
   });
 
-  // After-sales enquiries (service, insurance, accessories) chat with the service desk's WhatsApp.
+  // After-sales enquiries (service, insurance, accessories, pre-owned) chat with the service desk's WhatsApp.
   const chatNumber = (leadSegment(input.enquiryType) === "after_sales" && site.serviceWhatsappNumber) || site.whatsappNumber;
   const whatsappUrl = chatNumber
     ? whatsappHref(
         chatNumber,
-        `Hello OSL Future, I just submitted an enquiry (${leadCode})${vehicle ? ` for the ${vehicle.name}` : ""}. My name is ${input.name}.`,
+        `Hello ${site.dealerName || BRAND.name}, I just submitted an enquiry (${leadCode})${vehicle ? ` for the ${vehicle.name}` : ""}. My name is ${input.name}.`,
       )
     : undefined;
 

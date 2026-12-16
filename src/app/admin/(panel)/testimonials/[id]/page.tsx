@@ -24,7 +24,7 @@ export default async function TestimonialEdit({ params }: PageProps<"/admin/test
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Customer name *"><Input name="customerName" required defaultValue={t?.customerName} /></Field>
             <Field label="Locality"><Input name="locality" defaultValue={t?.locality} placeholder="Salt Lake" /></Field>
-            <Field label="Vehicle"><Input name="vehicle" defaultValue={t?.vehicle} placeholder="Tata Nexon.ev" /></Field>
+            <Field label="Vehicle"><Input name="vehicle" defaultValue={t?.vehicle} placeholder="Volkswagen Taigun" /></Field>
             <Field label="Rating (1–5, optional)"><Input type="number" min={1} max={5} name="rating" defaultValue={t?.rating ?? ""} /></Field>
             <Field label="Sort order"><Input type="number" name="sortOrder" defaultValue={t?.sortOrder ?? 100} /></Field>
           </div>

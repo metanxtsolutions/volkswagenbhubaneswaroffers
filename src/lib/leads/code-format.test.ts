@@ -32,6 +32,8 @@ describe("lead IDs", () => {
     }
     assert.equal(formatLeadCode(leadSegment("service"), "2611", 7), "VWB-AS-2611-0007");
     assert.equal(formatLeadCode(leadSegment("test_drive"), "2611", 7), "VWB-S-2611-0007");
+    // Das WeltAuto pre-owned enquiries are numbered in the after-sales series.
+    assert.equal(formatLeadCode(leadSegment("used_car"), "2612", 3), "VWB-AS-2612-0003");
   });
 });
 

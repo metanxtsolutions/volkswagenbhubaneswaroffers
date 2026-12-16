@@ -1,18 +1,19 @@
 import { CheckCircle2, CircleAlert } from "lucide-react";
 import Link from "next/link";
-import { count, isNull, sql } from "drizzle-orm";
+import { asc, count, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { IVR_LINES, locations, vehicles } from "@/db/schema";
+import { IVR_LINES, locations, offers, testimonials, vehicles } from "@/db/schema";
+import { BRAND } from "@/lib/brand";
 import { CallStatusBadge } from "@/components/admin/call-status";
 import { LeadStatusBadge } from "@/components/admin/lead-status";
 import { AdminHeader, Card } from "@/components/admin/ui";
 import { dashboardStats, whatsappStats } from "@/lib/admin/queries";
 import { requireAdmin } from "@/lib/auth/dal";
-import { getActiveTracking, getIvrSettings, getSiteSettings, getWhatsAppSettings } from "@/lib/data/public";
+import { getActiveTracking, getSiteSettings, getWhatsAppSettings } from "@/lib/data/public";
 import { ivrConfigured, IVR_LINE_LABELS } from "@/lib/ivr/omni";
 import { callDashboard } from "@/lib/ivr/queries";
 import { displayMobile } from "@/lib/whatsapp/templates";
-import { LEAD_TYPE_LABELS, formatDateTime } from "@/lib/format";
+import { LEAD_TYPE_LABELS, formatDate, formatDateTime } from "@/lib/format";
 import { CHANNEL_LABELS, type LeadChannel } from "@/lib/leads/channel";
 import { LEAD_SEGMENTS, SEGMENT_LABELS, SEGMENT_PATHS, type LeadSegment } from "@/lib/leads/segment";
 import { statusLabel } from "@/lib/leads/status";
@@ -20,51 +21,68 @@ import { cn } from "@/lib/utils";
 
 export const metadata = { title: "Dashboard" };
 
+/** A vehicle price checked against volkswagen.co.in longer ago than this needs checking again. */
+const PRICE_FRESH_DAYS = 30;
+
+/** True when a price was checked against volkswagen.co.in within the last PRICE_FRESH_DAYS days (dates are IST). */
+function priceCheckedRecently(d: string | null): boolean {
+  return Boolean(d) && Date.now() - new Date(`${d}T00:00:00+05:30`).getTime() < PRICE_FRESH_DAYS * 864e5;
+}
+
+type ChecklistItem = { done: boolean; label: string; href: string; note?: string; sub?: { text: string; done: boolean }[] };
+
 export default async function Dashboard({ searchParams }: PageProps<"/admin">) {
   const user = await requireAdmin();
-  const [stats, calls, ivr, site, tracking, wa, waStats, [locStats], [vehStats], sp] = await Promise.all([
+  const [stats, calls, site, tracking, wa, waStats, centres, models, [offerStats], [reviewStats], sp] = await Promise.all([
     dashboardStats(),
     callDashboard(),
-    getIvrSettings(),
     getSiteSettings(),
     getActiveTracking(),
     getWhatsAppSettings(),
     whatsappStats(),
-    db.select({ unverified: sql<number>`count(*) filter (where ${locations.isVerified} = false)::int`, noPhone: sql<number>`count(*) filter (where ${locations.phone} = '')::int` }).from(locations),
-    db.select({ noImage: count() }).from(vehicles).where(isNull(vehicles.cardImage)),
+    db.select({ name: locations.name, latitude: locations.latitude, longitude: locations.longitude, reviewUrl: locations.reviewUrl }).from(locations).orderBy(asc(locations.name)),
+    db.select({ name: vehicles.name, priceVerifiedAt: vehicles.priceVerifiedAt }).from(vehicles).orderBy(asc(vehicles.name)),
+    db.select({ unverified: sql<number>`count(*) filter (where ${offers.isVerified} = false)::int`, total: count() }).from(offers),
+    db.select({ published: sql<number>`count(*) filter (where ${testimonials.isPublished} and ${testimonials.hasConsent})::int` }).from(testimonials),
     searchParams,
   ]);
 
-  const checklist = [
-    { done: Boolean(site.salesPhone), label: "Sales phone number", href: "/admin/settings" },
-    { done: Boolean(site.whatsappNumber), label: "WhatsApp number", href: "/admin/settings" },
+  // What Volkswagen Bhubaneswar still has to supply or confirm before launch. Each item links to where it is set.
+  const fresh = priceCheckedRecently;
+  const emailFrom = process.env.LEAD_EMAIL_FROM ?? "";
+  const checklist: ChecklistItem[] = [
+    ...centres.map((c) => ({ done: Boolean(c.latitude && c.longitude), label: `Map pin: ${c.name}`, href: "/admin/locations" })),
+    {
+      done: BRAND.legalName !== BRAND.name,
+      label: "Legal entity name of the dealership",
+      href: "/admin/settings",
+      note: "Supplied by the dealership; set as BRAND.legalName (src/lib/brand.ts).",
+    },
     { done: Boolean(site.salesEmail), label: "Sales email address", href: "/admin/settings" },
-    { done: locStats.unverified === 0, label: `Verify location addresses (${locStats.unverified} unverified)`, href: "/admin/locations" },
-    { done: locStats.noPhone === 0, label: `Location phone numbers & hours (${locStats.noPhone} missing phone)`, href: "/admin/locations" },
-    { done: Boolean(process.env.RESEND_API_KEY || process.env.LEAD_WEBHOOK_URL), label: "Lead notifications (RESEND_API_KEY or LEAD_WEBHOOK_URL)", href: "/admin/settings" },
-    { done: site.notifyEmails.length > 0 || Boolean(process.env.LEAD_NOTIFY_EMAILS), label: "Lead notification recipients", href: "/admin/settings" },
+    { done: Boolean(site.serviceEmail), label: "Service email address", href: "/admin/settings" },
+    ...centres.map((c) => ({ done: Boolean(c.reviewUrl), label: `Google review link: ${c.name}`, href: "/admin/locations" })),
     {
-      done: wa.enabled && Boolean(process.env.WHATSAPP_ACCESS_TOKEN && process.env.WHATSAPP_PHONE_NUMBER_ID),
-      label: "WhatsApp alerts (API connected and switched on)",
+      done: offerStats.total > 0 && offerStats.unverified === 0,
+      label: offerStats.total ? `Offers to verify (${offerStats.unverified} of ${offerStats.total} not verified)` : "Offers: add running schemes with validity dates, then verify them",
+      href: "/admin/offers",
+    },
+    {
+      done: models.length > 0 && models.every((m) => fresh(m.priceVerifiedAt)),
+      label: "Re-verify vehicle prices against volkswagen.co.in",
+      href: "/admin/vehicles",
+      sub: models.map((m) => ({ text: `${m.name}: ${m.priceVerifiedAt ? `checked ${formatDate(m.priceVerifiedAt)}` : "never checked"}`, done: fresh(m.priceVerifiedAt) })),
+    },
+    { done: reviewStats.published > 0, label: "Real customer reviews (with consent)", href: "/admin/testimonials" },
+    { done: Boolean(tracking.gtmId), label: "Google Tag Manager ID", href: "/admin/settings" },
+    { done: Boolean(tracking.ga4Id), label: "GA4 Measurement ID", href: "/admin/settings" },
+    { done: Boolean(tracking.metaPixelId), label: "Meta Pixel ID", href: "/admin/settings" },
+    { done: Boolean(tracking.googleAdsId), label: "Google Ads ID and conversion labels", href: "/admin/settings" },
+    {
+      done: Boolean(process.env.RESEND_API_KEY) && Boolean(emailFrom) && !/resend\.dev/i.test(emailFrom),
+      label: "Resend sending domain for lead emails",
       href: "/admin/settings",
+      note: "Verify the dealership's domain in Resend, then set RESEND_API_KEY and LEAD_EMAIL_FROM in Vercel.",
     },
-    { done: Boolean(tracking.gtmId || tracking.ga4Id), label: "Google Analytics 4 / Tag Manager", href: "/admin/settings" },
-    { done: Boolean(tracking.metaPixelId), label: "Meta Pixel", href: "/admin/settings" },
-    { done: Boolean(tracking.metaPixelId && process.env.META_CAPI_ACCESS_TOKEN), label: "Meta Conversions API (META_CAPI_ACCESS_TOKEN)", href: "/admin/settings" },
-    {
-      done: Boolean(process.env.META_LEADS_ACCESS_TOKEN && process.env.META_LEADS_PAGE_ID && process.env.META_APP_SECRET),
-      label: "Meta lead ads into Leads (META_LEADS_ACCESS_TOKEN)",
-      href: "/admin/settings",
-    },
-    { done: Boolean(tracking.googleAdsId), label: "Google Ads conversion tracking", href: "/admin/settings" },
-    { done: IVR_LINES.every(ivrConfigured), label: "IVR calls (IVR_SALES_API_KEY and IVR_SERVICE_API_KEY)", href: "/admin/settings#ivr" },
-    { done: wa.missedCallAlerts, label: "Missed-call WhatsApp alerts (once Meta approves osl_team_missed_call_v1)", href: "/admin/settings" },
-    {
-      done: IVR_LINES.every((l) => Boolean(ivr[l].clickToCallCallerId)),
-      label: "Click-to-call caller IDs (once Omnisutra enables ClickToCall)",
-      href: "/admin/settings#ivr",
-    },
-    { done: vehStats.noImage === 0, label: `Official vehicle photography (${vehStats.noImage} models use illustrations)`, href: "/admin/vehicles" },
   ];
   const pending = checklist.filter((c) => !c.done).length;
 
@@ -85,7 +103,7 @@ export default async function Dashboard({ searchParams }: PageProps<"/admin">) {
         <Card title="Enquiry types" description="Last 30 days">
           <BarList rows={stats.byType.map((r) => ({ label: LEAD_TYPE_LABELS[r.key] ?? r.key, n: r.n }))} />
         </Card>
-        <Card title="Lead channels" description={<>Last 30 days · <Link href="/admin/growth" className="font-semibold text-tata hover:underline">Growth report →</Link></>}>
+        <Card title="Lead channels" description={<>Last 30 days · <Link href="/admin/growth" className="font-semibold text-vw-blue hover:underline">Growth report →</Link></>}>
           <BarList rows={stats.byChannel.map((r) => ({ label: CHANNEL_LABELS[r.key as LeadChannel] ?? r.key, n: r.n }))} />
         </Card>
         <Card title={`Setup checklist${pending ? ` · ${pending} to do` : ""}`}>
@@ -96,9 +114,20 @@ export default async function Dashboard({ searchParams }: PageProps<"/admin">) {
                   {c.done ? <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-success" /> : <CircleAlert className="mt-0.5 size-4 shrink-0 text-[#c27400]" />}
                   <span className={c.done ? "text-muted line-through" : ""}>{c.label}</span>
                 </Link>
+                {!c.done && c.note && <p className="mt-0.5 ml-6 text-xs text-muted">{c.note}</p>}
+                {c.sub && (
+                  <ul className="mt-1 ml-6 space-y-0.5 text-xs">
+                    {c.sub.map((x) => (
+                      <li key={x.text} className={x.done ? "text-muted" : "text-[#9a5b00]"}>{x.text}</li>
+                    ))}
+                  </ul>
+                )}
               </li>
             ))}
           </ul>
+          <p className="mt-4 border-t border-line pt-3 text-xs text-muted">
+            Later: WhatsApp alerts, IVR calls and Meta lead ads. They are not set up yet and leads save without them; Settings shows each one&apos;s status.
+          </p>
         </Card>
       </div>
 
@@ -172,7 +201,7 @@ function TeamPanel({ segment, counts: c, today, week }: { segment: LeadSegment; 
         <h2 className="font-display text-lg font-bold">
           {SEGMENT_LABELS[segment]} <span className="ml-1 text-sm font-semibold text-muted">{c.total} leads</span>
         </h2>
-        <Link href={SEGMENT_PATHS[segment]} className="text-sm font-semibold text-tata hover:underline">
+        <Link href={SEGMENT_PATHS[segment]} className="text-sm font-semibold text-vw-blue hover:underline">
           Open {sales ? "sales" : "after-sales"} leads →
         </Link>
       </div>
@@ -209,7 +238,7 @@ function CallsCard({ calls }: { calls: Awaited<ReturnType<typeof callDashboard>>
   return (
     <Card
       title="Phone calls"
-      description={<>Inbound calls to the sales and service IVRs · <Link href="/admin/calls" className="font-semibold text-tata hover:underline">All calls →</Link></>}
+      description={<>Inbound calls to the sales and service IVRs · <Link href="/admin/calls" className="font-semibold text-vw-blue hover:underline">All calls →</Link></>}
       className="mt-6"
     >
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -246,7 +275,7 @@ function CallsCard({ calls }: { calls: Awaited<ReturnType<typeof callDashboard>>
                       </span>
                     </span>
                     <span className="flex shrink-0 items-center gap-2">
-                      {leadCode && <span className="font-mono text-xs text-tata">{leadCode}</span>}
+                      {leadCode && <span className="font-mono text-xs text-vw-blue">{leadCode}</span>}
                       <CallStatusBadge status={c.status} />
                     </span>
                   </Link>
@@ -268,7 +297,7 @@ function BarList({ rows }: { rows: { label: string; n: number }[] }) {
       {rows.map((r) => (
         <li key={r.label} className="text-sm">
           <div className="flex justify-between"><span>{r.label}</span><span className="font-semibold">{r.n}</span></div>
-          <div className="mt-1 h-1.5 rounded-full bg-mist"><div className="h-full rounded-full bg-tata" style={{ width: `${(r.n / max) * 100}%` }} /></div>
+          <div className="mt-1 h-1.5 rounded-full bg-mist"><div className="h-full rounded-full bg-vw-blue" style={{ width: `${(r.n / max) * 100}%` }} /></div>
         </li>
       ))}
     </ul>

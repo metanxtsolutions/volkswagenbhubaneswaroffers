@@ -18,7 +18,7 @@ export default async function PostsAdmin() {
         <Table head={["Title", "Category", "Date", "Status"]}>
           {rows.map((p) => (
             <tr key={p.id} className="hover:bg-mist/40">
-              <td className="px-4 py-3"><Link href={`/admin/posts/${p.id}`} className="font-semibold text-tata hover:underline">{p.title}</Link></td>
+              <td className="px-4 py-3"><Link href={`/admin/posts/${p.id}`} className="font-semibold text-vw-blue hover:underline">{p.title}</Link></td>
               <td className="px-4 py-3">{p.category}</td>
               <td className="px-4 py-3 whitespace-nowrap">{formatDate(p.publishedAt)}</td>
               <td className="px-4 py-3">{p.isPublished ? <Badge tone="green">Published</Badge> : <Badge>Draft</Badge>}</td>

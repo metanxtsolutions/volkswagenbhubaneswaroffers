@@ -8,7 +8,7 @@ export default async function NewVehicle() {
   await requireAdmin();
   return (
     <>
-      <AdminHeader back={{ href: "/admin/vehicles", label: "Vehicles" }} title="Add a vehicle" subtitle="Use only information published by TATA Motors." />
+      <AdminHeader back={{ href: "/admin/vehicles", label: "Vehicles" }} title="Add a vehicle" subtitle="Use only information published by Volkswagen India (volkswagen.co.in)." />
       <VehicleForm />
     </>
   );

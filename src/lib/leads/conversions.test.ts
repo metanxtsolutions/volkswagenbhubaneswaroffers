@@ -123,7 +123,7 @@ describe("click IDs", () => {
 describe("Google Ads conversion file", () => {
   const lead = (over: Partial<GoogleConversionLead>): GoogleConversionLead => ({
     id: "lead-1",
-    leadCode: "OSL-2611-0001",
+    leadCode: "VWB-S-2611-0001",
     gclid: GCLID,
     fbclid: null,
     lastTouch: { gclid: GCLID, at: "2026-11-01T09:00:00.000Z" },
@@ -145,14 +145,14 @@ describe("Google Ads conversion file", () => {
             ev("2026-11-06T08:30:00.000Z", "Status: test_drive_scheduled → booked", { status: "booked" }),
           ],
         }),
-        lead({ id: "lead-2", leadCode: "OSL-2611-0002", history: [ev("2026-11-06T09:00:00.000Z", "Status: new → contacted", { status: "contacted" })] }),
+        lead({ id: "lead-2", leadCode: "VWB-S-2611-0002", history: [ev("2026-11-06T09:00:00.000Z", "Status: new → contacted", { status: "contacted" })] }),
       ],
       names,
       period,
     );
     assert.deepEqual(
       rows.map((r) => [r.leadCode, r.name, r.click.id, r.time.toISOString(), r.value]),
-      [["OSL-2611-0001", "Lead booked", GCLID, "2026-11-06T08:30:00.000Z", 5000]],
+      [["VWB-S-2611-0001", "Lead booked", GCLID, "2026-11-06T08:30:00.000Z", 5000]],
     );
   });
 
@@ -181,8 +181,8 @@ describe("Google Ads conversion file", () => {
     assert.equal(googleConversionTime(new Date("2026-11-06T20:00:00.000Z")), "2026-11-07 01:30:00+0530");
     const click = { kind: "gclid" as const, id: GCLID, at: null };
     const csv = googleConversionsCsv([
-      { leadId: "a", leadCode: "OSL-1", outcome: "test_drive_scheduled", click, name: "Qualified lead", time: new Date("2026-11-06T08:30:05.000Z"), value: null },
-      { leadId: "a", leadCode: "OSL-1", outcome: "booked", click, name: 'Booked, "car"', time: new Date("2026-11-07T04:00:00.000Z"), value: 5000 },
+      { leadId: "a", leadCode: "VWB-S-2611-0001", outcome: "test_drive_scheduled", click, name: "Qualified lead", time: new Date("2026-11-06T08:30:05.000Z"), value: null },
+      { leadId: "a", leadCode: "VWB-S-2611-0001", outcome: "booked", click, name: 'Booked, "car"', time: new Date("2026-11-07T04:00:00.000Z"), value: 5000 },
     ]);
     assert.equal(
       csv,

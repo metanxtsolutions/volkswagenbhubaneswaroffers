@@ -109,7 +109,7 @@ export default async function CampaignsPage({ searchParams }: PageProps<"/admin/
       {list.length === 0 ? (
         <Empty>
           No ad leads in the last {days} days{platform ? ` from ${AD_PLATFORM_LABELS[platform]}` : ""}. Once ads carry the tags from the{" "}
-          <Link href="/admin/campaigns/links" className="font-semibold text-tata hover:underline">link builder</Link>, their leads show here.
+          <Link href="/admin/campaigns/links" className="font-semibold text-vw-blue hover:underline">link builder</Link>, their leads show here.
         </Empty>
       ) : (
         <CampaignTable rows={list} days={days} />
@@ -157,7 +157,7 @@ function CampaignTable({ rows, days }: { rows: CampaignSummary[]; days: number }
         <tr key={`${c.platform}|${c.key}`}>
           <td className="min-w-64 max-w-[22rem] px-4 py-3">
             <Badge tone={c.platform === "google_ads" ? "blue" : "teal"}>{AD_PLATFORM_LABELS[c.platform]}</Badge>
-            <Link href={href({ days, platform: c.platform, campaign: c.key })} className="mt-1 block font-semibold break-all text-tata hover:underline">
+            <Link href={href({ days, platform: c.platform, campaign: c.key })} className="mt-1 block font-semibold break-all text-vw-blue hover:underline">
               {c.label}
             </Link>
           </td>
@@ -269,7 +269,7 @@ async function OutcomeReporting({ days }: { days: number }) {
       if (e.conversion.result === "failed") metaFailed += e.conversion.outcomes.length;
     }
   }
-  const settingsLink = <Link href="/admin/settings" className="font-semibold text-tata hover:underline">Settings</Link>;
+  const settingsLink = <Link href="/admin/settings" className="font-semibold text-vw-blue hover:underline">Settings</Link>;
 
   return (
     <Card

@@ -6,7 +6,7 @@ describe("leadChannel", () => {
   it("treats search engine referrers without tags as organic search", () => {
     assert.equal(leadChannel({ referrer: "https://www.google.com/" }), "organic_search");
     assert.equal(leadChannel({ referrer: "https://www.google.co.in/" }), "organic_search");
-    assert.equal(leadChannel({ referrer: "https://www.bing.com/search?q=tata+showroom" }), "organic_search");
+    assert.equal(leadChannel({ referrer: "https://www.bing.com/search?q=volkswagen+showroom" }), "organic_search");
     assert.equal(leadChannel({ referrer: "android-app://com.google.android.googlequicksearchbox/" }), "organic_search");
     assert.equal(leadChannel({ utm_source: "google", utm_medium: "organic" }), "organic_search");
   });
@@ -46,8 +46,12 @@ describe("leadChannel", () => {
 describe("businessProfileUrl", () => {
   it("tags each centre's website link with its own campaign", () => {
     assert.equal(
-      businessProfileUrl("https://oslfuture.com/locations/tata-showroom-behala", "tata-showroom-behala"),
-      "https://oslfuture.com/locations/tata-showroom-behala?utm_source=gbp&utm_medium=organic&utm_campaign=showroom-behala",
+      businessProfileUrl("https://volkswagenbhubaneswaroffers.in/locations/volkswagen-showroom-pahal", "volkswagen-showroom-pahal"),
+      "https://volkswagenbhubaneswaroffers.in/locations/volkswagen-showroom-pahal?utm_source=gbp&utm_medium=organic&utm_campaign=showroom-pahal",
+    );
+    assert.equal(
+      businessProfileUrl("https://volkswagenbhubaneswaroffers.in/locations/volkswagen-service-bhanpur", "volkswagen-service-bhanpur"),
+      "https://volkswagenbhubaneswaroffers.in/locations/volkswagen-service-bhanpur?utm_source=gbp&utm_medium=organic&utm_campaign=service-bhanpur",
     );
   });
 });

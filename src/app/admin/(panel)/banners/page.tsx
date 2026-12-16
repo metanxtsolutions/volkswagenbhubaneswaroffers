@@ -17,7 +17,7 @@ export default async function BannersAdmin() {
         <Table head={["Banner", "Link", "Image", "Status", "Order"]}>
           {rows.map((b) => (
             <tr key={b.id} className="hover:bg-mist/40">
-              <td className="px-4 py-3"><Link href={`/admin/banners/${b.id}`} className="font-semibold text-tata hover:underline">{b.title}</Link><div className="text-xs text-muted">{b.eyebrow}</div></td>
+              <td className="px-4 py-3"><Link href={`/admin/banners/${b.id}`} className="font-semibold text-vw-blue hover:underline">{b.title}</Link><div className="text-xs text-muted">{b.eyebrow}</div></td>
               <td className="px-4 py-3 text-xs text-muted">{b.ctaHref}</td>
               <td className="px-4 py-3">{b.image ? <Badge tone="green">Photo</Badge> : <Badge tone="amber">Illustration</Badge>}</td>
               <td className="px-4 py-3">{b.isActive ? <Badge tone="green">Active</Badge> : <Badge>Inactive</Badge>}</td>

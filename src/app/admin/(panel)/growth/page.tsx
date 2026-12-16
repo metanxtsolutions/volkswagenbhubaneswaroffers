@@ -40,7 +40,7 @@ export default async function GrowthPage({ searchParams }: PageProps<"/admin/gro
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         {[
-          { label: "Leads", value: t.leads, note: `${t.sales} sales · ${t.service} service` },
+          { label: "Leads", value: t.leads, note: `${t.sales} sales · ${t.service} after-sales` },
           { label: "From search, Business Profile & AI", value: t.organic, note: `${pct(t.organic, t.leads)} of leads` },
           { label: "First found us through search", value: s.organicFirstTouch, note: "Includes leads that came back another way" },
           { label: "Test drive or later", value: t.testDrivesScheduled, note: `${t.testDriveRequests} test drive requests` },
@@ -59,11 +59,11 @@ export default async function GrowthPage({ searchParams }: PageProps<"/admin/gro
       ) : (
         <>
           <h2 className="mt-10 mb-3 font-display text-lg font-bold">By channel</h2>
-          <Table head={["Channel", "Leads", "Sales", "Service", "Test drive requests", "Test drive or later", "Booked", "Delivered / serviced", "Not interested / lost"]}>
+          <Table head={["Channel", "Leads", "Sales", "After-sales", "Test drive requests", "Test drive or later", "Booked", "Delivered / serviced", "Not interested / lost"]}>
             {s.byChannel.map((c) => (
-              <tr key={c.channel} className={cn(ORGANIC_CHANNELS.includes(c.channel) && "bg-tata-soft/40")}>
+              <tr key={c.channel} className={cn(ORGANIC_CHANNELS.includes(c.channel) && "bg-vw-blue/5")}>
                 <td className="px-4 py-3 font-semibold">
-                  <Link href={`/admin/leads?channel=${c.channel}&from=${since(days)}`} className="text-tata hover:underline">{CHANNEL_LABELS[c.channel]}</Link>
+                  <Link href={`/admin/leads?channel=${c.channel}&from=${since(days)}`} className="text-vw-blue hover:underline">{CHANNEL_LABELS[c.channel]}</Link>
                 </td>
                 <td className={td}>{c.leads}</td>
                 <td className={td}>{c.sales}</td>

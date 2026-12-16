@@ -25,16 +25,16 @@ const row = (over: Partial<CampaignRow>): CampaignRow => ({
   ...over,
 });
 
-const META = { utm_source: "ig", utm_medium: "paid_social", utm_campaign: "meta_testdrive_nexon-ev_prospecting_kolkata_2026-11" };
+const META = { utm_source: "ig", utm_medium: "paid_social", utm_campaign: "meta_testdrive_taigun_prospecting_bhubaneswar_2026-11" };
 const metaLead = (over: Partial<CampaignRow> = {}) =>
   row({ channel: "paid_social", adPlatform: "meta_ads", utmSource: "ig", utmMedium: "paid_social", utmCampaign: META.utm_campaign, utmTerm: "broad", utmContent: "reel-01", ...over });
 
 describe("summariseCampaigns", () => {
   it("counts last-click leads and outcomes per platform and campaign", () => {
     const s = summariseCampaigns([
-      metaLead({ status: "booked", vehicleName: "Tata Nexon EV" }),
+      metaLead({ status: "booked", vehicleName: "Volkswagen Taigun" }),
       metaLead({ status: "test_drive_scheduled", lastTouch: { placement: "Instagram_Stories" } }),
-      row({ channel: "paid_search", adPlatform: "google_ads", gclid: "g", utmCampaign: "google_leads_nexon_model_kolkata_2026-11", utmSource: "google", utmMedium: "cpc", status: "lost" }),
+      row({ channel: "paid_search", adPlatform: "google_ads", gclid: "g", utmCampaign: "google_leads_virtus_model_bhubaneswar_2026-11", utmSource: "google", utmMedium: "cpc", status: "lost" }),
       row({ channel: "paid_search", adPlatform: "google_ads", gclid: "g2" }),
       row({ channel: "organic_search", referrer: "https://www.google.com/" }),
     ]);
@@ -48,6 +48,18 @@ describe("summariseCampaigns", () => {
     assert.equal(meta.key, META.utm_campaign);
     assert.equal(meta.leads, 2);
     assert.equal(meta.testDrivesScheduled, 2);
+  });
+
+  it("counts Das WeltAuto (pre-owned) leads from a campaign like any other enquiry", () => {
+    const used = { utm_source: "fb", utm_medium: "paid_social", utm_campaign: "meta_leads_used-car_prospecting_bhubaneswar_2026-12" };
+    const s = summariseCampaigns([
+      row({ enquiryType: "used_car", channel: "paid_social", adPlatform: "meta_ads", utmSource: "fb", utmMedium: "paid_social", utmCampaign: used.utm_campaign, status: "converted" }),
+      row({ enquiryType: "used_car", channel: "paid_social", adPlatform: "meta_ads", utmSource: "fb", utmMedium: "paid_social", utmCampaign: used.utm_campaign }),
+    ]);
+    assert.equal(s.platforms.meta_ads.leads, 2);
+    assert.equal(s.platforms.meta_ads.converted, 1);
+    assert.equal(s.campaigns[0].key, used.utm_campaign);
+    assert.equal(s.campaigns[0].leads, 2);
   });
 
   it("credits campaigns that started or helped a journey ending in another channel", () => {
@@ -92,8 +104,8 @@ describe("campaignBreakdown", () => {
   it("splits one campaign by ad set, ad, placement and model", () => {
     const b = campaignBreakdown(
       [
-        metaLead({ vehicleName: "Tata Nexon EV", lastTouch: { placement: "Instagram_Reels" } }),
-        metaLead({ utmContent: "carousel-02", vehicleName: "Tata Nexon EV", status: "booked" }),
+        metaLead({ vehicleName: "Volkswagen Taigun", lastTouch: { placement: "Instagram_Reels" } }),
+        metaLead({ utmContent: "carousel-02", vehicleName: "Volkswagen Taigun", status: "booked" }),
         row({ channel: "paid_search", adPlatform: "google_ads", gclid: "g", utmCampaign: META.utm_campaign }), // same name on Google: kept apart
       ],
       "meta_ads",

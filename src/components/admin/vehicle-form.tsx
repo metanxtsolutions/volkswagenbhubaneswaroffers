@@ -14,9 +14,9 @@ export function VehicleForm({ v }: { v?: Vehicle }) {
 
       <Card title="Basics">
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Model name *"><Input name="name" required defaultValue={v?.name} placeholder="Tata Nexon" /></Field>
-          <Field label="Short name" hint="Used in menus. Defaults to the name without 'Tata'"><Input name="shortName" defaultValue={v?.shortName} placeholder="Nexon" /></Field>
-          <Field label="URL slug" hint="/cars/<slug>. Changing it breaks existing links."><Input name="slug" defaultValue={v?.slug} placeholder="tata-nexon" /></Field>
+          <Field label="Model name *"><Input name="name" required defaultValue={v?.name} placeholder="Volkswagen Taigun" /></Field>
+          <Field label="Short name" hint="Used in menus. Defaults to the name without 'Volkswagen'"><Input name="shortName" defaultValue={v?.shortName} placeholder="Taigun" /></Field>
+          <Field label="URL slug" hint="/cars/<slug>. Changing it breaks existing links."><Input name="slug" defaultValue={v?.slug} placeholder="volkswagen-taigun" /></Field>
           <Field label="Tagline"><Input name="tagline" defaultValue={v?.tagline} /></Field>
           <Field label="Category *">
             <Select name="category" defaultValue={v?.category ?? "suv"}>
@@ -53,13 +53,13 @@ export function VehicleForm({ v }: { v?: Vehicle }) {
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Starting ex-showroom price (₹)"><Input name="startingPrice" inputMode="numeric" defaultValue={v?.startingPrice ?? ""} placeholder="739000" /></Field>
           <Field label="Price label"><Input name="priceLabel" defaultValue={v?.priceLabel ?? "Starting from"} /></Field>
-          <Field label="Official source URL"><Input name="priceSourceUrl" type="url" defaultValue={v?.priceSourceUrl ?? ""} placeholder="https://tata.cars/…" /></Field>
+          <Field label="Official source URL"><Input name="priceSourceUrl" type="url" defaultValue={v?.priceSourceUrl ?? ""} placeholder="https://www.volkswagen.co.in/…" /></Field>
           <Field label="Verified on"><Input name="priceVerifiedAt" type="date" defaultValue={v?.priceVerifiedAt ?? ""} /></Field>
         </div>
-        <Field label="Price note" className="mt-4"><Input name="priceNote" defaultValue={v?.priceNote} placeholder="Ex-showroom price as shown on tata.cars." /></Field>
+        <Field label="Price note" className="mt-4"><Input name="priceNote" defaultValue={v?.priceNote} placeholder="Ex-showroom price as shown on volkswagen.co.in." /></Field>
       </Card>
 
-      <Card title="Images" description="Official TATA Motors media assets. Hero banner 1920×925, mobile banner 1080×1300, card image a transparent cut-out (PNG/WebP). Without images, a vector illustration is shown.">
+      <Card title="Images" description="Official Volkswagen India media assets (dealer media kit) or licensed photos. Hero banner 1920×925, mobile banner 1080×1300, card image a transparent cut-out (PNG/WebP). Without images, a vector illustration is shown.">
         <div className="grid gap-6 sm:grid-cols-3">
           <Field label="Hero banner (desktop)"><ImageField name="heroImage" initial={v?.heroImage} /></Field>
           <Field label="Hero banner (mobile)"><ImageField name="heroImageMobile" initial={v?.heroImageMobile} /></Field>

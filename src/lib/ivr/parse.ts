@@ -1,8 +1,8 @@
 /*
- * Omnisutra IVR call records → one shape. The call report API (POST /api/v1/Ivr/Inbound/getivrreports) documents its
+ * IVR provider call records → one shape. The call report API (POST /api/v1/Ivr/Inbound/getivrreports) documents its
  * request but not its response, and the flow builder's WebHookUrl step sends whatever fields it is set up with, so
  * fields are found by name, case and punctuation ignored ("CallDate", "call_date" and "callDate" are the same),
- * from the columns of Omnisutra's IVR CDR report: call date, channel (the IVR number dialled), caller, duration, call
+ * from the columns of the provider's IVR CDR report: call date, channel (the IVR number dialled), caller, duration, call
  * seconds, extension key (the menu key pressed), destination (the agent's phone), call status and the recording.
  * Pure functions, no database: see store.ts for saving.
  */
@@ -20,14 +20,14 @@ export type ParsedCall = {
   providerStatus: string | null;
   durationSec: number | null;
   talkSec: number | null;
-  recording: string | null; // a URL, or the recording file name Omnisutra gave
+  recording: string | null; // a URL, or the recording file name the provider gave
 };
 
 type Raw = Record<string, unknown>;
 
 const norm = (k: string) => k.toLowerCase().replace(/[^a-z0-9]/g, "");
 
-/** Field names Omnisutra (or a webhook set up in its flow builder) may use for each value, normalised. */
+/** Field names the provider (or a webhook set up in its flow builder) may use for each value, normalised. */
 const FIELDS = {
   id: ["callid", "uniqueid", "calluniqueid", "cdrid", "sessionid", "callsid", "calluuid", "uuid", "messageid", "recordid", "id"],
   time: ["calldate", "calldatetime", "calltime", "starttime", "startdatetime", "startdate", "callstarttime", "datetime", "calledon", "createdat", "createddate", "date", "timestamp", "time"],
@@ -66,7 +66,7 @@ const MONTHS: Record<string, number> = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5,
 const pad = (n: number | string) => String(n).padStart(2, "0");
 
 /**
- * A call time. Times without a zone are India time, as Omnisutra shows them: "09-Dec-2026 06:49:23 PM",
+ * A call time. Times without a zone are India time, as the provider shows them: "09-Dec-2026 06:49:23 PM",
  * "2026-12-09 18:49:23", "09/12/2026 18:49" (day first), ISO with a zone, or Unix seconds / milliseconds.
  */
 export function parseCallTime(value: string | number | null | undefined): Date | null {
@@ -130,7 +130,7 @@ export function parseSeconds(value: string | null | undefined): number | null {
 }
 
 /**
- * Omnisutra's call status → ours. "A-ANSWERED" and "ANSWERED" are answered; no answer, cancelled, abandoned and
+ * The provider's call status → ours. "A-ANSWERED" and "ANSWERED" are answered; no answer, cancelled, abandoned and
  * missed calls are missed. A status it doesn't recognise falls back to the talk time: any talk time is answered.
  */
 export function callStatus(providerStatus: string | null, talkSec: number | null): CallStatus | null {
@@ -147,7 +147,7 @@ export function callStatus(providerStatus: string | null, talkSec: number | null
 }
 
 /**
- * Omnisutra reports a call that only reached the IVR menu (the caller hung up before pressing a key or being put
+ * The provider reports a call that only reached the IVR menu (the caller hung up before pressing a key or being put
  * through) as ANSWERED with no talk time: nobody at the dealership spoke to them, so it counts as missed.
  */
 function answeredByIvrOnly(status: CallStatus | null, talkSec: number | null): CallStatus | null {
@@ -197,13 +197,15 @@ export function extractRows(body: unknown, depth = 0): Raw[] {
 }
 
 /**
- * A recording's address: a full URL as given, a path on Omnisutra's host, or for a bare file name (Omnisutra's
- * callRecordingFileId, e.g. 6659_09_Dec_26_<uuid>.wav) the address its dashboard plays it from.
+ * A recording's address: a full URL as given, a path on the provider's host, or for a bare file name (the
+ * provider's callRecordingFileId, e.g. 6659_09_Dec_26_<uuid>.wav) the address its dashboard plays it from.
+ * With no provider host (IVR_API_URL not set) only a full URL can be linked.
  */
 export function recordingUrl(recording: string | null, apiBase: string): string | null {
   if (!recording) return null;
   const base = apiBase.replace(/\/$/, "");
   if (/^https?:\/\//i.test(recording)) return recording;
+  if (!/^https?:\/\//i.test(base)) return null;
   if (recording.startsWith("/")) return `${base}${recording}`;
   if (/^[\w.-]+\.(wav|mp3|ogg|m4a|gsm)$/i.test(recording)) return `${base}/TempRecordFile/${encodeURIComponent(recording)}`;
   return null;

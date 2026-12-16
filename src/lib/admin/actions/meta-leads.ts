@@ -19,6 +19,7 @@ export async function connectMetaLeadWebhook() {
 export async function syncMetaLeadsNow(days = 3) {
   await requireAdmin();
   const r = await syncMetaLeads({ days: Math.min(Math.max(Math.round(days) || 3, 1), 90) });
+  if (!r.configured) return { ok: true, created: 0, message: "Meta lead ads are not set up yet, so there is nothing to sync. See Settings → Meta lead ads." };
   const created = r.created.length
     ? `${r.created.length} new lead${r.created.length === 1 ? "" : "s"} from Meta (${r.created.join(", ")})`
     : "No new leads from Meta";

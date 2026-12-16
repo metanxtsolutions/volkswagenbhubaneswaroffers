@@ -4,6 +4,7 @@ import type { Lead } from "@/db/schema";
 import { LEAD_TYPE_LABELS, formatDateTime } from "@/lib/format";
 import { AD_PLATFORM_LABELS, campaignDetails } from "@/lib/leads/campaign";
 import { siteUrl } from "@/lib/utils";
+import { BRAND } from "@/lib/brand";
 
 /** "Meta Ads · Instagram · ad set · ad" for leads from an ad, else empty. */
 function adSummary(lead: Lead) {
@@ -26,7 +27,7 @@ function rows(lead: Lead): [string, string][] {
       ["Preferred date", lead.preferredDate ?? ""],
       ["Preferred time", lead.preferredTime ?? ""],
       ["Registration no.", lead.registrationNumber ?? ""],
-      ["Service", lead.serviceType ?? ""],
+      [lead.enquiryType === "used_car" ? "Pre-owned" : "Service", lead.serviceType ?? ""],
       ["Message", lead.message ?? ""],
       ["Campaign", lead.campaignName ?? ""],
       ["Ad", adSummary(lead)],
@@ -38,7 +39,7 @@ function rows(lead: Lead): [string, string][] {
 }
 
 /** Sender for every website email. Resend's onboarding address only delivers to the Resend account's own inbox. */
-export const leadEmailFrom = () => process.env.LEAD_EMAIL_FROM || "OSL Future Website <onboarding@resend.dev>";
+export const leadEmailFrom = () => process.env.LEAD_EMAIL_FROM || `${BRAND.name} Website <onboarding@resend.dev>`;
 
 type EmailResult = { ok: true } | { ok: false; error: string };
 
@@ -71,7 +72,7 @@ const postEmail = async (email: Parameters<typeof deliverEmail>[0]) => (await de
 
 /** Admin → Settings "Send test email": goes the same way as a lead alert, so it proves the key, sender domain and recipients. */
 export function sendTestEmail(recipients: string[]) {
-  const html = `<div style="font-family:Arial,sans-serif;font-size:14px;color:#0A0F1A">
+  const html = `<div style="font-family:Arial,sans-serif;font-size:14px;color:#0A1C33">
     <h2 style="margin:0 0 12px">Website lead alerts are working</h2>
     <p>This is a test from Admin → Settings. New enquiries from the website will arrive at this address from <b>${escape(leadEmailFrom())}</b>.</p>
     <p>If this landed in spam, mark it as not spam so lead alerts reach the inbox.</p>
@@ -80,10 +81,10 @@ export function sendTestEmail(recipients: string[]) {
 }
 
 function sendEmail(lead: Lead, recipients: string[]) {
-  const html = `<div style="font-family:Arial,sans-serif;font-size:14px;color:#0A0F1A">
+  const html = `<div style="font-family:Arial,sans-serif;font-size:14px;color:#0A1C33">
     <h2 style="margin:0 0 12px">New ${escape(LEAD_TYPE_LABELS[lead.enquiryType] ?? "enquiry")}: ${escape(lead.name)}</h2>
     <table cellpadding="6" style="border-collapse:collapse">${rows(lead)
-      .map(([k, v]) => `<tr><td style="color:#5B6474;border-bottom:1px solid #E3E7EE">${escape(k)}</td><td style="border-bottom:1px solid #E3E7EE"><b>${escape(v)}</b></td></tr>`)
+      .map(([k, v]) => `<tr><td style="color:#5B6778;border-bottom:1px solid #DFE4EC">${escape(k)}</td><td style="border-bottom:1px solid #DFE4EC"><b>${escape(v)}</b></td></tr>`)
       .join("")}</table>
     <p><a href="${siteUrl(`/admin/leads/${lead.id}`)}">Open in admin</a></p></div>`;
   return postEmail({
@@ -102,9 +103,9 @@ export function leadRecipients(notifyEmails: string[]) {
 /** Tells the team that a customer replied to an automatic WhatsApp message, which nobody reads on that number. */
 export async function notifyCustomerReply({ lead, phone, text }: { lead: Lead | null; phone: string; text: string }, recipients: string[]) {
   const who = lead ? `${lead.name} (${lead.leadCode})` : `+91 ${phone}`;
-  const html = `<div style="font-family:Arial,sans-serif;font-size:14px;color:#0A0F1A">
+  const html = `<div style="font-family:Arial,sans-serif;font-size:14px;color:#0A1C33">
     <h2 style="margin:0 0 12px">WhatsApp reply from ${escape(who)}</h2>
-    <p style="white-space:pre-line;border-left:3px solid #1E50A2;padding-left:12px">${escape(text)}</p>
+    <p style="white-space:pre-line;border-left:3px solid #001E50;padding-left:12px">${escape(text)}</p>
     <p>Mobile: <b>+91 ${escape(phone)}</b>. Replies to the notification number are not monitored, so please call or message the customer.</p>
     ${lead ? `<p><a href="${siteUrl(`/admin/leads/${lead.id}`)}">Open the lead in admin</a></p>` : ""}</div>`;
   return postEmail({ to: recipients, subject: `WhatsApp reply: ${who}`, html });
@@ -119,7 +120,7 @@ async function sendWebhook(lead: Lead) {
   });
   const headers: Record<string, string> = { "Content-Type": "application/json" };
   if (process.env.LEAD_WEBHOOK_SECRET) {
-    headers["X-OSL-Signature"] = createHmac("sha256", process.env.LEAD_WEBHOOK_SECRET).update(body).digest("hex");
+    headers["X-VWB-Signature"] = createHmac("sha256", process.env.LEAD_WEBHOOK_SECRET).update(body).digest("hex");
   }
   const res = await fetch(url, { method: "POST", headers, body });
   if (!res.ok) console.error("[leads] webhook failed", res.status);

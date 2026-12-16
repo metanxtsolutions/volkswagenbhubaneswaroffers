@@ -3,7 +3,8 @@ import { currentTemplate, TEMPLATE_LANGUAGE, templateParamFormat, variableOrder 
 
 /*
  * WhatsApp Cloud API adapter: Meta's own API, or a provider that passes the same requests through to Meta
- * (OSL Future uses Omnisutra: WHATSAPP_API_URL=https://icpaas.in with its Public API Key as the token).
+ * (set WHATSAPP_API_URL to the provider's API host and use its API key as WHATSAPP_ACCESS_TOKEN). With neither variable
+ * set, WhatsApp is simply not configured: nothing is queued or sent, and leads save as normal.
  * Everything here runs on the server: the token and phone number ID come from environment variables without the
  * NEXT_PUBLIC_ prefix, so they never reach the browser.
  */
@@ -62,7 +63,7 @@ export async function apiRequest(path: string, init: { method?: "GET" | "POST"; 
 }
 
 /**
- * The reason given in a failed response: Meta's error object, a provider's own shape (Omnisutra answers
+ * The reason given in a failed response: Meta's error object, a provider's own shape (some partners answer
  * { response: [{ status, message, statusCode }] }), or a plain-text body. HTML error pages are ignored.
  */
 export function errorMessage(data: unknown): string | undefined {

@@ -12,6 +12,8 @@ import { checkImages } from "@/lib/admin/images";
 import { normaliseIndianMobile, NOTIFICATION_AUDIENCE_LABELS } from "@/lib/format";
 import { parseOutcomeConversions } from "@/lib/leads/conversions";
 import {
+  DEFAULT_HOMEPAGE,
+  DEFAULT_SITE,
   HOMEPAGE_SECTION_KEYS,
   type AboutSettings,
   type HomepageSettings,
@@ -48,8 +50,8 @@ export async function saveSiteSettings(_prev: ActionState, fd: FormData): Promis
   if (notifyEmails.some((e) => !z.email().safeParse(e).success)) return fail("One of the notification emails is not valid.");
 
   const value: SiteSettings = {
-    brandName: str(fd, "brandName") || "TATA OSL Future",
-    dealerName: str(fd, "dealerName") || "OSL Future",
+    brandName: str(fd, "brandName") || DEFAULT_SITE.brandName,
+    dealerName: str(fd, "dealerName") || DEFAULT_SITE.dealerName,
     tagline: str(fd, "tagline"),
     salesPhone: digits(str(fd, "salesPhone")),
     servicePhone: digits(str(fd, "servicePhone")),
@@ -169,7 +171,7 @@ export async function saveHomepage(_prev: ActionState, fd: FormData): Promise<Ac
   );
   if (!sections.length) return fail("Section list could not be read");
   const value: HomepageSettings = {
-    heroHeadline: str(fd, "heroHeadline") || "Discover the World of TATA Motors",
+    heroHeadline: str(fd, "heroHeadline") || DEFAULT_HOMEPAGE.heroHeadline,
     heroSubline: str(fd, "heroSubline"),
     sections,
   };

@@ -83,7 +83,7 @@ export async function LeadsList({ segment, searchParams }: { segment: LeadSegmen
         actions={
           <>
             {segment === "sales" && metaLeadsConfig() && <MetaLeadSyncButton />}
-            <a href={exportHref("xlsx")} className="inline-flex h-10 items-center gap-2 rounded-lg bg-tata px-4 text-sm font-semibold text-white"><Download className="size-4" /> Excel</a>
+            <a href={exportHref("xlsx")} className="inline-flex h-10 items-center gap-2 rounded-lg bg-vw-blue px-4 text-sm font-semibold text-white"><Download className="size-4" /> Excel</a>
             <a href={exportHref("csv")} className="inline-flex h-10 items-center gap-2 rounded-lg border border-line bg-white px-4 text-sm font-semibold"><Download className="size-4" /> CSV</a>
           </>
         }
@@ -94,10 +94,10 @@ export async function LeadsList({ segment, searchParams }: { segment: LeadSegmen
             key={s}
             href={`${SEGMENT_PATHS[s]}${tabQs.size ? `?${tabQs}` : ""}`}
             aria-current={s === segment ? "page" : undefined}
-            className={cn("-mb-px inline-flex items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-semibold", s === segment ? "border-tata text-ink" : "border-transparent text-muted hover:text-ink")}
+            className={cn("-mb-px inline-flex items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-semibold", s === segment ? "border-vw-blue text-ink" : "border-transparent text-muted hover:text-ink")}
           >
             {SEGMENT_LABELS[s]}
-            <span className={cn("rounded-full px-2 py-0.5 text-xs", s === segment ? "bg-tata text-white" : "bg-mist text-muted")}>{counts[s]}</span>
+            <span className={cn("rounded-full px-2 py-0.5 text-xs", s === segment ? "bg-vw-blue text-white" : "bg-mist text-muted")}>{counts[s]}</span>
           </Link>
         ))}
       </nav>
@@ -242,7 +242,7 @@ export async function LeadsList({ segment, searchParams }: { segment: LeadSegmen
 
 const DOT: Record<string, string> = {
   neutral: "bg-ink/30",
-  blue: "bg-tata",
+  blue: "bg-vw-blue",
   green: "bg-success",
   amber: "bg-[#d98a00]",
   red: "bg-danger",

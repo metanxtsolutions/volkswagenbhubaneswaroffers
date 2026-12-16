@@ -17,7 +17,7 @@ export default async function TestimonialsAdmin() {
         <Table head={["Customer", "Vehicle", "Consent", "Status"]}>
           {rows.map((t) => (
             <tr key={t.id} className="hover:bg-mist/40">
-              <td className="px-4 py-3"><Link href={`/admin/testimonials/${t.id}`} className="font-semibold text-tata hover:underline">{t.customerName}</Link></td>
+              <td className="px-4 py-3"><Link href={`/admin/testimonials/${t.id}`} className="font-semibold text-vw-blue hover:underline">{t.customerName}</Link></td>
               <td className="px-4 py-3">{t.vehicle}</td>
               <td className="px-4 py-3">{t.hasConsent ? <Badge tone="green">Yes</Badge> : <Badge tone="red">No</Badge>}</td>
               <td className="px-4 py-3">{t.isPublished ? <Badge tone="green">Published</Badge> : <Badge>Draft</Badge>}</td>

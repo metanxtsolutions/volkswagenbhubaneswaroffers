@@ -4,7 +4,7 @@
  *
  *   npm run whatsapp:check
  *
- * Needs WHATSAPP_ACCESS_TOKEN, and WHATSAPP_API_URL when going through a provider (Omnisutra: https://icpaas.in).
+ * Needs WHATSAPP_ACCESS_TOKEN, and WHATSAPP_API_URL when going through a Meta Business Partner (its API host).
  * Tokens and secrets in the responses are hidden.
  */
 import { config } from "dotenv";

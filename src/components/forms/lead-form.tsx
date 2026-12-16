@@ -9,6 +9,7 @@ import type { LeadType } from "@/db/schema";
 import { submitLead } from "@/lib/leads/actions";
 import type { LeadFormState } from "@/lib/leads/schema";
 import { readAttribution, trackEvent, trackLead } from "@/lib/tracking";
+import { buttonClass } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 export type FormOptions = {
@@ -367,7 +368,7 @@ export function LeadForm({
         type="submit"
         disabled={pending}
         onClick={stampMeta}
-        className="font-display mt-1 inline-flex h-12 items-center justify-center gap-2 rounded-full bg-vw-blue px-7 text-[14px] font-medium tracking-wide text-white transition-colors hover:bg-[#00173d] disabled:opacity-70"
+        className={buttonClass(dark ? "light" : "primary", "lg", "mt-1 w-full gap-2 disabled:opacity-70 sm:w-auto")}
       >
         {pending && <Loader2 className="size-4 animate-spin" aria-hidden />}
         {pending ? "Sending…" : submitLabel}

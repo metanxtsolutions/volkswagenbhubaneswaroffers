@@ -1,19 +1,22 @@
-import { BatteryCharging, Camera, Check, Cpu, Gauge, ShieldCheck, Zap } from "lucide-react";
+import { Camera, Check, Cpu, Gauge, ShieldCheck, Users, Zap } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { FaqList } from "@/components/content/faq-list";
 import { LeadForm } from "@/components/forms/lead-form";
 import { JsonLd } from "@/components/json-ld";
+import { Arrow } from "@/components/ui/arrow";
 import { ButtonLink } from "@/components/ui/button";
-import { Breadcrumbs, SectionHeader } from "@/components/ui/section";
+import { Breadcrumbs, Kicker, SectionHeader } from "@/components/ui/section";
 import { Gallery } from "@/components/vehicle/gallery";
 import { VehicleActionBar } from "@/components/vehicle/action-bar";
 import { SectionNav } from "@/components/vehicle/section-nav";
 import { PriceTag, VehicleCard } from "@/components/vehicle/vehicle-card";
 import { VehicleImage } from "@/components/vehicle/vehicle-image";
-import type { SpecItem } from "@/db/schema";
+import type { SpecItem, Vehicle } from "@/db/schema";
+import { BRAND } from "@/lib/brand";
 import { getFormOptions, getLocations, getVehicle, getVehicles, getVehicleSummaries } from "@/lib/data/public";
 import { CATEGORY_LABELS, formatDate, formatLakh } from "@/lib/format";
+import { rupees } from "@/lib/maps";
 import { breadcrumbJsonLd, buildMetadata, faqJsonLd, vehicleJsonLd } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
@@ -32,13 +35,13 @@ export async function generateMetadata({ params }: PageProps<"/cars/[slug]">) {
   // Defaults stay within what Google shows (about 60 / 155 characters) and follow the current verified price.
   return buildMetadata({
     path: `/cars/${v.slug}`,
-    title: v.seoTitle || `${v.name} Price in Kolkata & Test Drive | OSL Future`,
+    title: v.seoTitle || `${v.name} Price in Bhubaneswar & Test Drive`,
     description:
       v.seoDescription ||
       (v.startingPrice
-        ? `${v.name} price in Kolkata from ${formatLakh(v.startingPrice)}* ex-showroom. Compare variants, then get the on-road price or book a test drive at OSL Future.`
-        : `${v.name} at OSL Future, Kolkata: variants, features and safety. Request today's price or book a test drive at our showroom.`),
-    image: v.heroImage,
+        ? `${v.name} in Bhubaneswar from ${formatLakh(v.startingPrice)}* ex-showroom. See variants and specifications, then get the on-road price or book a test drive.`
+        : `${v.name} in Bhubaneswar: variants, features and safety. Request the current price or book a test drive at ${BRAND.name}.`),
+    image: v.heroImage ?? v.cardImage ?? undefined,
   });
 }
 
@@ -48,89 +51,106 @@ function groupSpecs(specs: SpecItem[]) {
   return [...map.entries()];
 }
 
+/** The overview is stored as plain text with blank lines between paragraphs. */
+const paragraphs = (text: string) => text.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+
+/** Answer-first opening line: what the car is, what it costs and what to do next. */
+function answer(v: Vehicle) {
+  const price = v.startingPrice ? ` from ${rupees(v.startingPrice)} ex-showroom` : "";
+  const origin = v.isCbu ? " It is imported as a completely built unit (CBU), so allocation is limited." : "";
+  return `The ${v.name} is a ${v.bodyType.toLowerCase()} available at ${BRAND.name}${price}.${origin} Book a test drive at our Pahal showroom or ask us for the on-road price in Odisha.`;
+}
+
 export default async function VehiclePage({ params }: PageProps<"/cars/[slug]">) {
   const { slug } = await params;
   const [v, options, all, locations] = await Promise.all([getVehicle(slug), getFormOptions(), getVehicleSummaries(), getLocations()]);
   if (!v) notFound();
 
-  const ev = v.isElectric;
-  const tone = ev ? "ev" : "dark";
   const showroom = locations.find((l) => l.type !== "workshop");
   const hasGallery = v.exteriorGallery.length + v.interiorGallery.length > 0;
-  const related = all
-    .filter((r) => r.slug !== v.slug && (r.category === v.category || r.isElectric === v.isElectric))
-    .slice(0, 3);
+  const related = [...all.filter((r) => r.slug !== v.slug && r.category === v.category), ...all.filter((r) => r.slug !== v.slug && r.category !== v.category)].slice(0, 3);
+  const heroImage = v.heroImage ?? v.cardImage;
 
   const quickStats = [
-    ev && v.ev?.range ? { icon: BatteryCharging, label: "Certified range", value: v.ev.range.replace(/ARAI.*$/, "").replace("Up to ", "").trim() } : null,
     v.powertrains[0]?.power ? { icon: Gauge, label: "Power", value: v.powertrains.map((p) => p.power).filter(Boolean)[0] as string } : null,
     v.safety.rating ? { icon: ShieldCheck, label: "Safety", value: v.safety.rating } : v.safety.airbags ? { icon: ShieldCheck, label: "Airbags", value: v.safety.airbags } : null,
-    v.fuelTypes.length ? { icon: Zap, label: ev ? "Powertrain" : "Fuel", value: v.fuelTypes.join(" · ") } : null,
+    v.fuelTypes.length ? { icon: Zap, label: "Fuel", value: v.fuelTypes.join(" / ") } : null,
+    v.seatingOptions.length ? { icon: Users, label: "Seating", value: v.seatingOptions.join(" or ") } : v.seating ? { icon: Users, label: "Seating", value: v.seating } : null,
   ].filter(Boolean) as { icon: typeof Gauge; label: string; value: string }[];
 
   const nav = [
     { id: "overview", label: "Overview" },
     { id: "gallery", label: "Gallery" },
-    { id: "features", label: "Features" },
-    { id: "performance", label: ev ? "Battery & range" : "Performance" },
+    v.keyFeatures.length ? { id: "features", label: "Features" } : null,
+    v.powertrains.length ? { id: "performance", label: "Performance" } : null,
     { id: "safety", label: "Safety" },
-    { id: "technology", label: "Technology" },
+    v.technology.length ? { id: "technology", label: "Technology" } : null,
     v.variants.length ? { id: "variants", label: "Variants" } : null,
     v.colours.length ? { id: "colours", label: "Colours" } : null,
-    { id: "specifications", label: "Specifications" },
+    v.specs.length ? { id: "specifications", label: "Specifications" } : null,
     v.faqs.length ? { id: "faqs", label: "FAQs" } : null,
-    { id: "enquire", label: "Test drive & enquiry" },
+    { id: "enquire", label: "Test drive and price" },
   ].filter(Boolean) as { id: string; label: string }[];
+
+  const glance = [
+    { label: "Body type", value: v.bodyType },
+    v.fuelTypes.length ? { label: "Fuel", value: v.fuelTypes.join(", ") } : null,
+    v.transmissions.length ? { label: "Transmission", value: v.transmissions.join(", ") } : null,
+    v.seatingOptions.length ? { label: "Seating", value: v.seatingOptions.join(" or ") } : v.seating ? { label: "Seating", value: v.seating } : null,
+    v.designLines.length ? { label: "Design lines", value: v.designLines.join(", ") } : null,
+    { label: "Build", value: v.isCbu ? "Imported (CBU)" : "Made in India" },
+  ].filter(Boolean) as { label: string; value: string }[];
 
   return (
     <>
-      {/* 1–3: Name, tagline, price and the two enquiries open the page; TATA's campaign banners stay on the homepage. */}
-      <section className={cn("relative overflow-hidden pt-28 text-white", ev ? "studio-ev" : "studio-dark")}>
-        <div className="container-x relative z-[1]">
+      {/* 1 to 3: name, answer-first intro, price and the two enquiries. */}
+      <section className="stage-dark relative overflow-hidden text-white">
+        <div className="shell relative pt-10 md:pt-14">
           <Breadcrumbs
             items={[
               { name: "Home", href: "/" },
               { name: "Cars", href: "/cars" },
-              { name: CATEGORY_LABELS[v.category], href: `/cars/category/${v.category}` },
+              { name: CATEGORY_LABELS[v.category] ?? v.category, href: `/cars/category/${v.category}` },
               { name: v.shortName },
             ]}
           />
-          <div className="grid items-end gap-10 lg:grid-cols-12">
-            <div className="lg:col-span-5 lg:pb-16">
-              <p className={cn("eyebrow", ev ? "text-ev-bright" : "text-tata-bright")}>
-                {v.isNewLaunch ? "New launch · " : ""}
+          <div className="grid items-center gap-10 pb-12 lg:grid-cols-12 lg:gap-14 lg:pb-16">
+            <div className="lg:col-span-5">
+              <p className="kicker-light">
+                {v.isNewLaunch ? "New launch, " : ""}
                 {v.bodyType}
+                {v.isCbu ? ", imported" : ""}
               </p>
-              <h1 className="h-display mt-4">{v.name}</h1>
-              {v.tagline && <p className="mt-4 text-lg text-white/70 italic">&ldquo;{v.tagline}&rdquo;</p>}
+              <h1 className="h-display mt-5 text-white">{v.name}</h1>
+              <p className="mt-5 max-w-lg text-lead font-light text-white/75">{answer(v)}</p>
               <div className="mt-8">
                 <PriceTag v={v} tone="dark" size="lg" />
-                <p className="mt-2 max-w-md text-xs leading-5 text-white/45">
+                <p className="mt-2 max-w-md text-xs leading-5 text-white/55">
                   {v.startingPrice
-                    ? `${v.priceNote} Verified ${formatDate(v.priceVerifiedAt)}. On-road price in Kolkata varies by variant.`
-                    : "TATA Motors has not published a starting price for this model. Request today's ex-showroom and on-road price."}
+                    ? `Exact: ${rupees(v.startingPrice)} ex-showroom. ${v.priceNote ? `${v.priceNote} ` : ""}Checked ${formatDate(v.priceVerifiedAt)}. On-road price in Odisha varies by variant.`
+                    : `${BRAND.oemCountryName} has not published a starting price we could verify. Ask us for the current ex-showroom and on-road price.`}
                 </p>
-                <Link href={`/finance?model=${v.slug}`} className="mt-2 inline-block text-xs font-semibold text-white/80 underline decoration-white/30 underline-offset-4 hover:text-white">
-                  Estimate your EMI →
+                <Link href={`/finance?model=${v.slug}`} className="mt-3 inline-flex items-center gap-2 text-xs text-white/80 underline decoration-white/30 underline-offset-4 hover:text-white">
+                  Estimate your EMI <Arrow />
                 </Link>
               </div>
               <div id="model-actions" className="mt-8 flex flex-wrap gap-3">
-                <ButtonLink href="#price" variant={ev ? "ev" : "primary"} size="lg">
-                  {v.startingPrice ? "Get On-road Price" : "Request Price"}
+                <ButtonLink href="#price" variant="light" size="lg">
+                  {v.startingPrice ? "Get on-road price" : "Request current price"}
                 </ButtonLink>
                 <ButtonLink href="#test-drive" variant="outline-light" size="lg">
-                  Book a Test Drive
+                  Book a test drive
                 </ButtonLink>
               </div>
             </div>
             <div className="lg:col-span-7">
               <VehicleImage
                 vehicle={v}
-                src={v.cardImage}
-                fit="contain"
-                alt={`${v.name}, ${v.bodyType}, at TATA OSL Future Kolkata`}
+                src={heroImage}
+                fit="cover"
+                alt={`${v.name}, ${v.bodyType}`}
                 priority
-                tone="none"
+                tone="dark"
                 sizes="(min-width: 1320px) 770px, (min-width: 1024px) 58vw, 100vw"
                 className="aspect-[16/10] w-full"
               />
@@ -138,14 +158,14 @@ export default async function VehiclePage({ params }: PageProps<"/cars/[slug]">)
           </div>
         </div>
         {quickStats.length > 0 && (
-          <div className="relative z-[1] border-t border-white/10 bg-black/20 backdrop-blur">
-            <dl className="container-x grid grid-cols-2 divide-white/10 md:grid-cols-4 md:divide-x">
-              {quickStats.map((s) => (
-                <div key={s.label} className="flex items-center gap-3 py-5 md:px-6 md:first:pl-0">
-                  <s.icon className={cn("size-5 shrink-0", ev ? "text-ev-bright" : "text-tata-bright")} aria-hidden />
+          <div className="relative border-t border-white/15">
+            <dl className="shell grid grid-cols-2 md:grid-cols-4">
+              {quickStats.map((s, i) => (
+                <div key={s.label} className={cn("flex items-center gap-3 py-5 md:px-6 md:first:pl-0", i > 0 && "md:border-l md:border-white/15")}>
+                  <s.icon className="size-5 shrink-0 text-vw-cyan" aria-hidden />
                   <div>
-                    <dt className="text-[11px] tracking-[0.14em] text-white/50 uppercase">{s.label}</dt>
-                    <dd className="font-display text-[15px] font-bold">{s.value}</dd>
+                    <dt className="text-[11px] tracking-[0.14em] text-white/55 uppercase">{s.label}</dt>
+                    <dd className="text-[15px] font-light">{s.value}</dd>
                   </div>
                 </div>
               ))}
@@ -154,55 +174,86 @@ export default async function VehiclePage({ params }: PageProps<"/cars/[slug]">)
         )}
       </section>
 
-      <SectionNav items={nav} accent={ev ? "ev" : "tata"} />
+      <SectionNav items={nav} />
 
-      {/* 6: Overview */}
-      <section id="overview" className="container-x grid gap-12 py-16 sm:py-20 lg:grid-cols-12">
+      {/* 4: Overview */}
+      <section id="overview" className="shell band grid gap-12 lg:grid-cols-12">
         <div className="lg:col-span-7">
-          <p className={cn("eyebrow", ev ? "text-ev" : "text-tata")}>Overview</p>
-          <h2 className="h-section mt-3">Meet the {v.shortName}</h2>
-          <p className="mt-6 text-[17px] leading-8 text-ink/80">{v.overview}</p>
+          <Kicker>Overview</Kicker>
+          <h2 className="h-section mt-5 text-vw-blue">Meet the {v.shortName}</h2>
+          <div className="mt-6 space-y-5 text-[17px] leading-8 font-light text-ink">
+            {paragraphs(v.overview).map((p) => (
+              <p key={p.slice(0, 40)}>{p}</p>
+            ))}
+          </div>
+          {(v.designLines.length > 0 || v.seatingOptions.length > 0) && (
+            <div className="mt-8 grid gap-px border border-hairline bg-hairline sm:grid-cols-2">
+              {v.designLines.length > 0 && (
+                <div className="bg-white p-6">
+                  <p className="text-[11px] tracking-[0.14em] text-ink-faint uppercase">Design lines</p>
+                  <p className="mt-2 text-lg font-light text-vw-blue">{v.designLines.join(" or ")}</p>
+                  <p className="mt-1 text-sm text-ink-soft">Each line has its own styling. Ask us which variants come in each.</p>
+                </div>
+              )}
+              {v.seatingOptions.length > 0 && (
+                <div className="bg-white p-6">
+                  <p className="text-[11px] tracking-[0.14em] text-ink-faint uppercase">Seating layouts</p>
+                  <p className="mt-2 text-lg font-light text-vw-blue">{v.seatingOptions.join(" or ")}</p>
+                  <p className="mt-1 text-sm text-ink-soft">Choose the layout when you book.</p>
+                </div>
+              )}
+            </div>
+          )}
         </div>
         <aside className="lg:col-span-5">
-          <div className="rounded-[var(--radius-card)] bg-mist p-7">
-            <p className="eyebrow text-ink">At a glance</p>
+          <div className="border border-hairline bg-mist p-7">
+            <p className="kicker">At a glance</p>
             <ul className="mt-5 space-y-3">
               {v.highlights.map((h) => (
-                <li key={h} className="flex gap-3 text-[15px]">
-                  <Check className={cn("mt-0.5 size-5 shrink-0", ev ? "text-ev" : "text-tata")} aria-hidden />
+                <li key={h} className="flex gap-3 text-[15px] text-ink">
+                  <Check className="mt-1 size-4 shrink-0 text-vw-cyan-deep" aria-hidden />
                   {h}
                 </li>
               ))}
             </ul>
-            <dl className="mt-6 grid grid-cols-2 gap-4 border-t border-line pt-6 text-sm">
-              <div><dt className="text-muted">Body type</dt><dd className="font-semibold">{v.bodyType}</dd></div>
-              <div><dt className="text-muted">Fuel</dt><dd className="font-semibold">{v.fuelTypes.join(", ")}</dd></div>
-              {v.transmissions.length > 0 && <div><dt className="text-muted">Transmission</dt><dd className="font-semibold">{v.transmissions.join(", ")}</dd></div>}
-              {v.seating && <div><dt className="text-muted">Seating</dt><dd className="font-semibold">{v.seating}</dd></div>}
+            <dl className="mt-6 grid grid-cols-2 gap-4 border-t border-hairline pt-6 text-sm">
+              {glance.map((g) => (
+                <div key={g.label}>
+                  <dt className="text-ink-faint">{g.label}</dt>
+                  <dd className="mt-0.5 text-ink">{g.value}</dd>
+                </div>
+              ))}
             </dl>
+            {v.isCbu && (
+              <p className="mt-6 border-t border-hairline pt-5 text-sm leading-relaxed text-ink-soft">
+                The {v.shortName} is imported as a completely built unit. India gets a limited allocation, so we confirm availability and the waiting period when you enquire.
+              </p>
+            )}
           </div>
         </aside>
       </section>
 
-      {/* 4–5: Gallery */}
-      <section id="gallery" className="bg-mist py-16 sm:py-20">
-        <div className="container-x">
+      {/* 5: Gallery */}
+      <section id="gallery" className="band bg-mist">
+        <div className="shell">
           <SectionHeader eyebrow="Gallery" title={`${v.shortName}, inside and out`} />
           {hasGallery ? (
             <Gallery exterior={v.exteriorGallery} interior={v.interiorGallery} name={v.name} />
           ) : (
-            <div className="grid gap-6 overflow-hidden rounded-[var(--radius-card)] bg-white md:grid-cols-2">
-              <VehicleImage vehicle={v} tone={tone} className="aspect-[16/10] md:aspect-auto md:min-h-80" />
-              <div className="flex flex-col justify-center p-8 sm:p-10">
-                <Camera className="size-8 text-muted" aria-hidden />
-                <h3 className="mt-4 text-2xl font-extrabold">See the {v.shortName} in person</h3>
-                <p className="mt-3 text-muted">
-                  Our exterior and interior photo gallery is being updated. The best way to judge colours, cabin materials and space is up close, at our showroom{showroom ? ` in ${showroom.locality}` : ""}.
+            <div className="grid gap-px border border-hairline bg-hairline md:grid-cols-2">
+              <VehicleImage vehicle={v} src={v.cardImage} fit="cover" alt={`${v.name} exterior`} sizes="(min-width: 768px) 50vw, 100vw" className="aspect-[16/10] w-full md:aspect-auto md:min-h-80" />
+              <div className="flex flex-col justify-center bg-white p-8 sm:p-10">
+                <Camera className="size-7 text-vw-cyan-deep" aria-hidden />
+                <h3 className="h-title mt-4 text-vw-blue">See the {v.shortName} in person</h3>
+                <p className="mt-3 text-ink-soft">
+                  The full photo gallery is on its way. Colours, cabin materials and space are best judged up close at our showroom{showroom ? ` in ${showroom.locality}` : ""}.
                 </p>
                 <div className="mt-6 flex flex-wrap gap-3">
-                  <ButtonLink href={`/test-drive?model=${v.slug}`} variant={ev ? "ev" : "primary"}>Book a visit & test drive</ButtonLink>
+                  <ButtonLink href={`/test-drive?model=${v.slug}`}>Book a visit and test drive</ButtonLink>
                   {v.sourceUrl && (
-                    <ButtonLink href={v.sourceUrl} variant="secondary">View on tata.cars</ButtonLink>
+                    <ButtonLink href={v.sourceUrl} variant="secondary" target="_blank" rel="noopener noreferrer">
+                      Official {BRAND.oem} page
+                    </ButtonLink>
                   )}
                 </div>
               </div>
@@ -211,123 +262,93 @@ export default async function VehiclePage({ params }: PageProps<"/cars/[slug]">)
         </div>
       </section>
 
-      {/* 7: Key features */}
-      <section id="features" className="container-x py-16 sm:py-20">
-        <SectionHeader eyebrow="Key features" title="Designed around you" />
-        <ul className="grid gap-px overflow-hidden rounded-[var(--radius-card)] border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
-          {v.keyFeatures.map((f, i) => (
-            <li key={f} className="bg-white p-6">
-              <span className={cn("font-display text-sm font-bold", ev ? "text-ev" : "text-tata")}>{String(i + 1).padStart(2, "0")}</span>
-              <p className="mt-3 font-display text-[17px] leading-snug font-bold">{f}</p>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      {/* 8: Engine & performance / EV */}
-      <section id="performance" className={cn("py-16 text-white sm:py-20", ev ? "studio-ev" : "studio-dark")}>
-        <div className="container-x">
-          <SectionHeader tone="dark" eyebrow={ev ? "Battery, range & charging" : "Engine & performance"} title={ev ? "Electric performance" : "Choose your powertrain"} />
-          {ev && v.ev && (
-            <div className="mb-10 grid gap-4 md:grid-cols-3">
-              {v.ev.battery && <Stat label="Battery" value={v.ev.battery} />}
-              {v.ev.range && <Stat label="Certified range" value={v.ev.range} />}
-              {v.ev.realWorldRange && <Stat label="Real-world range" value={v.ev.realWorldRange} />}
-            </div>
-          )}
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {v.powertrains.map((p) => (
-              <div key={p.name} className="rounded-[var(--radius-card)] border border-white/10 bg-white/[0.04] p-6">
-                <p className={cn("eyebrow", ev ? "text-ev-bright" : "text-tata-bright")}>{p.fuel}</p>
-                <p className="font-display mt-2 text-xl font-extrabold">{p.name}</p>
-                <dl className="mt-5 grid grid-cols-2 gap-4 text-sm">
-                  {p.power && <div><dt className="text-white/50">Power</dt><dd className="font-semibold">{p.power}</dd></div>}
-                  {p.torque && <div><dt className="text-white/50">Torque</dt><dd className="font-semibold">{p.torque}</dd></div>}
-                  {p.transmission && <div className="col-span-2"><dt className="text-white/50">Transmission</dt><dd className="font-semibold">{p.transmission}</dd></div>}
-                </dl>
-              </div>
+      {/* 6: Key features */}
+      {v.keyFeatures.length > 0 && (
+        <section id="features" className="shell band">
+          <SectionHeader eyebrow="Key features" title="What stands out" />
+          <ul className="grid gap-px border border-hairline bg-hairline sm:grid-cols-2 lg:grid-cols-4">
+            {v.keyFeatures.map((f, i) => (
+              <li key={f} className="bg-white p-6 lg:p-7">
+                <span className="font-display text-3xl font-extralight text-vw-cyan-deep">{String(i + 1).padStart(2, "0")}</span>
+                <p className="mt-4 text-[17px] leading-snug font-light text-vw-blue">{f}</p>
+              </li>
             ))}
-          </div>
-          {ev && v.ev && (v.ev.charging?.length || v.ev.warranty || v.ev.v2l || v.ev.v2v) && (
-            <div className="mt-10 grid gap-6 lg:grid-cols-2">
-              {v.ev.charging && v.ev.charging.length > 0 && (
-                <div className="rounded-[var(--radius-card)] border border-white/10 bg-white/[0.04] p-6">
-                  <p className="font-display text-lg font-bold">Charging</p>
-                  <ul className="mt-4 divide-y divide-white/10 text-sm">
-                    {v.ev.charging.map((c) => (
-                      <li key={c.method} className="flex justify-between gap-4 py-3">
-                        <span className="text-white/70">{c.method}</span>
-                        <span className="text-right font-semibold">{c.time}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-              <div className="rounded-[var(--radius-card)] border border-white/10 bg-white/[0.04] p-6 text-sm leading-6">
-                <p className="font-display text-lg font-bold">Ownership</p>
-                {v.ev.warranty && <p className="mt-3 text-white/75">{v.ev.warranty}</p>}
-                {(v.ev.v2l || v.ev.v2v) && (
-                  <p className="mt-3 text-white/75">
-                    {v.ev.v2l && <>Vehicle-to-load: <strong className="text-white">{v.ev.v2l}</strong>. </>}
-                    {v.ev.v2v && <>Vehicle-to-vehicle: <strong className="text-white">{v.ev.v2v}</strong>.</>}
-                  </p>
-                )}
-              </div>
-            </div>
-          )}
-          <p className="mt-8 text-xs text-white/45">
-            {ev ? "Range is ARAI-certified under MIDC (Part 1 + Part 2) unless stated. Acceleration and charging times are as published by Tata.ev under test conditions. Real-world results vary." : "Figures as published by TATA Motors. Availability of engine and gearbox combinations varies by variant."}
-          </p>
-        </div>
-      </section>
+          </ul>
+        </section>
+      )}
 
-      {/* 9–10: Safety & technology */}
-      <section className="container-x grid gap-12 py-16 sm:py-20 lg:grid-cols-2">
-        <div id="safety">
-          <p className={cn("eyebrow", ev ? "text-ev" : "text-tata")}>Safety</p>
-          <h2 className="h-section mt-3">Built to protect</h2>
+      {/* 7: Engine and performance */}
+      {v.powertrains.length > 0 && (
+        <section id="performance" className="stage-dark band text-white">
+          <div className="shell">
+            <SectionHeader tone="dark" eyebrow="Engine and performance" title="Choose your powertrain" />
+            <div className="grid gap-px border border-white/15 bg-white/15 md:grid-cols-2 lg:grid-cols-3">
+              {v.powertrains.map((p) => (
+                <div key={p.name} className="bg-vw-blue p-6 lg:p-7">
+                  <p className="kicker-light">{p.fuel}</p>
+                  <p className="mt-3 text-xl font-light">{p.name}</p>
+                  <dl className="mt-5 grid grid-cols-2 gap-4 text-sm">
+                    {p.power && <div><dt className="text-white/55">Power</dt><dd>{p.power}</dd></div>}
+                    {p.torque && <div><dt className="text-white/55">Torque</dt><dd>{p.torque}</dd></div>}
+                    {p.transmission && <div className="col-span-2"><dt className="text-white/55">Transmission</dt><dd>{p.transmission}</dd></div>}
+                  </dl>
+                </div>
+              ))}
+            </div>
+            <p className="mt-8 text-xs text-white/55">Figures as published by {BRAND.oemCountryName}. Engine and gearbox combinations vary by variant.</p>
+          </div>
+        </section>
+      )}
+
+      {/* 8 and 9: Safety and technology */}
+      <section className="shell band grid gap-12 lg:grid-cols-2">
+        <div id="safety" className="scroll-mt-36">
+          <Kicker>Safety</Kicker>
+          <h2 className="h-section mt-5 text-vw-blue">Built to protect</h2>
           <div className="mt-6 flex flex-wrap gap-3">
-            {v.safety.rating && <Badge icon={ShieldCheck} text={v.safety.rating} ev={ev} />}
-            {v.safety.airbags && <Badge text={`${v.safety.airbags} airbags`} ev={ev} />}
-            {v.safety.adas && <Badge text={v.safety.adas} ev={ev} />}
+            {v.safety.rating && <Badge icon={ShieldCheck} text={v.safety.rating} />}
+            {v.safety.airbags && <Badge text={`${v.safety.airbags} airbags`} />}
+            {v.safety.adas && <Badge text={v.safety.adas} />}
           </div>
           <ul className="mt-8 space-y-3">
             {(v.safety.features ?? []).map((f) => (
-              <li key={f} className="flex gap-3 border-b border-line pb-3 text-[15px]">
-                <Check className={cn("mt-0.5 size-5 shrink-0", ev ? "text-ev" : "text-tata")} aria-hidden /> {f}
+              <li key={f} className="flex gap-3 border-b border-hairline pb-3 text-[15px] text-ink">
+                <Check className="mt-1 size-4 shrink-0 text-vw-cyan-deep" aria-hidden /> {f}
               </li>
             ))}
           </ul>
         </div>
-        <div id="technology">
-          <p className={cn("eyebrow", ev ? "text-ev" : "text-tata")}>Technology & infotainment</p>
-          <h2 className="h-section mt-3">Connected, always</h2>
-          <ul className="mt-8 grid gap-3">
-            {v.technology.map((t) => (
-              <li key={t} className="flex items-start gap-4 rounded-2xl bg-mist p-4 text-[15px]">
-                <Cpu className={cn("mt-0.5 size-5 shrink-0", ev ? "text-ev" : "text-tata")} aria-hidden /> {t}
-              </li>
-            ))}
-          </ul>
-        </div>
+        {v.technology.length > 0 && (
+          <div id="technology" className="scroll-mt-36">
+            <Kicker>Technology and infotainment</Kicker>
+            <h2 className="h-section mt-5 text-vw-blue">Connected and assisted</h2>
+            <ul className="mt-8 grid gap-px border border-hairline bg-hairline">
+              {v.technology.map((t) => (
+                <li key={t} className="flex items-start gap-4 bg-white p-4 text-[15px] text-ink">
+                  <Cpu className="mt-0.5 size-5 shrink-0 text-vw-cyan-deep" aria-hidden /> {t}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </section>
 
-      {/* 11: Variants */}
+      {/* 10: Variants */}
       {v.variants.length > 0 && (
-        <section id="variants" className="bg-mist py-16 sm:py-20">
-          <div className="container-x">
+        <section id="variants" className="band bg-mist">
+          <div className="shell">
             <SectionHeader
               eyebrow="Variants"
               title={`${v.shortName} variants`}
-              subtitle="Feature availability varies by variant. Ask us for the variant-wise price list and a comparison."
+              subtitle="Features vary by variant. Ask us for the variant-wise price list and a side by side comparison."
               action={<ButtonLink href="#price" variant="secondary">Get variant prices</ButtonLink>}
             />
-            <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <ol className="grid gap-px border border-hairline bg-hairline sm:grid-cols-2 lg:grid-cols-4">
               {v.variants.map((x, i) => (
-                <li key={x.name} className="rounded-[var(--radius-card)] bg-white p-6 shadow-[var(--shadow-card)]">
-                  <span className="text-xs font-semibold text-muted">Variant {i + 1}</span>
-                  <p className="font-display mt-1 text-xl font-extrabold">{x.name}</p>
-                  {x.highlights && <p className="mt-2 text-sm leading-6 text-muted">{x.highlights}</p>}
+                <li key={x.name} className="bg-white p-6">
+                  <span className="text-xs text-ink-faint">Variant {i + 1}</span>
+                  <p className="mt-1 text-xl font-light text-vw-blue">{x.name}</p>
+                  {x.highlights && <p className="mt-2 text-sm leading-6 text-ink-soft">{x.highlights}</p>}
                 </li>
               ))}
             </ol>
@@ -335,69 +356,71 @@ export default async function VehiclePage({ params }: PageProps<"/cars/[slug]">)
         </section>
       )}
 
-      {/* 12: Colours */}
+      {/* 11: Colours */}
       {v.colours.length > 0 && (
-        <section id="colours" className="container-x py-16 sm:py-20">
-          <SectionHeader eyebrow="Colours" title="Pick your shade" subtitle="Swatches are indicative. Colour availability varies by variant and edition, so see the actual paint at our showroom." />
+        <section id="colours" className="shell band">
+          <SectionHeader eyebrow="Colours" title="Pick your shade" subtitle="Swatches are indicative and availability varies by variant, so see the actual paint at our showroom." />
           <ul className="flex flex-wrap gap-6">
             {v.colours.map((c) => (
               <li key={c.name} className="flex w-28 flex-col items-center text-center">
-                <span className="size-16 rounded-full border border-line shadow-inner" style={{ background: c.hex ?? "#ccc" }} aria-hidden />
-                <span className="mt-3 text-sm font-semibold">{c.name}</span>
+                <span className="size-16 rounded-full border border-hairline" style={{ background: c.hex ?? "#ccc" }} aria-hidden />
+                <span className="mt-3 text-sm text-ink">{c.name}</span>
               </li>
             ))}
           </ul>
         </section>
       )}
 
-      {/* 13: Technical specifications */}
-      <section id="specifications" className={cn("py-16 sm:py-20", v.colours.length ? "bg-mist" : "")}>
-        <div className="container-x">
-          <SectionHeader eyebrow="Technical specifications" title="The numbers" />
-          <div className="grid gap-8 lg:grid-cols-2">
-            {groupSpecs(v.specs).map(([group, items]) => (
-              <div key={group} className="rounded-[var(--radius-card)] border border-line bg-white p-6">
-                <h3 className="eyebrow text-ink">{group}</h3>
-                <table className="mt-4 w-full text-[15px]">
-                  <tbody>
-                    {items.map((s) => (
-                      <tr key={s.label} className="border-b border-line last:border-0">
-                        <th scope="row" className="py-3 pr-4 text-left font-normal text-muted">{s.label}</th>
-                        <td className="py-3 text-right font-semibold">{s.value}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            ))}
+      {/* 12: Technical specifications */}
+      {v.specs.length > 0 && (
+        <section id="specifications" className={cn("band", v.colours.length ? "bg-mist" : "border-t border-hairline")}>
+          <div className="shell">
+            <SectionHeader eyebrow="Technical specifications" title="The numbers" />
+            <div className="grid gap-8 lg:grid-cols-2">
+              {groupSpecs(v.specs).map(([group, items]) => (
+                <div key={group} className="border border-hairline bg-white p-6">
+                  <h3 className="kicker">{group}</h3>
+                  <table className="mt-4 w-full text-[15px]">
+                    <tbody>
+                      {items.map((s) => (
+                        <tr key={s.label} className="border-b border-hairline last:border-0">
+                          <th scope="row" className="py-3 pr-4 text-left font-normal text-ink-soft">{s.label}</th>
+                          <td className="py-3 text-right text-ink">{s.value}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              ))}
+            </div>
+            {v.sourceUrl && (
+              <p className="mt-8 text-xs text-ink-faint">
+                Source:{" "}
+                <a href={v.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
+                  official {v.name} page
+                </a>
+                . Specifications can change, so confirm the details of your chosen variant with our sales team.
+              </p>
+            )}
           </div>
-          {v.sourceUrl && (
-            <p className="mt-8 text-xs text-muted">
-              Source:{" "}
-              <a href={v.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline">
-                official {v.name} page
-              </a>
-              . Specifications can change, so confirm details for your chosen variant with our sales team.
-            </p>
-          )}
-        </div>
-      </section>
+        </section>
+      )}
 
-      {/* 14: FAQs */}
+      {/* 13: FAQs */}
       {v.faqs.length > 0 && (
-        <section id="faqs" className="container-x py-16 sm:py-20">
+        <section id="faqs" className="shell band">
           <SectionHeader eyebrow="FAQs" title={`${v.shortName}: your questions answered`} />
           <FaqList faqs={v.faqs} />
         </section>
       )}
 
-      {/* 15–16: Test drive + callback */}
-      <section id="enquire" className={cn("py-16 text-white sm:py-24", ev ? "studio-ev" : "studio-dark")}>
-        <div className="container-x grid gap-10 lg:grid-cols-2">
-          <div id="test-drive" className="scroll-mt-36 rounded-[var(--radius-card)] border border-white/10 bg-white/[0.04] p-6 sm:p-8">
-            <p className={cn("eyebrow", ev ? "text-ev-bright" : "text-tata-bright")}>Book a test drive</p>
-            <h2 className="mt-3 text-3xl font-extrabold">Drive the {v.shortName}</h2>
-            <p className="mt-2 mb-6 text-sm text-white/60">Pick a showroom and we&apos;ll call to confirm a time.</p>
+      {/* 14: Test drive and price */}
+      <section id="enquire" className="stage-dark band text-white">
+        <div className="shell grid gap-px border border-white/15 bg-white/15 lg:grid-cols-2">
+          <div id="test-drive" className="scroll-mt-36 bg-vw-blue p-6 sm:p-10">
+            <Kicker tone="dark">Book a test drive</Kicker>
+            <h2 className="h-section mt-5 text-white">Drive the {v.shortName}</h2>
+            <p className="mt-3 mb-8 text-sm text-white/70">Pick a day and time and we will call to confirm the slot.</p>
             <LeadForm
               enquiryType="test_drive"
               formId={`td-${v.slug}`}
@@ -405,32 +428,40 @@ export default async function VehiclePage({ params }: PageProps<"/cars/[slug]">)
               defaultVehicle={v.slug}
               fields={["vehicle", "location", "date", "time"]}
               locationFilter="showroom"
-              submitLabel="Book Test Drive"
+              submitLabel="Book test drive"
               tone="dark"
             />
           </div>
-          <div id="price" className="scroll-mt-36 rounded-[var(--radius-card)] border border-white/10 bg-white/[0.04] p-6 sm:p-8">
-            <p className={cn("eyebrow", ev ? "text-ev-bright" : "text-tata-bright")}>Get on-road price</p>
-            <h2 className="mt-3 text-3xl font-extrabold">Price, offers & finance</h2>
-            <p className="mt-2 mb-6 text-sm text-white/60">Get today&apos;s on-road price in Kolkata, exchange value and EMI options.</p>
+          <div id="price" className="scroll-mt-36 bg-vw-blue p-6 sm:p-10">
+            <Kicker tone="dark">{v.startingPrice ? "On-road price" : "Current price"}</Kicker>
+            <h2 className="h-section mt-5 text-white">Price, offers and finance</h2>
+            <p className="mt-3 mb-8 text-sm text-white/70">Get the on-road price in Odisha, your exchange value and EMI options.</p>
             <LeadForm
               enquiryType="price_request"
               formId={`cb-${v.slug}`}
               options={options}
               defaultVehicle={v.slug}
               fields={["email", "vehicle", "message"]}
-              submitLabel={v.startingPrice ? "Get On-road Price" : "Request Price"}
+              submitLabel={v.startingPrice ? "Get on-road price" : "Request current price"}
               tone="dark"
-              messagePlaceholder="e.g. variant, colour, exchange car, finance needs"
+              messagePlaceholder="For example: variant, colour, exchange car, finance"
             />
           </div>
         </div>
       </section>
 
-      {/* 17: Related */}
+      {/* Related */}
       {related.length > 0 && (
-        <section className="container-x py-16 sm:py-20">
-          <SectionHeader eyebrow="You may also like" title="Related TATA vehicles" action={<Link href="/compare" className="font-display text-sm font-bold text-tata hover:underline">Compare models →</Link>} />
+        <section className="shell band">
+          <SectionHeader
+            eyebrow="Keep exploring"
+            title="Other Volkswagen models"
+            action={
+              <Link href="/compare" className="arrow-link text-sm">
+                Compare models <Arrow />
+              </Link>
+            }
+          />
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {related.map((r) => (
               <VehicleCard key={r.slug} v={r} />
@@ -439,7 +470,7 @@ export default async function VehiclePage({ params }: PageProps<"/cars/[slug]">)
         </section>
       )}
 
-      <VehicleActionBar name={v.name} price={v.startingPrice} priceLabel={v.priceLabel} ev={ev} />
+      <VehicleActionBar name={v.name} price={v.startingPrice} priceLabel={v.priceLabel} />
 
       <JsonLd data={vehicleJsonLd(v)} />
       {v.faqs.length > 0 && <JsonLd data={faqJsonLd(v.faqs)} />}
@@ -454,19 +485,10 @@ export default async function VehiclePage({ params }: PageProps<"/cars/[slug]">)
   );
 }
 
-function Stat({ label, value }: { label: string; value: string }) {
+function Badge({ text, icon: Icon }: { text: string; icon?: typeof ShieldCheck }) {
   return (
-    <div className="rounded-[var(--radius-card)] border border-white/10 bg-white/[0.04] p-6">
-      <p className="text-[11px] tracking-[0.14em] text-white/50 uppercase">{label}</p>
-      <p className="font-display mt-2 text-2xl font-extrabold">{value}</p>
-    </div>
-  );
-}
-
-function Badge({ text, icon: Icon, ev }: { text: string; icon?: typeof ShieldCheck; ev: boolean }) {
-  return (
-    <span className={cn("inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-bold", ev ? "bg-ev-soft text-[#006b63]" : "bg-tata-soft text-tata")}>
-      {Icon && <Icon className="size-4" aria-hidden />}
+    <span className="inline-flex items-center gap-2 border border-hairline bg-mist px-4 py-2 text-sm text-vw-blue">
+      {Icon && <Icon className="size-4 text-vw-cyan-deep" aria-hidden />}
       {text}
     </span>
   );

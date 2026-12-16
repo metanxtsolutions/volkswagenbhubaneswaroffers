@@ -39,7 +39,7 @@ export default async function LocationEdit({ params }: PageProps<"/admin/locatio
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Street address" className="sm:col-span-2"><Input name="addressLine" defaultValue={l?.addressLine} /></Field>
             <Field label="Locality"><Input name="locality" defaultValue={l?.locality} /></Field>
-            <Field label="City / district"><Input name="city" defaultValue={l?.city ?? "Kolkata"} /></Field>
+            <Field label="City / district"><Input name="city" defaultValue={l?.city ?? "Bhubaneswar"} /></Field>
             <Field label="State"><Input name="state" defaultValue={l?.state ?? "West Bengal"} /></Field>
             <Field label="PIN code"><Input name="pincode" defaultValue={l?.pincode} /></Field>
             <Field label="Phone"><Input name="phone" defaultValue={l?.phone} /></Field>
@@ -63,7 +63,7 @@ export default async function LocationEdit({ params }: PageProps<"/admin/locatio
         </Card>
         <Card title="Local search" description="Shown on the location page and in its search data. Keep it specific to this centre.">
           <div className="grid gap-4">
-            <Field label="Areas served (one per line)" hint="Neighbourhoods and towns customers come from, e.g. Behala, Thakurpukur, Joka.">
+            <Field label="Areas served (one per line)" hint="Neighbourhoods and towns customers come from, e.g. Patia, Chandrasekharpur, Cuttack.">
               <Textarea name="areasServed" rows={4} defaultValue={l?.areasServed.join("\n")} />
             </Field>
             <Field label="Getting here & good to know" hint="Markdown: ## for headings, - for list items, [text](/link) for links. Landmarks, parking, languages spoken, nearest workshop.">
@@ -81,7 +81,7 @@ export default async function LocationEdit({ params }: PageProps<"/admin/locatio
         </Card>
         <Card title="Publishing & SEO">
           <div className="space-y-3">
-            <Checkbox name="isVerified" label="Details verified" hint="Address, phone and hours confirmed by OSL Future." defaultChecked={l?.isVerified} />
+            <Checkbox name="isVerified" label="Details verified" hint="Address, phone and hours confirmed by the dealership." defaultChecked={l?.isVerified} />
             <Checkbox name="isPublished" label="Published" defaultChecked={l?.isPublished ?? true} />
           </div>
           <div className="mt-4 grid gap-4">

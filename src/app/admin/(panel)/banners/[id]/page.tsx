@@ -28,7 +28,7 @@ export default async function BannerEdit({ params }: PageProps<"/admin/banners/[
             <Field label="Eyebrow"><Input name="eyebrow" defaultValue={b?.eyebrow} placeholder="New launch" /></Field>
             <Field label="Title *"><Input name="title" required defaultValue={b?.title} /></Field>
           </div>
-          <Field label="Subtitle" className="mt-4" hint="Prices must match TATA Motors' published figures."><Textarea name="subtitle" rows={2} defaultValue={b?.subtitle} /></Field>
+          <Field label="Subtitle" className="mt-4" hint="Prices must match Volkswagen India's published figures."><Textarea name="subtitle" rows={2} defaultValue={b?.subtitle} /></Field>
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <Field label="Primary button label"><Input name="ctaLabel" defaultValue={b?.ctaLabel ?? "Explore"} /></Field>
             <Field label="Primary button link"><Input name="ctaHref" defaultValue={b?.ctaHref ?? "/cars"} /></Field>
@@ -44,7 +44,7 @@ export default async function BannerEdit({ params }: PageProps<"/admin/banners/[
                 {models.map((m) => <option key={m.slug} value={m.slug}>{m.name}</option>)}
               </Select>
             </Field>
-            <Field label="Theme"><Select name="theme" defaultValue={b?.theme ?? "dark"}><option value="dark">Dark (TATA blue)</option><option value="ev">EV (teal)</option></Select></Field>
+            <Field label="Theme"><Select name="theme" defaultValue={b?.theme ?? "dark"}><option value="dark">Dark (Volkswagen blue)</option><option value="ev">Accent (teal)</option></Select></Field>
           </div>
           <div className="mt-4 grid gap-6 sm:grid-cols-2">
             <Field label="Background image (desktop, 2400×1200)"><ImageField name="image" initial={b?.image} /></Field>

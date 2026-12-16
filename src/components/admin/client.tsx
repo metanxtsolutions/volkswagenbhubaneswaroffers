@@ -34,7 +34,7 @@ export function AdminForm({
         <p role="status" className={cn("text-sm font-semibold transition-opacity", visible ? "opacity-100" : "opacity-0", state.ok ? "text-success" : "text-danger")}>
           {state.ok ? state.message ?? "Saved" : state.error}
         </p>
-        <button type="submit" disabled={pending} className="inline-flex h-11 items-center gap-2 rounded-lg bg-tata px-6 text-sm font-semibold text-white hover:bg-[#1a468f] disabled:opacity-60">
+        <button type="submit" disabled={pending} className="inline-flex h-11 items-center gap-2 rounded-lg bg-vw-blue px-6 text-sm font-semibold text-white hover:bg-[#00173d] disabled:opacity-60">
           {pending && <Loader2 className="size-4 animate-spin" aria-hidden />}
           {submitLabel}
         </button>
@@ -102,7 +102,7 @@ export function Repeater({
           </div>
         ))}
       </div>
-      <button type="button" onClick={() => setRows((r) => [...r, blank()])} className="mt-3 inline-flex items-center gap-2 rounded-lg border border-dashed border-line px-4 py-2 text-sm font-semibold text-tata hover:border-tata">
+      <button type="button" onClick={() => setRows((r) => [...r, blank()])} className="mt-3 inline-flex items-center gap-2 rounded-lg border border-dashed border-line px-4 py-2 text-sm font-semibold text-vw-blue hover:border-vw-blue">
         <Plus className="size-4" /> {addLabel}
       </button>
     </div>
@@ -141,7 +141,7 @@ function ImageInput({ value, onChange }: { value: string; onChange: (v: string) 
           </span>
         )}
         <input value={value} onChange={(e) => onChange(e.target.value)} placeholder="https://… or upload" className="block w-full rounded-lg border border-line bg-white px-3 py-2 text-sm" />
-        <button type="button" onClick={() => fileRef.current?.click()} disabled={busy} className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-line bg-white px-3 text-xs font-semibold hover:border-tata">
+        <button type="button" onClick={() => fileRef.current?.click()} disabled={busy} className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-line bg-white px-3 text-xs font-semibold hover:border-vw-blue">
           {busy ? <Loader2 className="size-3.5 animate-spin" /> : <ImagePlus className="size-3.5" />} Upload
         </button>
       </span>
@@ -212,7 +212,7 @@ export function SectionOrder({
           <div className="flex items-center gap-3">
             <span className="w-6 text-center text-xs font-bold text-muted">{i + 1}</span>
             <label className="flex flex-1 items-center gap-3 font-semibold">
-              <input type="checkbox" checked={s.enabled} onChange={(e) => set(i, { enabled: e.target.checked })} className="size-4 accent-tata" />
+              <input type="checkbox" checked={s.enabled} onChange={(e) => set(i, { enabled: e.target.checked })} className="size-4 accent-vw-blue" />
               {labels[s.key] ?? s.key}
             </label>
             <button type="button" aria-label="Move up" onClick={() => move(i, -1)} className="grid size-8 place-items-center rounded-md hover:bg-mist"><ArrowUp className="size-4" /></button>

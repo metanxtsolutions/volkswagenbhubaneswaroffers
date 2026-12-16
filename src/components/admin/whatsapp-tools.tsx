@@ -107,7 +107,7 @@ export function WhatsAppTools() {
           <>
             {temporaryAddress && (
               <p className="rounded-xl bg-[#fff4e0] px-4 py-3 text-[13px] text-[#9a5b00]">
-                The team alerts&apos; &ldquo;Open lead&rdquo; button will link to {templates.siteUrl}. Submit after oslfuture.com is live, or the team templates will need resubmitting as _v2 later.
+                The team alerts&apos; &ldquo;Open lead&rdquo; button will link to {templates.siteUrl}. Submit after the live domain is set, or the team templates will need resubmitting as _v2 later.
               </p>
             )}
             {templates.error && <p className="rounded-xl bg-[#fdeceb] px-4 py-3 text-[13px] text-danger">{templates.error}</p>}
@@ -122,7 +122,7 @@ export function WhatsAppTools() {
                     {t.category && <span className="text-xs text-muted">{t.category}</span>}
                     <Badge tone={STATUS_TONES[t.status] ?? "neutral"}>{t.status === "MISSING" ? "Not submitted" : t.status}</Badge>
                     {t.status === "MISSING" && (
-                      <button type="button" disabled={busy !== null} onClick={() => submit([t.name])} className="text-xs font-semibold text-tata hover:underline disabled:opacity-50">
+                      <button type="button" disabled={busy !== null} onClick={() => submit([t.name])} className="text-xs font-semibold text-vw-blue hover:underline disabled:opacity-50">
                         {busy === t.name ? "Submitting…" : "Submit"}
                       </button>
                     )}

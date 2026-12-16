@@ -79,7 +79,7 @@ export default async function LeadDetail({ params }: PageProps<"/admin/leads/[id
     ["Preferred date", l.preferredDate ? formatDate(l.preferredDate) : null],
     ["Preferred time", l.preferredTime],
     ["Registration number", l.registrationNumber],
-    ["Service requirement", l.serviceType],
+    [l.enquiryType === "used_car" ? "Pre-owned requirement" : "Service requirement", l.serviceType],
     ["Offer", l.offerSlug],
     ["Message", l.message],
     ["Submitted", formatDateTime(l.createdAt)],
@@ -142,7 +142,7 @@ export default async function LeadDetail({ params }: PageProps<"/admin/leads/[id
         }
         actions={
           <>
-            <a href={`tel:+91${l.phone}`} className="inline-flex h-10 items-center rounded-lg bg-tata px-4 text-sm font-semibold text-white">Call {l.phone}</a>
+            <a href={`tel:+91${l.phone}`} className="inline-flex h-10 items-center rounded-lg bg-vw-blue px-4 text-sm font-semibold text-white">Call {l.phone}</a>
             <a
               href={whatsappHref(l.phone, `Hello ${l.name}, this is ${site.dealerName} regarding your enquiry ${l.leadCode}${l.vehicleName ? ` for the ${l.vehicleName}` : ""}.`)}
               target="_blank"
@@ -170,7 +170,7 @@ export default async function LeadDetail({ params }: PageProps<"/admin/leads/[id
             />
             {!teamOptions.length && user.role === "admin" && (
               <p className="mt-3 text-xs text-muted">
-                Owners come from <a href="/admin/settings#lead-owners" className="font-semibold text-tata hover:underline">Settings → Lead owners</a>.
+                Owners come from <a href="/admin/settings#lead-owners" className="font-semibold text-vw-blue hover:underline">Settings → Lead owners</a>.
               </p>
             )}
           </Card>
@@ -178,7 +178,7 @@ export default async function LeadDetail({ params }: PageProps<"/admin/leads/[id
             <ol className="relative space-y-5 border-l-2 border-line pl-5 text-sm">
               {timeline.map((g, i) => (
                 <li key={i} className="relative">
-                  <span className={`absolute top-1 -left-[1.6rem] size-2.5 rounded-full ring-4 ring-white ${g.remark ? "bg-tata" : "bg-line"}`} aria-hidden />
+                  <span className={`absolute top-1 -left-[1.6rem] size-2.5 rounded-full ring-4 ring-white ${g.remark ? "bg-vw-blue" : "bg-line"}`} aria-hidden />
                   <p className="text-xs text-muted">{formatDateTime(g.at)} · {AUTHOR_LABELS[g.by] ?? g.by}</p>
                   {g.remark && <p className="mt-1 rounded-lg bg-mist px-3 py-2 whitespace-pre-line">{g.remark}</p>}
                   {g.events.map((e, j) =>
@@ -277,7 +277,7 @@ export default async function LeadDetail({ params }: PageProps<"/admin/leads/[id
                   </p>
                   <form action={sendMissedWhatsApp}>
                     <input type="hidden" name="id" value={l.id} />
-                    <button className="text-xs font-semibold text-tata hover:underline">Send WhatsApp messages</button>
+                    <button className="text-xs font-semibold text-vw-blue hover:underline">Send WhatsApp messages</button>
                   </form>
                 </div>
               ) : (
@@ -309,7 +309,7 @@ export default async function LeadDetail({ params }: PageProps<"/admin/leads/[id
                       {(m.status === "failed" || m.status === "skipped" || m.status === "retry") && (
                         <form action={resendWhatsApp}>
                           <input type="hidden" name="id" value={m.id} />
-                          <button className="mt-2 text-xs font-semibold text-tata hover:underline">Resend now</button>
+                          <button className="mt-2 text-xs font-semibold text-vw-blue hover:underline">Resend now</button>
                         </form>
                       )}
                     </li>

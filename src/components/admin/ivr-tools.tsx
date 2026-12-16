@@ -31,7 +31,7 @@ function useTask() {
 /** yyyy-MM-dd in India time, `days` days before today. */
 const istDay = (daysBack = 0) => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date(Date.now() - daysBack * 86_400_000));
 
-/** Admin → Settings → IVR calls: check both Omnisutra accounts, pull in the last week of calls, or backfill from a date. */
+/** Admin → Settings → IVR calls: check both IVR provider accounts, pull in the last week of calls, or backfill from a date. */
 export function IvrTools() {
   const router = useRouter();
   const [checks, setChecks] = useState<IvrCheck[] | null>(null);

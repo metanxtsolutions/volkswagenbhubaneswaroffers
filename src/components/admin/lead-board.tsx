@@ -17,15 +17,15 @@ type Props = { rows: LeadRow[]; segment: LeadSegment; team: OwnerOption[]; other
 /** Status select colours, matching the status badges. */
 export const TONE_FIELD: Record<StatusTone, string> = {
   neutral: "border-line bg-mist text-ink/80",
-  blue: "border-tata/25 bg-tata-soft text-tata",
+  blue: "border-vw-blue/25 bg-vw-blue/10 text-vw-blue",
   green: "border-success/25 bg-[#e6f4ec] text-success",
   amber: "border-[#9a5b00]/25 bg-[#fff4e0] text-[#9a5b00]",
   red: "border-danger/25 bg-[#fdeceb] text-danger",
-  teal: "border-[#006b63]/25 bg-ev-soft text-[#006b63]",
+  teal: "border-[#006b63]/25 bg-[#e3f6f4] text-[#006b63]",
 };
 
 const GRID = "xl:grid xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)_10.5rem_9.5rem_minmax(0,1.5fr)] xl:items-start xl:gap-3";
-const control = "h-9 w-full min-w-0 rounded-lg border px-2 text-sm font-semibold outline-none focus:border-tata";
+const control = "h-9 w-full min-w-0 rounded-lg border px-2 text-sm font-semibold outline-none focus:border-vw-cyan";
 
 /**
  * The leads list as a work queue, like the team's LMS sheet: status, owner and next follow-up save as soon as they are
@@ -88,7 +88,7 @@ function LeadBoardRow({ initial, segment, team, otherOwners, today }: { initial:
     <li className={cn(GRID, "space-y-3 px-4 py-4 xl:space-y-0 xl:py-3", due === "overdue" && "bg-[#fdeceb]/30")}>
       <div className="min-w-0">
         <div className="flex items-center gap-2">
-          <Link href={`/admin/leads/${row.id}`} className="min-w-0 truncate font-semibold hover:text-tata hover:underline">
+          <Link href={`/admin/leads/${row.id}`} className="min-w-0 truncate font-semibold hover:text-vw-blue hover:underline">
             {row.name}
           </Link>
           {pending ? (
@@ -99,7 +99,7 @@ function LeadBoardRow({ initial, segment, team, otherOwners, today }: { initial:
         </div>
         <a href={`tel:+91${row.phone}`} className="text-sm whitespace-nowrap text-ink/80 hover:underline">{row.phone}</a>
         <p className="mt-0.5 text-xs text-muted">
-          <Link href={`/admin/leads/${row.id}`} className="font-mono font-semibold text-tata hover:underline">{row.leadCode}</Link> · {row.received}
+          <Link href={`/admin/leads/${row.id}`} className="font-mono font-semibold text-vw-blue hover:underline">{row.leadCode}</Link> · {row.received}
         </p>
         {error && <p role="alert" className="mt-1 text-xs font-semibold text-danger">{error}</p>}
       </div>
@@ -169,7 +169,7 @@ function LeadBoardRow({ initial, segment, team, otherOwners, today }: { initial:
           <button
             type="button"
             onClick={() => setLogging(true)}
-            className="mt-1.5 inline-flex items-center gap-1.5 text-xs font-semibold text-tata hover:underline"
+            className="mt-1.5 inline-flex items-center gap-1.5 text-xs font-semibold text-vw-blue hover:underline"
           >
             <MessageSquarePlus className="size-3.5" aria-hidden /> Log call
           </button>
@@ -313,14 +313,14 @@ function LogCallPanel({
   useEffect(() => ref.current?.focus(), []);
   const submit = () => remark.trim() && onSave(remark.trim(), next || null);
   return (
-    <div className="rounded-xl border border-tata/20 bg-tata-soft/40 p-3 xl:col-span-5">
+    <div className="rounded-xl border border-vw-blue/20 bg-vw-blue/5 p-3 xl:col-span-5">
       <div className="flex flex-wrap gap-1.5">
         {QUICK_REMARKS[segment].map((q) => (
           <button
             key={q}
             type="button"
             onClick={() => setRemark((r) => (r.trim() ? `${r.trim()}, ${q.toLowerCase()}` : q))}
-            className="rounded-full border border-line bg-white px-2.5 py-1 text-xs font-medium hover:border-tata hover:text-tata"
+            className="rounded-full border border-line bg-white px-2.5 py-1 text-xs font-medium hover:border-vw-blue hover:text-vw-blue"
           >
             {q}
           </button>
@@ -337,7 +337,7 @@ function LogCallPanel({
         }}
         placeholder="What happened on the call?"
         aria-label="Remark"
-        className="mt-2 block w-full rounded-lg border border-line bg-white px-3 py-2 text-sm outline-none focus:border-tata"
+        className="mt-2 block w-full rounded-lg border border-line bg-white px-3 py-2 text-sm outline-none focus:border-vw-cyan"
       />
       <div className="mt-2 flex flex-wrap items-center gap-2">
         <span className="text-xs font-semibold text-ink/70">Next follow-up</span>
@@ -355,7 +355,7 @@ function LogCallPanel({
               key={s.label}
               type="button"
               onClick={() => setNext(day)}
-              className={cn("rounded-full border px-2.5 py-1 text-xs font-medium", next === day ? "border-tata bg-tata text-white" : "border-line bg-white hover:border-tata")}
+              className={cn("rounded-full border px-2.5 py-1 text-xs font-medium", next === day ? "border-vw-blue bg-vw-blue text-white" : "border-line bg-white hover:border-vw-blue")}
             >
               {s.label}
             </button>
@@ -374,7 +374,7 @@ function LogCallPanel({
             type="button"
             disabled={pending || !remark.trim()}
             onClick={submit}
-            className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-tata px-3 text-xs font-semibold text-white disabled:opacity-50"
+            className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-vw-blue px-3 text-xs font-semibold text-white disabled:opacity-50"
           >
             {pending && <Loader2 className="size-3.5 animate-spin" aria-hidden />} Save remark
           </button>

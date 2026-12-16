@@ -58,7 +58,7 @@ export default async function CallsPage({ searchParams }: PageProps<"/admin/call
         actions={
           <div className="flex flex-wrap items-start justify-end gap-2">
             {/* The export follows the filters and line tab on screen, and includes every page. */}
-            <a href={exportHref("xlsx")} className="inline-flex h-10 items-center gap-2 rounded-lg bg-tata px-4 text-sm font-semibold text-white"><Download className="size-4" /> Excel</a>
+            <a href={exportHref("xlsx")} className="inline-flex h-10 items-center gap-2 rounded-lg bg-vw-blue px-4 text-sm font-semibold text-white"><Download className="size-4" /> Excel</a>
             <a href={exportHref("csv")} className="inline-flex h-10 items-center gap-2 rounded-lg border border-line bg-white px-4 text-sm font-semibold"><Download className="size-4" /> CSV</a>
             {connected.length > 0 && <IvrSyncButton />}
           </div>
@@ -67,7 +67,7 @@ export default async function CallsPage({ searchParams }: PageProps<"/admin/call
 
       {!connected.length && (
         <p className="mb-6 rounded-xl bg-[#fff4e0] px-4 py-3 text-sm text-[#9a5b00]">
-          Connect the Omnisutra IVR accounts to see calls here: add IVR_SALES_API_KEY and IVR_SERVICE_API_KEY in Vercel, then use Check connection under{" "}
+          No IVR is set up yet. To see calls here, add IVR_API_URL, IVR_SALES_API_KEY and IVR_SERVICE_API_KEY from your IVR provider in Vercel, then use Check connection under{" "}
           {user.role === "admin" ? <Link href="/admin/settings#ivr" className="font-semibold underline">Settings → IVR calls</Link> : "Settings → IVR calls"}.
         </p>
       )}
@@ -107,10 +107,10 @@ export default async function CallsPage({ searchParams }: PageProps<"/admin/call
             key={t.label}
             href={withLine(t.key)}
             aria-current={t.key === f.line ? "page" : undefined}
-            className={cn("-mb-px inline-flex items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-semibold", t.key === f.line ? "border-tata text-ink" : "border-transparent text-muted hover:text-ink")}
+            className={cn("-mb-px inline-flex items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-semibold", t.key === f.line ? "border-vw-blue text-ink" : "border-transparent text-muted hover:text-ink")}
           >
             {t.label}
-            <span className={cn("rounded-full px-2 py-0.5 text-xs", t.key === f.line ? "bg-tata text-white" : "bg-mist text-muted")}>{t.n}</span>
+            <span className={cn("rounded-full px-2 py-0.5 text-xs", t.key === f.line ? "bg-vw-blue text-white" : "bg-mist text-muted")}>{t.n}</span>
           </Link>
         ))}
       </nav>
@@ -163,7 +163,7 @@ export default async function CallsPage({ searchParams }: PageProps<"/admin/call
               </td>
               <td className="px-4 py-3 whitespace-nowrap">
                 {c.leadId && leadCode ? (
-                  <Link href={`/admin/leads/${c.leadId}`} className="font-mono text-xs font-semibold text-tata hover:underline">{leadCode}</Link>
+                  <Link href={`/admin/leads/${c.leadId}`} className="font-mono text-xs font-semibold text-vw-blue hover:underline">{leadCode}</Link>
                 ) : (
                   <span className="text-muted">–</span>
                 )}

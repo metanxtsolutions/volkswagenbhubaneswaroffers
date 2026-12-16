@@ -17,7 +17,7 @@ export default async function VehiclesAdmin() {
       <Table head={["Model", "Category", "Price", "Images", "Status", "Order"]}>
         {rows.map((v) => (
           <tr key={v.id} className="hover:bg-mist/40">
-            <td className="px-4 py-3"><Link href={`/admin/vehicles/${v.id}`} className="font-semibold text-tata hover:underline">{v.name}</Link><div className="text-xs text-muted">/cars/{v.slug}</div></td>
+            <td className="px-4 py-3"><Link href={`/admin/vehicles/${v.id}`} className="font-semibold text-vw-blue hover:underline">{v.name}</Link><div className="text-xs text-muted">/cars/{v.slug}</div></td>
             <td className="px-4 py-3">{CATEGORY_LABELS[v.category] ?? "Fleet (not on the site)"}</td>
             <td className="px-4 py-3">{v.startingPrice && v.priceSourceUrl ? formatLakh(v.startingPrice) : <span className="text-muted">On request</span>}</td>
             <td className="px-4 py-3">{v.cardImage ? <Badge tone="green">Uploaded</Badge> : <Badge tone="amber">Illustration</Badge>}</td>

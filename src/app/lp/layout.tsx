@@ -18,7 +18,7 @@ export default async function LandingLayout({ children }: LayoutProps<"/lp">) {
     <>
       <header className="sticky top-0 z-50 border-b border-hairline bg-white/95 backdrop-blur-xl">
         <div className="shell flex h-16 items-center justify-between gap-4">
-          <Logo logoUrl={site.logoUrl} />
+          <Logo logoUrl={site.logoUrl} tone="dark" />
           {site.salesPhone && (
             <a href={telHref(site.salesPhone)} data-cta="lp_header_call" className={buttonClass("primary", "sm", "sm:h-11 sm:px-6 sm:text-sm")}>
               <span className="sm:hidden">Call us</span>

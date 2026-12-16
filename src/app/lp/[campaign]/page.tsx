@@ -80,10 +80,10 @@ export default async function LandingPage({ params }: PageProps<"/lp/[campaign]"
             )}
           </div>
 
-          <div id="enquiry" className="scroll-mt-20 border border-white/15 bg-white p-6 text-ink sm:p-8 lg:row-span-3">
-            <h2 className="h-title text-vw-blue">{c.formHeading}</h2>
-            <p className="mt-2 mb-6 text-sm text-ink-soft">Leave your name and number. Our sales team calls you back with the details.</p>
-            <LeadForm enquiryType={c.enquiryType} formId={formId} options={options} defaultVehicle={v?.slug} fields={c.fields} locationFilter="showroom" submitLabel={c.ctaLabel} />
+          <div id="enquiry" className="scroll-mt-20 self-start border border-white/20 bg-white/[0.04] p-6 sm:p-8 lg:sticky lg:top-24 lg:row-span-3">
+            <h2 className="h-title text-white">{c.formHeading}</h2>
+            <p className="mt-2 mb-6 text-sm text-white/70">Leave your name and number. Our sales team calls you back with the details.</p>
+            <LeadForm enquiryType={c.enquiryType} formId={formId} options={options} defaultVehicle={v?.slug} fields={c.fields} locationFilter="showroom" submitLabel={c.ctaLabel} tone="dark" />
           </div>
 
           <div className="lg:col-start-1">

@@ -27,7 +27,7 @@ export default async function TestDrivePage({ searchParams }: PageProps<"/test-d
         crumbs={[{ name: "Home", href: "/" }, { name: "Test drive" }]}
         eyebrow="Test drive"
         title="Book a Volkswagen test drive in Bhubaneswar"
-        subtitle={`Choose a model, a day and a time below and our sales team calls to confirm the slot${showroom ? ` at ${showroom.name}, ${showroom.locality}` : ""}. It takes under a minute and there is no obligation to buy.`}
+        subtitle={`Choose a model, a day and a time below and our sales team calls to confirm the slot${showroom ? ` at ${showroom.name}` : ""}. It takes under a minute and there is no obligation to buy.`}
       />
       <section className="shell band grid gap-12 lg:grid-cols-12">
         <div className="lg:col-span-7">

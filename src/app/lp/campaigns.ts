@@ -151,7 +151,7 @@ export const campaigns: Campaign[] = [
       "Exchange valuation of your current car on the same visit",
     ],
     enquiryType: "test_drive",
-    fields: ["vehicle", "date", "time"],
+    fields: ["vehicle", "location", "date", "time"],
     formHeading: "Book your test drive",
     ctaLabel: "Book test drive",
     faqs: COMMON_FAQS,

@@ -1,15 +1,17 @@
-import { BadgeCheck, BatteryCharging, CarFront, Handshake, IndianRupee, MapPinned, PhoneCall, ShieldCheck, Wrench } from "lucide-react";
+import { BadgeCheck, CalendarCheck, IndianRupee, MapPinned, ShieldCheck, Wrench } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { FaqList } from "@/components/content/faq-list";
 import { LocationCard } from "@/components/content/location-card";
 import { OfferCard } from "@/components/content/offer-card";
 import { PostCard } from "@/components/content/post-card";
 import { LeadForm } from "@/components/forms/lead-form";
 import { Hero, type HeroSlide } from "@/components/home/hero";
 import { JsonLd } from "@/components/json-ld";
+import { Arrow } from "@/components/ui/arrow";
 import { ButtonLink } from "@/components/ui/button";
 import { Reveal } from "@/components/ui/reveal";
-import { SectionHeader } from "@/components/ui/section";
+import { Kicker, SectionHeader } from "@/components/ui/section";
 import { PriceTag, VehicleCard } from "@/components/vehicle/vehicle-card";
 import { VehicleImage } from "@/components/vehicle/vehicle-image";
 import {
@@ -24,17 +26,21 @@ import {
   getVehicles,
   getVehicleSummaries,
 } from "@/lib/data/public";
+import type { Faq, Location } from "@/db/schema";
+import { BRAND } from "@/lib/brand";
 import { telHref, whatsappHref } from "@/lib/format";
-import { networkAreas, networkCounts } from "@/lib/maps";
-import { buildMetadata, dealerJsonLd, websiteJsonLd } from "@/lib/seo";
-import type { HomepageSection } from "@/lib/settings-types";
+import { networkCounts } from "@/lib/maps";
+import { cityDistance, cityPath } from "@/lib/local";
+import { cities } from "@/lib/odisha-cities";
+import { buildMetadata, dealerJsonLd, faqJsonLd, websiteJsonLd } from "@/lib/seo";
+import type { HomepageSection, SiteSettings } from "@/lib/settings-types";
 
 export async function generateMetadata() {
   return buildMetadata({
     path: "/",
-    title: "TATA Showroom in Kolkata | OSL Future, Authorised Dealer",
+    title: "Volkswagen Bhubaneswar | Authorised Volkswagen Dealer in Odisha",
     description:
-      "Authorised TATA Motors dealer with 5 showrooms and 4 service centres across Kolkata, North 24 Parganas and Hooghly. Explore cars, prices and test drives.",
+      "Authorised Volkswagen dealer in Bhubaneswar: sales showroom at Pahal and service centre at Bhanpur on NH 16. See prices, book a test drive or a service.",
   });
 }
 
@@ -73,28 +79,37 @@ export default async function HomePage() {
     };
   });
 
-  const featured = vehicles.filter((v) => v.isFeatured).slice(0, 6);
-  const launches = vehicles.filter((v) => v.isNewLaunch).slice(0, 3);
+  const featured = (vehicles.some((v) => v.isFeatured) ? vehicles.filter((v) => v.isFeatured) : vehicles).slice(0, 6);
+  const spotlight = vehicles.find((v) => v.isNewLaunch) ?? vehicles.find((v) => v.isFeatured) ?? vehicles[0];
+  const spotlightFull = spotlight ? bySlug.get(spotlight.slug) : undefined;
+  const showroom = locations.find((l) => l.type !== "workshop");
+  const workshop = locations.find((l) => l.type !== "showroom");
+  const reach = cities.filter((c) => c.distanceKm > 0).slice(0, 12);
+  const faqs = homeFaqs(site, locations, vehicles.map((v) => v.shortName));
 
   const render: Record<HomepageSection["key"], (s: HomepageSection) => ReactNode> = {
     hero: () => <Hero key="hero" headline={home.heroHeadline} subline={home.heroSubline} slides={slides} />,
 
     quickActions: () => (
-      <section key="quick" className="relative z-10 -mt-px border-b border-line bg-white">
-        <div className="container-x grid grid-cols-2 lg:grid-cols-4">
+      <section key="quick" className="relative z-10 border-b border-hairline bg-white">
+        <div className="shell grid grid-cols-2 lg:grid-cols-4">
           {[
-            { href: "/offers#enquire", icon: IndianRupee, title: "Get On-road Price", text: "Today's price, offers & finance" },
-            { href: "/service#book", icon: Wrench, title: "Book a Service", text: "Maintenance & repairs" },
-            { href: "/contact#callback", icon: PhoneCall, title: "Request a Callback", text: "Prices, finance & exchange" },
-            { href: "/locations", icon: MapPinned, title: "Find a Showroom", text: networkCounts(locations) || "Showrooms & workshops" },
+            { href: "/test-drive", icon: CalendarCheck, title: "Book a test drive", text: "Any model, your time" },
+            { href: "/offers#enquire", icon: IndianRupee, title: "Get on-road price", text: "Price, offers and finance" },
+            { href: "/service#book", icon: Wrench, title: "Book a service", text: workshop ? `Service centre, ${workshop.locality}` : "Maintenance and repairs" },
+            { href: "/locations", icon: MapPinned, title: "Find us", text: networkCounts(locations) || "Showroom and service centre" },
           ].map((q, n) => (
-            <Link key={q.href} href={q.href} className={`group flex items-center gap-4 py-6 sm:py-8 ${n % 2 ? "pl-4 sm:pl-8" : "pr-4"} ${n > 0 ? "lg:border-l lg:border-line lg:pl-8" : ""}`}>
-              <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-tata-soft text-tata transition-colors group-hover:bg-tata group-hover:text-white">
+            <Link
+              key={q.href}
+              href={q.href}
+              className={`group flex items-center gap-4 py-6 sm:py-8 ${n % 2 ? "pl-4 sm:pl-8" : "pr-4"} ${n > 0 ? "lg:border-l lg:border-hairline lg:pl-8" : ""} ${n > 1 ? "border-t border-hairline lg:border-t-0" : ""}`}
+            >
+              <span className="grid size-11 shrink-0 place-items-center rounded-full border border-hairline text-vw-blue transition-colors group-hover:border-vw-blue group-hover:bg-vw-blue group-hover:text-white">
                 <q.icon className="size-5" aria-hidden />
               </span>
               <span>
-                <span className="font-display block text-[15px] font-bold">{q.title}</span>
-                <span className="hidden text-xs text-muted sm:block">{q.text}</span>
+                <span className="block text-[15px] text-vw-blue">{q.title}</span>
+                <span className="hidden text-xs text-ink-faint sm:block">{q.text}</span>
               </span>
             </Link>
           ))}
@@ -104,10 +119,10 @@ export default async function HomePage() {
 
     featured: (s) =>
       featured.length > 0 && (
-        <section key="featured" className="container-x py-20 sm:py-28">
+        <section key="featured" className="shell band">
           <SectionHeader
             eyebrow={s.eyebrow}
-            title={s.title ?? "Featured models"}
+            title={s.title ?? "The Volkswagen range"}
             subtitle={s.subtitle}
             action={<ButtonLink href="/cars" variant="secondary">View all {vehicles.length} models</ButtonLink>}
           />
@@ -122,83 +137,73 @@ export default async function HomePage() {
       ),
 
     launches: (s) =>
-      launches.length > 0 && (
-        <section key="launches" className="bg-mist py-20 sm:py-28">
-          <div className="container-x">
-            <SectionHeader eyebrow={s.eyebrow} title={s.title ?? "Latest launches"} subtitle={s.subtitle} />
-            <div className="grid gap-6 lg:grid-cols-3">
-              {launches.map((v, n) => (
-                <Reveal key={v.slug} delay={n * 0.08} className={n === 0 ? "lg:col-span-2 lg:row-span-2" : ""}>
-                  <Link href={`/cars/${v.slug}`} className={`group relative flex h-full min-h-[380px] flex-col justify-end overflow-hidden rounded-[var(--radius-card)] p-7 text-white ${v.isElectric ? "studio-ev" : "studio-dark"}`}>
-                    <VehicleImage
-                      vehicle={v}
-                      src={v.cardImage}
-                      fit="contain"
-                      tone="none"
-                      alt={`${v.name}, new launch`}
-                      className={`absolute inset-x-0 top-2 ${n === 0 ? "h-[66%]" : "h-[55%]"}`}
-                      artClassName="transition-transform duration-700 group-hover:scale-[1.04]"
-                      sizes="(min-width: 1024px) 50vw, 100vw"
-                    />
-                    <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-ink/90 to-transparent" />
-                    <div className="relative">
-                      <p className="eyebrow text-tata-bright">New · {v.bodyType}</p>
-                      <p className={`font-display mt-2 font-extrabold ${n === 0 ? "text-4xl" : "text-2xl"}`}>{v.name}</p>
-                      <p className="mt-2 max-w-md text-sm text-white/70">{v.shortDescription}</p>
-                      <div className="mt-5 flex items-end justify-between gap-4">
-                        <PriceTag v={v} tone="dark" />
-                        <span className="font-display text-sm font-bold">Explore →</span>
-                      </div>
-                    </div>
-                  </Link>
-                </Reveal>
-              ))}
+      spotlight && (
+        <section key="spotlight" className="stage-dark text-white">
+          <div className="grid lg:grid-cols-2">
+            <VehicleImage
+              vehicle={spotlight}
+              src={spotlightFull?.heroImage ?? spotlight.cardImage}
+              fit="cover"
+              tone="dark"
+              alt={`${spotlight.name}, ${spotlight.bodyType}`}
+              sizes="(min-width: 1024px) 50vw, 100vw"
+              className="aspect-[16/10] w-full lg:aspect-auto lg:min-h-[520px]"
+            />
+            <div className="flex flex-col justify-center px-4 py-12 sm:px-10 lg:px-16 lg:py-20">
+              <Kicker tone="dark">{s.eyebrow ?? (spotlight.isNewLaunch ? "New arrival" : "In the spotlight")}</Kicker>
+              <h2 className="h-section mt-5 text-white">{spotlight.name}</h2>
+              {(spotlight.shortDescription || spotlight.tagline) && <p className="mt-5 max-w-lg text-lead font-light text-white/75">{spotlight.shortDescription || spotlight.tagline}</p>}
+              {spotlight.highlights.length > 0 && (
+                <ul className="mt-8 grid gap-px border-y border-white/15">
+                  {spotlight.highlights.slice(0, 3).map((h) => (
+                    <li key={h} className="flex gap-3 border-b border-white/15 py-3 text-[15px] text-white/85 last:border-0">
+                      <BadgeCheck className="mt-0.5 size-4 shrink-0 text-vw-cyan" aria-hidden /> {h}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <div className="mt-8">
+                <PriceTag v={spotlight} tone="dark" />
+              </div>
+              <div className="mt-8 flex flex-wrap gap-3">
+                <ButtonLink href={`/cars/${spotlight.slug}`} variant="light">Explore the {spotlight.shortName}</ButtonLink>
+                <ButtonLink href={`/test-drive?model=${spotlight.slug}`} variant="outline-light">Book a test drive</ButtonLink>
+              </div>
             </div>
           </div>
         </section>
       ),
 
-    offers: (s) => (
-      <section key="offers" className="container-x py-20 sm:py-28">
-        <SectionHeader eyebrow={s.eyebrow} title={s.title ?? "Offers"} subtitle={s.subtitle} action={offers.length > 0 && <ButtonLink href="/offers" variant="secondary">All offers</ButtonLink>} />
-        {offers.length > 0 ? (
+    offers: (s) =>
+      offers.length > 0 && (
+        <section key="offers" className="shell band">
+          <SectionHeader eyebrow={s.eyebrow} title={s.title ?? "Offers live this month"} subtitle={s.subtitle} action={<ButtonLink href="/offers" variant="secondary">All offers</ButtonLink>} />
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {offers.slice(0, 3).map((o) => (
               <OfferCard key={o.slug} o={o} />
             ))}
           </div>
-        ) : (
-          <div className="grid items-center gap-8 rounded-[var(--radius-card)] studio-dark p-8 text-white sm:p-12 lg:grid-cols-2">
-            <div>
-              <p className="eyebrow text-tata-bright">This month at OSL Future</p>
-              <p className="font-display mt-3 text-3xl font-extrabold">Ask us about current benefits</p>
-              <p className="mt-3 text-white/70">
-                Exchange, finance and corporate schemes change often. We only publish offers that have been verified, so tell us the model you like and we&apos;ll share today&apos;s benefits.
-              </p>
-            </div>
-            <LeadForm enquiryType="offer" formId="home-offers" options={options} fields={["vehicle"]} submitLabel="Get current offers" tone="dark" />
-          </div>
-        )}
-      </section>
-    ),
+        </section>
+      ),
 
     whyUs: (s) => (
-      <section key="why" className="studio-dark py-20 text-white sm:py-28">
-        <div className="container-x">
-          <SectionHeader tone="dark" eyebrow={s.eyebrow} title={s.title ?? "Why choose us"} subtitle={s.subtitle} />
-          <div className="grid gap-px overflow-hidden rounded-[var(--radius-card)] bg-white/10 sm:grid-cols-2 lg:grid-cols-3">
+      <section key="ownership" className="band bg-mist">
+        <div className="shell">
+          <SectionHeader eyebrow={s.eyebrow} title={s.title ?? "An authorised dealer, start to finish"} subtitle={s.subtitle} />
+          <div className="grid gap-px border border-hairline bg-hairline md:grid-cols-2 lg:grid-cols-4">
             {[
-              { icon: BadgeCheck, title: "Authorised TATA Motors dealer", text: "Buy and service your TATA through an authorised dealership, with manufacturer-backed warranty and support." },
-              { icon: CarFront, title: "The complete line-up", text: `All ${vehicles.length} current TATA and Tata.ev passenger models in one place, from hatchbacks to flagship SUVs.` },
-              { icon: BatteryCharging, title: "Tata.ev guidance", text: "Help with range, charging at home and on the road, and battery warranty terms before you decide." },
-              { icon: Handshake, title: "Finance & exchange help", text: "Get your current car evaluated and compare finance options during one conversation." },
-              { icon: Wrench, title: "Showrooms + workshops", text: `${locations.length} OSL Future locations across ${networkAreas(locations)} for sales and after-sales.` },
-              { icon: ShieldCheck, title: "Transparent information", text: "Prices and specifications come from TATA Motors' own published information, with sources and dates." },
+              { icon: BadgeCheck, title: "Authorised Volkswagen dealer", text: `Buy and service your car through ${BRAND.oemCountryName}'s authorised network, with manufacturer-backed warranty.`, href: "/about", cta: "About us" },
+              { icon: ShieldCheck, title: "4 years or 1,00,000 km", text: "Volkswagen India's standard warranty, with 3 free services and 4 years of roadside assistance.", href: "/service", cta: "Ownership and service" },
+              { icon: IndianRupee, title: "Finance and Volkswagen Secure", text: "Work out your EMI, compare bank loans and ask about the assured buy back plan.", href: "/finance", cta: "EMI calculator" },
+              { icon: Wrench, title: workshop ? `Service at ${workshop.locality}` : "Authorised service", text: "Trained technicians, genuine parts and an online booking for your next service.", href: "/service#book", cta: "Book a service" },
             ].map((f) => (
-              <div key={f.title} className="bg-ink p-8">
-                <f.icon className="size-7 text-tata-bright" aria-hidden />
-                <h3 className="mt-5 text-xl font-extrabold">{f.title}</h3>
-                <p className="mt-2 text-sm leading-6 text-white/60">{f.text}</p>
+              <div key={f.title} className="flex flex-col bg-white p-7 lg:p-8">
+                <f.icon className="size-6 text-vw-cyan-deep" aria-hidden />
+                <h3 className="mt-5 text-xl font-light text-vw-blue">{f.title}</h3>
+                <p className="mt-2 text-sm leading-6 text-ink-soft">{f.text}</p>
+                <Link href={f.href} className="arrow-link mt-auto pt-6 text-sm">
+                  {f.cta} <Arrow />
+                </Link>
               </div>
             ))}
           </div>
@@ -207,80 +212,69 @@ export default async function HomePage() {
     ),
 
     dasWeltAuto: (s) => (
-      <section key="dasWeltAuto" className="py-20 sm:py-28">
-        <div className="container-x">
-          <p className="eyebrow">{s.eyebrow}</p>
-          <h2 className="h-section mt-3">{s.title ?? "Das WeltAuto certified pre-owned"}</h2>
-          <p className="mt-4 max-w-xl">Every certified car passes a multi-point inspection and carries a warranty through the authorised network.</p>
-          <div className="mt-6">
-            <ButtonLink href="/used-cars">Explore Das WeltAuto</ButtonLink>
-          </div>
+      <section key="dasWeltAuto" className="shell band grid items-center gap-10 lg:grid-cols-2">
+        <div>
+          <Kicker>{s.eyebrow ?? "Das WeltAuto"}</Kicker>
+          <h2 className="h-section mt-5 text-vw-blue">{s.title ?? "Certified pre-owned, without the guesswork"}</h2>
+          <p className="mt-5 max-w-xl text-lead font-light text-ink-soft">
+            Das WeltAuto is Volkswagen&apos;s certified pre-owned programme. Buy a checked, documented used car, or sell or exchange yours through the authorised network.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-3 lg:justify-end">
+          <ButtonLink href="/used-cars">Explore Das WeltAuto</ButtonLink>
+          <ButtonLink href="/exchange" variant="secondary">Value my car</ButtonLink>
         </div>
       </section>
     ),
 
-    locations: (s) => {
-      // Showrooms get full cards; the workshops share one card so the section stays two rows tall.
-      const showrooms = locations.filter((l) => l.type !== "workshop");
-      const workshops = locations.filter((l) => l.type === "workshop");
-      return (
-        locations.length > 0 && (
-          <section key="locations" className="container-x py-20 sm:py-28">
-            <SectionHeader eyebrow={s.eyebrow} title={s.title ?? "Locations"} subtitle={s.subtitle} action={<ButtonLink href="/locations" variant="secondary">All {locations.length} locations</ButtonLink>} />
-            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {showrooms.map((l) => (
-                <LocationCard key={l.slug} l={l} fallbackPhone={site.salesPhone} />
+    locations: (s) =>
+      locations.length > 0 && (
+        <section key="locations" className="band border-t border-hairline">
+          <div className="shell">
+            <SectionHeader eyebrow={s.eyebrow} title={s.title ?? "Visit us"} subtitle={s.subtitle} action={<ButtonLink href="/locations" variant="secondary">All locations</ButtonLink>} />
+            <div className="grid gap-6 md:grid-cols-2">
+              {locations.map((l) => (
+                <LocationCard key={l.slug} l={l} fallbackPhone={l.type === "workshop" ? site.servicePhone : site.salesPhone} />
               ))}
-              {workshops.length > 0 && (
-                <article className="studio-dark flex h-full flex-col rounded-[var(--radius-card)] p-6 text-white sm:p-7">
-                  <span className="w-fit rounded-full bg-white/10 px-3 py-1 text-[10px] font-bold tracking-[0.14em] uppercase">Service</span>
-                  <h3 className="mt-4 text-2xl font-extrabold">{workshops.length} service workshops</h3>
-                  <ul className="mt-5 space-y-3 text-sm">
-                    {workshops.map((w) => {
-                      const place = w.name.replace(/^TATA Workshop, /, "");
-                      return (
-                        <li key={w.slug}>
-                          <Link href={`/locations/${w.slug}`} className="flex items-start gap-3 text-white/85 hover:text-white">
-                            <Wrench className="mt-0.5 size-4 shrink-0 text-tata-bright" aria-hidden />
-                            <span>
-                              {place} <span className="text-white/50">· {w.locality && w.locality !== place ? w.locality : w.city}</span>
-                            </span>
-                          </Link>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                  {site.servicePhone && (
-                    <a href={telHref(site.servicePhone)} className="mt-5 flex items-center gap-3 text-sm font-semibold hover:underline">
-                      <PhoneCall className="size-4 text-tata-bright" aria-hidden /> Service: {site.servicePhone}
-                    </a>
-                  )}
-                  <div className="mt-auto pt-6">
-                    <ButtonLink href="/service#book" variant="light" size="sm">Book a Service</ButtonLink>
-                  </div>
-                </article>
-              )}
             </div>
-          </section>
-        )
-      );
-    },
+            {reach.length > 0 && (
+              <div className="mt-14 border-t border-hairline pt-10">
+                <h3 className="h-title text-vw-blue">Serving buyers across Odisha</h3>
+                <p className="mt-3 max-w-2xl text-ink-soft">
+                  Buyers from across the state choose {BRAND.name}. See the distance to our {showroom?.locality ?? "Bhubaneswar"} showroom and what to expect from your town.
+                </p>
+                <ul className="mt-6 flex flex-wrap gap-2">
+                  {reach.map((c) => (
+                    <li key={c.slug}>
+                      <Link href={cityPath(c.slug)} className="inline-flex rounded-full border border-hairline px-4 py-2 text-sm text-vw-blue transition-colors hover:border-vw-blue" title={cityDistance(c)}>
+                        {c.name}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+        </section>
+      ),
 
     testDrive: (s) => (
-      <section key="testdrive" className="bg-mist py-20 sm:py-28">
-        <div className="container-x grid gap-12 lg:grid-cols-2">
+      <section key="testdrive" className="band bg-mist">
+        <div className="shell grid gap-12 lg:grid-cols-2">
           <div>
-            <p className="eyebrow text-tata">{s.eyebrow}</p>
-            <h2 className="h-section mt-3">{s.title ?? "Book a test drive"}</h2>
-            <p className="mt-4 max-w-md text-muted">Choose your TATA, pick a time that works, and our team will have it ready. It takes under a minute.</p>
-            <ul className="mt-8 space-y-4 text-[15px]">
-              {["Every current TATA and Tata.ev model", "Weekday or weekend slots", "Confirmation call from our sales team"].map((t) => (
-                <li key={t} className="flex gap-3"><BadgeCheck className="size-5 text-tata" aria-hidden /> {t}</li>
+            <Kicker>{s.eyebrow ?? "Test drive"}</Kicker>
+            <h2 className="h-section mt-5 text-vw-blue">{s.title ?? "Book a test drive"}</h2>
+            <p className="mt-5 max-w-md text-lead font-light text-ink-soft">Choose your Volkswagen and a time that works. Our team calls to confirm and has the car ready. It takes under a minute.</p>
+            <ul className="mt-8 space-y-4 text-[15px] text-ink">
+              {["Every current Volkswagen model", "Weekday or weekend slots", "A confirmation call from our sales team"].map((t) => (
+                <li key={t} className="flex gap-3">
+                  <BadgeCheck className="size-5 text-vw-cyan-deep" aria-hidden /> {t}
+                </li>
               ))}
             </ul>
           </div>
-          <div className="rounded-[var(--radius-card)] bg-white p-6 shadow-[var(--shadow-card)] sm:p-8">
-            <LeadForm enquiryType="test_drive" formId="home-td" options={options} fields={["vehicle", "location", "date", "time"]} locationFilter="showroom" submitLabel="Book Test Drive" />
+          <div className="border border-hairline bg-white p-6 sm:p-8">
+            <LeadForm enquiryType="test_drive" formId="home-td" options={options} fields={["vehicle", "location", "date", "time"]} locationFilter="showroom" submitLabel="Book test drive" />
           </div>
         </div>
       </section>
@@ -288,16 +282,21 @@ export default async function HomePage() {
 
     testimonials: (s) =>
       testimonials.length > 0 && (
-        <section key="testimonials" className="container-x py-20 sm:py-28">
-          <SectionHeader eyebrow={s.eyebrow} title={s.title ?? "Testimonials"} subtitle={s.subtitle} />
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <section key="testimonials" id="reviews" className="shell band">
+          <SectionHeader eyebrow={s.eyebrow} title={s.title ?? "What our customers say"} subtitle={s.subtitle} />
+          <div className="grid gap-px border border-hairline bg-hairline md:grid-cols-2 lg:grid-cols-3">
             {testimonials.map((t) => (
-              <figure key={t.id} className="flex h-full flex-col rounded-[var(--radius-card)] border border-line p-7">
-                {t.rating && <p className="text-tata" aria-label={`${t.rating} out of 5`}>{"★".repeat(t.rating)}<span className="text-line">{"★".repeat(5 - t.rating)}</span></p>}
-                <blockquote className="mt-4 flex-1 text-[15px] leading-7 text-ink/80">&ldquo;{t.quote}&rdquo;</blockquote>
-                <figcaption className="mt-6 border-t border-line pt-4 text-sm">
-                  <strong className="font-display">{t.customerName}</strong>
-                  <span className="text-muted">{[t.vehicle, t.locality].filter(Boolean).map((x) => ` · ${x}`)}</span>
+              <figure key={t.id} className="flex h-full flex-col bg-white p-7">
+                {t.rating && (
+                  <p className="tracking-[0.2em] text-vw-cyan-deep" aria-label={`${t.rating} out of 5`}>
+                    {"★".repeat(t.rating)}
+                    <span className="text-hairline">{"★".repeat(5 - t.rating)}</span>
+                  </p>
+                )}
+                <blockquote className="mt-4 flex-1 text-[15px] leading-7 font-light text-ink">&ldquo;{t.quote}&rdquo;</blockquote>
+                <figcaption className="mt-6 border-t border-hairline pt-4 text-sm">
+                  <span className="text-vw-blue">{t.customerName}</span>
+                  <span className="text-ink-faint">{[t.vehicle, t.locality].filter(Boolean).map((x) => `, ${x}`)}</span>
                 </figcaption>
               </figure>
             ))}
@@ -307,8 +306,8 @@ export default async function HomePage() {
 
     news: (s) =>
       posts.length > 0 && (
-        <section key="news" className="border-t border-line py-20 sm:py-28">
-          <div className="container-x">
+        <section key="news" className="band border-t border-hairline">
+          <div className="shell">
             <SectionHeader eyebrow={s.eyebrow} title={s.title ?? "News"} subtitle={s.subtitle} action={<ButtonLink href="/news" variant="secondary">All news</ButtonLink>} />
             <div className="grid gap-10 md:grid-cols-3">
               {posts.map((p) => (
@@ -320,23 +319,28 @@ export default async function HomePage() {
       ),
 
     contact: (s) => (
-      <section key="contact" id="callback" className="studio-dark py-20 text-white sm:py-28">
-        <div className="container-x grid gap-12 lg:grid-cols-2">
-          <div>
-            <p className="eyebrow text-tata-bright">{s.eyebrow}</p>
-            <h2 className="h-section mt-3">{s.title ?? "Contact us"}</h2>
-            <p className="mt-4 max-w-md text-white/70">Ask about prices, availability, finance, exchange or servicing. Leave your number and we&apos;ll call you.</p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              {site.salesPhone && <ButtonLink href={telHref(site.salesPhone)} variant="light">Call {site.salesPhone}</ButtonLink>}
-              {site.whatsappNumber && <ButtonLink href={whatsappHref(site.whatsappNumber, site.whatsappGreeting)} variant="whatsapp">WhatsApp us</ButtonLink>}
-              <ButtonLink href="/contact" variant="outline-light">Contact page</ButtonLink>
+      <div key="contact">
+        <section id="callback" className="stage-dark band text-white">
+          <div className="shell grid gap-12 lg:grid-cols-2">
+            <div>
+              <Kicker tone="dark">{s.eyebrow ?? "Talk to us"}</Kicker>
+              <h2 className="h-section mt-5 text-white">{s.title ?? "Have a question? We will call you back."}</h2>
+              <p className="mt-5 max-w-md text-lead font-light text-white/75">Ask about prices, availability, finance, exchange or servicing. Leave your number and we call you.</p>
+              <div className="mt-8 flex flex-wrap gap-3">
+                {site.salesPhone && <ButtonLink href={telHref(site.salesPhone)} variant="light">Call {site.salesPhone}</ButtonLink>}
+                {site.whatsappNumber && <ButtonLink href={whatsappHref(site.whatsappNumber, site.whatsappGreeting)} variant="whatsapp">WhatsApp us</ButtonLink>}
+              </div>
+            </div>
+            <div className="border border-white/15 p-6 sm:p-8">
+              <LeadForm enquiryType="callback" formId="home-callback" options={options} fields={["vehicle", "message"]} submitLabel="Request a callback" tone="dark" />
             </div>
           </div>
-          <div className="rounded-[var(--radius-card)] border border-white/10 bg-white/[0.04] p-6 sm:p-8">
-            <LeadForm enquiryType="callback" formId="home-callback" options={options} fields={["vehicle", "message"]} submitLabel="Request a Callback" tone="dark" />
-          </div>
-        </div>
-      </section>
+        </section>
+        <section id="faqs" className="shell band">
+          <SectionHeader eyebrow="FAQs" title={`Buying from ${BRAND.name}`} action={<ButtonLink href="/faq" variant="secondary">All FAQs</ButtonLink>} />
+          <FaqList faqs={faqs} />
+        </section>
+      </div>
     ),
   };
 
@@ -345,6 +349,37 @@ export default async function HomePage() {
       {home.sections.filter((s) => s.enabled).map((s) => render[s.key]?.(s))}
       <JsonLd data={dealerJsonLd(site, locations)} />
       <JsonLd data={websiteJsonLd(site)} />
+      {home.sections.some((s) => s.key === "contact" && s.enabled) && <JsonLd data={faqJsonLd(faqs)} />}
     </>
   );
+}
+
+/** Homepage questions, built only from the live settings, centres and catalogue so nothing is invented. */
+function homeFaqs(site: SiteSettings, locations: Location[], models: string[]): Faq[] {
+  const showroom = locations.find((l) => l.type !== "workshop");
+  const workshop = locations.find((l) => l.type !== "showroom");
+  const list = models.length > 1 ? `${models.slice(0, -1).join(", ")} and ${models.at(-1)}` : models.join("");
+  const contact = [site.salesPhone && `sales on ${site.salesPhone}`, site.servicePhone && `service on ${site.servicePhone}`].filter(Boolean).join(" and ");
+  return [
+    {
+      q: `Is ${BRAND.name} an authorised Volkswagen dealer?`,
+      a: `Yes. ${BRAND.name} is an authorised ${BRAND.oemCountryName} dealer${showroom ? `, with a sales showroom at ${showroom.locality}` : ""}${workshop ? ` and a service centre at ${workshop.locality}` : ""} in Bhubaneswar.`,
+    },
+    {
+      q: "Which Volkswagen cars can I buy here?",
+      a: `Every current Volkswagen sold in India: the ${list}. Each model page shows engines, features, safety and the official ex-showroom starting price where it has been verified.`,
+    },
+    {
+      q: "Are the prices on this website on-road prices?",
+      a: `No. They are ex-showroom starting prices as published by ${BRAND.oemCountryName}, with the date we checked them. The on-road price in Odisha adds road tax, registration and insurance and depends on the variant, so ask us for the figure on the version you want.`,
+    },
+    {
+      q: "How do I book a test drive?",
+      a: "Pick a model and a preferred date and time on the test drive page, or use the form on any model page. Our team calls to confirm the slot and the demo car.",
+    },
+    {
+      q: `How can I contact ${BRAND.name}?`,
+      a: `Call ${contact || "us"}, message us on WhatsApp${site.salesEmail ? `, or email ${site.salesEmail}` : ""}. You can also leave your number on any page and we call you back.`,
+    },
+  ];
 }

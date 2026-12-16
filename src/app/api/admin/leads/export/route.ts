@@ -25,7 +25,7 @@ const COLUMNS: SheetColumn[] = [
   { header: "Preferred Date", key: "preferredDate", width: 14 },
   { header: "Preferred Time", key: "preferredTime", width: 14 },
   { header: "Registration No.", key: "registrationNumber", width: 16 },
-  { header: "Service Requirement", key: "serviceType", width: 24 },
+  { header: "Service / Pre-owned Requirement", key: "serviceType", width: 28 },
   { header: "Message", key: "message", width: 40 },
   // The team's follow-up columns, as in the LMS sheets (Owner, Date 1, Remarks 1, Next Follow-up, Test Drive Date, Status).
   { header: "Owner", key: "assignedTo", width: 18 },
@@ -122,7 +122,7 @@ export async function GET(request: NextRequest) {
       waMessageId: wa?.messageId ?? "",
     };
   });
-  // osl-sales-leads-2026-11-13.xlsx, osl-after-sales-leads-…, or osl-leads-… for every lead.
-  const fileName = `osl-${filters.segment ? `${filters.segment.replace("_", "-")}-` : ""}leads-${istStamp()}`;
+  // vwb-sales-leads-2026-11-13.xlsx, vwb-after-sales-leads-…, or vwb-leads-… for every lead.
+  const fileName = `vwb-${filters.segment ? `${filters.segment.replace("_", "-")}-` : ""}leads-${istStamp()}`;
   return sheetResponse({ columns: COLUMNS, rows: data, fileName, format: sp.format === "xlsx" ? "xlsx" : "csv", sheetName: "Leads" });
 }

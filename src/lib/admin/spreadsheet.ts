@@ -1,4 +1,5 @@
 import "server-only";
+import { BRAND } from "@/lib/brand";
 import ExcelJS from "exceljs";
 import { NextResponse } from "next/server";
 
@@ -39,7 +40,7 @@ export async function sheetResponse({
 }) {
   if (format === "xlsx") {
     const wb = new ExcelJS.Workbook();
-    wb.creator = "TATA OSL Future";
+    wb.creator = BRAND.name;
     const ws = wb.addWorksheet(sheetName, { views: [{ state: "frozen", ySplit: 1 }] });
     ws.columns = columns;
     ws.getRow(1).font = { bold: true, color: { argb: "FFFFFFFF" } };

@@ -16,8 +16,8 @@ const row = (over: Partial<GrowthRow>): GrowthRow => ({
 describe("summariseLeads", () => {
   it("counts outcomes by channel and keeps organic channels together", () => {
     const s = summariseLeads([
-      row({ channel: "organic_search", status: "booked", landingPage: "/cars/tata-nexon?x=1", vehicleName: "Tata Nexon" }),
-      row({ channel: "google_business_profile", enquiryType: "service", status: "converted", landingPage: "/locations/tata-workshop-arupota?utm_source=gbp" }),
+      row({ channel: "organic_search", status: "booked", landingPage: "/cars/volkswagen-taigun?x=1", vehicleName: "Volkswagen Taigun" }),
+      row({ channel: "google_business_profile", enquiryType: "service", status: "converted", landingPage: "/locations/volkswagen-service-bhanpur?utm_source=gbp" }),
       row({ channel: "paid_search", status: "lost" }),
       row({ channel: null, firstTouch: { referrer: "https://www.google.com/" } }),
     ]);
@@ -32,8 +32,22 @@ describe("summariseLeads", () => {
       s.byChannel.map((c) => [c.channel, c.leads]),
       [["organic_search", 1], ["google_business_profile", 1], ["paid_search", 1], ["direct", 1]],
     );
-    assert.equal(s.byLandingPage.find((p) => p.label === "/cars/tata-nexon")?.organic, 1);
-    assert.equal(s.byModel[0].label, "Tata Nexon");
+    assert.equal(s.byLandingPage.find((p) => p.label === "/cars/volkswagen-taigun")?.organic, 1);
+    assert.equal(s.byModel[0].label, "Volkswagen Taigun");
+  });
+
+  it("counts Das WeltAuto (pre-owned) enquiries with after-sales, by channel and page", () => {
+    const s = summariseLeads([
+      row({ channel: "paid_social", enquiryType: "used_car", landingPage: "/used-cars?utm_source=fb" }),
+      row({ channel: "paid_social", enquiryType: "used_car", status: "converted", landingPage: "/used-cars" }),
+      row({ channel: "paid_social", enquiryType: "price_request" }),
+    ]);
+    assert.equal(s.total.leads, 3);
+    assert.equal(s.total.service, 2);
+    assert.equal(s.total.sales, 1);
+    assert.equal(s.total.converted, 1);
+    assert.equal(s.byChannel.find((c) => c.channel === "paid_social")?.service, 2);
+    assert.equal(s.byLandingPage.find((p) => p.label === "/used-cars")?.leads, 2);
   });
 });
 

@@ -28,8 +28,8 @@ const COLUMNS: SheetColumn[] = [
   { header: "Lead Status", key: "leadStatus", width: 18 },
   { header: "Recording", key: "recordingUrl", width: 50 },
   { header: "Called By", key: "placedBy", width: 18 },
-  { header: "Omnisutra Status", key: "providerStatus", width: 18 },
-  { header: "Omnisutra Call ID", key: "providerCallId", width: 18 },
+  { header: "Provider Status", key: "providerStatus", width: 18 },
+  { header: "Provider Call ID", key: "providerCallId", width: 18 },
 ];
 
 export async function GET(request: NextRequest) {
@@ -64,7 +64,7 @@ export async function GET(request: NextRequest) {
       providerCallId: c.providerCallId ?? "",
     };
   });
-  // osl-calls-2026-12-10, osl-sales-calls-…, osl-service-calls-…
-  const fileName = `osl-${filters.line ? `${filters.line}-` : ""}calls-${istStamp()}`;
+  // vwb-calls-2026-12-10, vwb-sales-calls-…, vwb-service-calls-…
+  const fileName = `vwb-${filters.line ? `${filters.line}-` : ""}calls-${istStamp()}`;
   return sheetResponse({ columns: COLUMNS, rows, fileName, format: sp.format === "xlsx" ? "xlsx" : "csv", sheetName: "Calls" });
 }

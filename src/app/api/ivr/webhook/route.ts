@@ -6,10 +6,12 @@ import { parseIvrRecord } from "@/lib/ivr/parse";
 import { processSavedCall, saveCall } from "@/lib/ivr/store";
 
 /*
- * Live IVR calls from Omnisutra: a WebHookUrl step in the IVR flow (Omnisutra → IVR → Campaigns Flow → Design Flow)
- * calls this address for each call, so it reaches the admin within seconds instead of at the next sync:
+ * Live IVR calls from the IVR provider: a webhook step in the IVR flow calls this address for each call, so it reaches
+ * the admin within seconds instead of at the next sync:
  *
- *   https://oslfuture.com/api/ivr/webhook?line=sales&token=<IVR_WEBHOOK_TOKEN>      (service IVR: line=service)
+ *   https://volkswagenbhubaneswaroffers.in/api/ivr/webhook?line=sales&token=<IVR_WEBHOOK_TOKEN>   (service IVR: line=service)
+ *
+ * Without IVR_WEBHOOK_TOKEN (no IVR set up yet) every request is refused and nothing is stored.
  *
  * GET or POST, with the call's fields in the query string, a JSON body or a form body, in whatever names the step
  * sends (see lib/ivr/parse.ts). The token may also come as "Authorization: Bearer <token>" or an "x-api-key" header.
@@ -55,7 +57,7 @@ async function handle(request: NextRequest) {
   const receivedAt = new Date();
   const parsed = parseIvrRecord(payload);
 
-  // Omnisutra checks the address when the step is saved, with no call: answer it without logging a call.
+  // Providers check the address when the step is saved, with no call: answer it without logging a call.
   if (!parsed) {
     if (Object.keys(payload).length) await db.insert(ivrEvents).values({ line, result: "unrecognised", payload });
     return new Response("OK", { headers: { "Content-Type": "text/plain" } });

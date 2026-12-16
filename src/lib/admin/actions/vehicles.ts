@@ -27,7 +27,7 @@ function parseVehicle(fd: FormData): { data?: Omit<NewVehicle, "id">; error?: st
 
   const startingPrice = int(fd, "startingPrice");
   const priceSourceUrl = optStr(fd, "priceSourceUrl");
-  if (startingPrice && !priceSourceUrl) return { error: "A starting price needs its official source URL (e.g. the tata.cars page) so it can be shown." };
+  if (startingPrice && !priceSourceUrl) return { error: "A starting price needs its official source URL (e.g. the model page on volkswagen.co.in) so it can be shown." };
 
   const isElectric = bool(fd, "isElectric");
   const ev: EvInfo | null = isElectric
@@ -54,7 +54,7 @@ function parseVehicle(fd: FormData): { data?: Omit<NewVehicle, "id">; error?: st
     data: {
       slug,
       name,
-      shortName: str(fd, "shortName") || name.replace(/^Tata\s+/i, ""),
+      shortName: str(fd, "shortName") || name.replace(/^Volkswagen\s+/i, ""),
       tagline: str(fd, "tagline"),
       shortDescription: str(fd, "shortDescription"),
       overview: str(fd, "overview"),

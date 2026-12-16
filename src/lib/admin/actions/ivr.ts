@@ -34,7 +34,7 @@ export async function checkIvrConnection(): Promise<IvrCheck[]> {
   for (const line of IVR_LINES) {
     const label = IVR_LINE_LABELS[line];
     if (!ivrConfigured(line)) {
-      checks.push({ label: `${label} IVR`, ok: false, detail: `Not connected. Add ${ivrKeyVar(line)} (Omnisutra → My Profile → Public API Key, signed in to the ${label.toLowerCase()} account) in Vercel, then redeploy.` });
+      checks.push({ label: `${label} IVR`, ok: false, detail: `Not set up yet. Add IVR_API_URL and ${ivrKeyVar(line)} (the ${label.toLowerCase()} account's API key from the IVR provider) in Vercel, then redeploy.` });
       continue;
     }
     const balance = await fetchBalance(line);
@@ -64,7 +64,7 @@ export async function checkIvrConnection(): Promise<IvrCheck[]> {
     checks.push({
       label: `${label}: click-to-call`,
       ok: Boolean(cfg[line].clickToCallCallerId),
-      detail: cfg[line].clickToCallCallerId ? `Calls show ${cfg[line].clickToCallCallerId} to the customer` : "Set the click-to-call caller ID below once Omnisutra enables ClickToCall on this account.",
+      detail: cfg[line].clickToCallCallerId ? `Calls show ${cfg[line].clickToCallCallerId} to the customer` : "Set the click-to-call caller ID below once the IVR provider enables click-to-call on this account.",
     });
   }
   checks.push({
@@ -168,7 +168,7 @@ export async function saveIvrSettings(_prev: ActionState, fd: FormData): Promise
 }
 
 /**
- * Lead page "Call via IVR": Omnisutra rings the signed-in team member's phone, then connects the customer, showing the
+ * Lead page "Call via IVR": the IVR provider rings the signed-in team member's phone, then connects the customer, showing the
  * line's IVR number, and records the call. The phone is remembered on their user for next time.
  */
 export async function placeIvrCall(_prev: ActionState, fd: FormData): Promise<ActionState> {
@@ -213,5 +213,5 @@ export async function placeIvrCall(_prev: ActionState, fd: FormData): Promise<Ac
     await tx.update(leads).set({ history: sql`${leads.history} || ${JSON.stringify([event])}::jsonb`, updatedAt: new Date() }).where(eq(leads.id, lead.id));
   });
   refresh();
-  return r.ok ? ok(`Calling you on ${displayMobile(agent)} now. Answer, and the IVR connects you to ${lead.name === "IVR caller" ? "the customer" : lead.name}.`) : fail(`Omnisutra didn't place the call: ${r.error}`);
+  return r.ok ? ok(`Calling you on ${displayMobile(agent)} now. Answer, and the IVR connects you to ${lead.name === "IVR caller" ? "the customer" : lead.name}.`) : fail(`The IVR provider didn't place the call: ${r.error}`);
 }

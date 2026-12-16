@@ -3,16 +3,19 @@ import type { createClient } from "./db-client";
 import { leadCounters, leads } from "../src/db/schema";
 import { LEGACY_LEAD_CODE, leadCounterKey, parseLeadCode, planLegacyLeadCodes } from "../src/lib/leads/code-format";
 import { leadSegment } from "../src/lib/leads/segment";
+import { BRAND } from "../src/lib/brand";
+
+const PREFIX = BRAND.leadPrefix;
 
 type Db = ReturnType<typeof createClient>["db"];
 type Move = { id: string; from: string; to: string };
 
 /**
- * Gives a month's leads gap-free IDs (OSL-YYMM-0001, 0002, …) in the order they arrived, and continues the
+ * Gives a month's leads gap-free IDs (VWB-YYMM-0001, 0002, …) in the order they arrived, and continues the
  * counter after the last one. Each renumbered lead records its old ID in its activity log.
  */
 export async function renumberLeads(db: Db, period: string): Promise<Move[]> {
-  const prefix = `OSL-${period}-`;
+  const prefix = `${PREFIX}-${period}-`;
   const moves = await db.transaction(async (tx) => {
     // Hold the counter row so no new enquiry takes a number until this commits.
     await tx.insert(leadCounters).values({ period, value: 0 }).onConflictDoNothing();
@@ -49,18 +52,7 @@ export async function renumberLeads(db: Db, period: string): Promise<Move[]> {
 }
 
 /**
- * November 2026 started with test enquiries, deleted on 13 Nov. The remaining leads move up to start at
- * OSL-2611-0001. This runs only while the first real lead (Sourav Haldar) still has its original ID
- * OSL-2611-0006, so it happens once and never renumbers again.
- */
-export async function renumberNovember2026(db: Db): Promise<Move[]> {
-  const [first] = await db.select({ code: leads.leadCode }).from(leads).where(eq(leads.id, "dcf0a6ee-e0f1-4999-ad1b-dea4dbd928e3"));
-  if (first?.code !== "OSL-2611-0006") return [];
-  return renumberLeads(db, "2611");
-}
-
-/**
- * Moves every lead still on an old OSL-YYMM-NNNN ID to the sales / after-sales series (OSL-S-… / OSL-AS-…), in the
+ * Moves every lead still on an old VWB-YYMM-NNNN ID to the sales / after-sales series (VWB-S-… / VWB-AS-…), in the
  * order they arrived, after the numbers already issued, so no ID is ever reused (src/lib/leads/code-format.ts).
  * Each lead's activity log records its old ID, which the admin search still finds. Runs on every deploy and does
  * nothing once no old IDs are left.
@@ -70,7 +62,7 @@ export async function convertLegacyLeadCodes(db: Db): Promise<Move[]> {
     const rows = await tx
       .select({ id: leads.id, code: leads.leadCode, type: leads.enquiryType })
       .from(leads)
-      .where(sql`${leads.leadCode} ~ '^OSL-[0-9]{4}-[0-9]{4}$'`)
+      .where(sql`${leads.leadCode} ~ ${`^${PREFIX}-[0-9]{4}-[0-9]{4}$`}`)
       .orderBy(asc(leads.createdAt), asc(leads.leadCode));
     if (!rows.length) return [];
 
@@ -80,7 +72,7 @@ export async function convertLegacyLeadCodes(db: Db): Promise<Move[]> {
     const counters = await tx.select().from(leadCounters).where(inArray(leadCounters.period, keys)).for("update");
     const taken = new Map(counters.map((c) => [c.period, c.value]));
     // Never below an ID already issued, should a counter ever lag behind.
-    const issued = await tx.select({ code: leads.leadCode }).from(leads).where(sql`${leads.leadCode} ~ '^OSL-(S|AS)-[0-9]{4}-'`);
+    const issued = await tx.select({ code: leads.leadCode }).from(leads).where(sql`${leads.leadCode} ~ ${`^${PREFIX}-(S|AS)-[0-9]{4}-`}`);
     for (const { code } of issued) {
       const p = parseLeadCode(code);
       if (p && keys.includes(p.key)) taken.set(p.key, Math.max(taken.get(p.key) ?? 0, p.n));

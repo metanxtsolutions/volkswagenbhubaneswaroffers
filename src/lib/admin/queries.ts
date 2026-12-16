@@ -60,7 +60,7 @@ export function leadWhere(f: LeadFilters): SQL | undefined {
   const conds: SQL[] = [];
   if (f.q) {
     const like = `%${f.q.replace(/[%_]/g, "")}%`;
-    // An old OSL-YYMM-NNNN ID a customer quotes finds the lead it moved to (scripts/renumber-leads.ts logs the change).
+    // An old VWB-YYMM-NNNN ID a customer quotes finds the lead it moved to (scripts/renumber-leads.ts logs the change).
     const oldId = LEGACY_LEAD_CODE.test(f.q.toUpperCase())
       ? sql`${leads.history}::text ilike ${`%Lead ID changed from ${f.q.toUpperCase()} to %`}`
       : undefined;

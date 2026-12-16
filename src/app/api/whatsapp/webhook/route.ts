@@ -9,7 +9,7 @@ import { fromWhatsAppNumber } from "@/lib/whatsapp/templates";
 /*
  * WhatsApp Cloud API webhook (subscribe the "messages" field). GET answers Meta's verification check; POST receives
  * delivery statuses and customer replies. A POST is accepted with a valid X-Hub-Signature-256 from our own Meta app,
- * or, when a provider such as Omnisutra forwards the events, with its shared WHATSAPP_WEBHOOK_TOKEN.
+ * or, when a Meta partner forwards the events, with its shared WHATSAPP_WEBHOOK_TOKEN.
  */
 
 export function GET(request: NextRequest) {

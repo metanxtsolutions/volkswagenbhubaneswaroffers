@@ -89,9 +89,10 @@ export function vehicleFromAdName(adName: string | undefined, vehicles: Catalogu
 }
 
 /**
- * Every Meta lead ad lead is a price request: Volkswagen India sells no electric model here, so "ev_enquiry" (kept in
+ * Every Meta lead ad lead is a price request: this site takes no EV enquiries, so "ev_enquiry" (kept in
  * the enum for old rows) is never produced. The arguments stay so a future form question can steer the type.
  */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 export function metaEnquiryType(_vehicle: CatalogueVehicle | null, _customAnswers: string[]): LeadType {
   return "price_request";
 }

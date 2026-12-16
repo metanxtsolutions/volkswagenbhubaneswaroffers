@@ -5,7 +5,7 @@ import { after, before, describe, it } from "node:test";
 import { DEFAULT_SITE } from "@/lib/settings-types";
 import { checkConnection, submitTemplate, templateStatus } from "./account";
 
-// Stand-in for Omnisutra's account endpoints. One template is already approved; created ones become PENDING.
+// Stand-in for a Meta partner's account endpoints (wallet balance and channels). One template is already approved; created ones become PENDING.
 const created: Record<string, unknown>[] = [];
 const server = createServer((req, res) => {
   let raw = "";
@@ -23,7 +23,7 @@ const server = createServer((req, res) => {
       }
       return reply(200, {
         data: [
-          { name: "osl_test_drive_received_v1", status: "APPROVED", category: "UTILITY", language: "en" },
+          { name: "vwb_test_drive_confirmation_v1", status: "APPROVED", category: "UTILITY", language: "en" },
           ...created.map((c) => ({ name: c.name, status: "PENDING", category: "UTILITY", language: "en" })),
         ],
       });
@@ -32,7 +32,7 @@ const server = createServer((req, res) => {
   });
 });
 
-describe("WhatsApp account checks (Omnisutra)", () => {
+describe("WhatsApp account checks (Meta partner API)", () => {
   before(async () => {
     await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));
     Object.assign(process.env, {
@@ -40,7 +40,7 @@ describe("WhatsApp account checks (Omnisutra)", () => {
       WHATSAPP_ACCESS_TOKEN: "test-key",
       WHATSAPP_PHONE_NUMBER_ID: "1516199134899365",
       WHATSAPP_BUSINESS_ACCOUNT_ID: "1174492811702690",
-      NEXT_PUBLIC_SITE_URL: "https://oslfuture.com",
+      NEXT_PUBLIC_SITE_URL: "https://volkswagenbhubaneswaroffers.in",
     });
   });
   after(() => server.close());
@@ -69,24 +69,24 @@ describe("WhatsApp account checks (Omnisutra)", () => {
     assert.deepEqual(
       before.rows.map((r) => [r.name, r.status]),
       [
-        ["osl_test_drive_received_v1", "APPROVED"],
-        ["osl_service_request_received_v1", "MISSING"],
-        ["osl_team_test_drive_v1", "MISSING"],
-        ["osl_team_service_v1", "MISSING"],
-        ["osl_enquiry_received_v1", "MISSING"],
-        ["osl_team_enquiry_v1", "MISSING"],
-        ["osl_team_missed_call_v1", "MISSING"],
+        ["vwb_test_drive_confirmation_v1", "APPROVED"],
+        ["vwb_service_request_received_v1", "MISSING"],
+        ["vwb_team_test_drive_v1", "MISSING"],
+        ["vwb_team_service_v1", "MISSING"],
+        ["vwb_enquiry_received_v1", "MISSING"],
+        ["vwb_team_enquiry_v1", "MISSING"],
+        ["vwb_team_missed_call_v1", "MISSING"],
       ],
     );
 
-    const submitted = await submitTemplate(DEFAULT_SITE, "osl_team_service_v1");
+    const submitted = await submitTemplate(DEFAULT_SITE, "vwb_team_service_v1");
     assert.deepEqual(submitted, { ok: true, message: "Submitted: PENDING" });
     const sent = created.at(-1) as { category: string; parameter_format: string; components: { type: string; buttons?: { url?: string }[] }[] };
     assert.equal(sent.category, "UTILITY");
     assert.equal(sent.parameter_format, "NAMED");
-    assert.equal(sent.components.find((c) => c.type === "BUTTONS")?.buttons?.[0].url, "https://oslfuture.com/admin/leads/{{1}}");
+    assert.equal(sent.components.find((c) => c.type === "BUTTONS")?.buttons?.[0].url, "https://volkswagenbhubaneswaroffers.in/admin/leads/{{1}}");
 
     const afterwards = await templateStatus(DEFAULT_SITE);
-    assert.equal(afterwards.rows.find((r) => r.name === "osl_team_service_v1")?.status, "PENDING");
+    assert.equal(afterwards.rows.find((r) => r.name === "vwb_team_service_v1")?.status, "PENDING");
   });
 });

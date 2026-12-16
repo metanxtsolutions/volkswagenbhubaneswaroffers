@@ -1,6 +1,6 @@
 import { todayIST } from "@/lib/utils";
 
-/* Date ranges for the IVR call report, which Omnisutra filters by whole days in India time (yyyy-MM-dd). */
+/* Date ranges for the IVR call report, which the provider filters by whole days in India time (yyyy-MM-dd). */
 
 const DAY_MS = 86_400_000;
 

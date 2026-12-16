@@ -12,7 +12,7 @@ import { ivrApiUrl } from "./omni";
 
 /*
  * Saving IVR calls. A call can reach the site twice: live from the IVR flow's webhook (often before it ends, so with
- * no final status) and later from the call report sync. Report rows are matched by Omnisutra's call ID (or, when the
+ * no final status) and later from the call report sync. Report rows are matched by the provider's call ID (or, when the
  * report gives none, a stable ID from the call time and caller); a webhook row without an ID is matched to the
  * report row for the same caller within a few minutes. Each caller's calls are saved one at a time (advisory lock),
  * so the webhook and a sync running together can't both insert the same call.
@@ -125,7 +125,7 @@ export async function saveCall(line: IvrLine, parsed: ParsedCall, source: Exclud
 
 const LINE_WORD: Record<IvrLine, string> = { sales: "sales", service: "service" };
 
-/** "Called the sales line · pressed 2 (TATA Showroom, Behala) · answered by +91 98000 00099 · talked 1m 09s". */
+/** "Called the sales line · pressed 1 (Volkswagen Showroom, Pahal) · answered by +91 98000 00099 · talked 1m 09s". */
 export function callSummary(c: Pick<IvrCall, "line" | "status" | "menuKey" | "locationName" | "agentPhone" | "talkSec">) {
   const menuOnly = c.status === "missed" && !c.menuKey && !c.agentPhone;
   const status = c.status === "answered" ? "answered" : c.status === "in_progress" ? "in progress" : c.status === "busy" ? "busy, not answered" : c.status === "failed" ? "failed" : menuOnly ? "hung up in the menu" : "not answered";
@@ -193,7 +193,7 @@ export async function fileCallUnderLead(call: IvrCall, { backfill = false }: { b
   if (!settings.createLeads || (!backfill && Date.now() - call.startedAt.getTime() > CREATE_LEAD_WINDOW_MS)) return null;
 
   const enquiryType = call.line === "service" ? "service" : "callback";
-  // Numbered in the month of the call, like every lead dated then: an October call gets an OSL-…-2610- ID.
+  // Numbered in the month of the call, like every lead dated then: an October call gets a VWB-…-2610- ID.
   const leadCode = await nextLeadCode(enquiryType, call.startedAt);
   const lead = await db.transaction(async (tx) => {
     const [row] = await tx

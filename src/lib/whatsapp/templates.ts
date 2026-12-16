@@ -29,33 +29,33 @@ export type TemplateDefinition = {
 export type TemplateContext = { salesPhone: string; servicePhone: string; siteUrl: string };
 
 export const TEMPLATE_NAMES = {
-  testDriveReceived: "osl_test_drive_received_v1",
-  // The approved v1 already has the Call the workshop button on +91 91477 67545 (checked in Omnisutra on 11 Nov 2026).
-  serviceReceived: "osl_service_request_received_v1",
-  teamTestDrive: "osl_team_test_drive_v1",
-  teamService: "osl_team_service_v1",
-  // Every other enquiry type (price requests, EV enquiries, Meta lead ads…). Sent only once Admin → Settings →
+  testDriveReceived: "vwb_test_drive_confirmation_v1",
+  serviceReceived: "vwb_service_request_received_v1",
+  teamTestDrive: "vwb_team_test_drive_v1",
+  teamService: "vwb_team_service_v1",
+  // Every other enquiry type (price requests, offers, Das WeltAuto, Meta lead ads…). Sent only once Admin → Settings →
   // WhatsApp "Enquiry confirmations and alerts" is ticked, after Meta approves both.
-  enquiryReceived: "osl_enquiry_received_v1",
-  teamEnquiry: "osl_team_enquiry_v1",
+  enquiryReceived: "vwb_enquiry_received_v1",
+  teamEnquiry: "vwb_team_enquiry_v1",
   // A sales or service IVR call nobody answered. Sent only once Admin → Settings → WhatsApp "Missed-call alerts" is
   // ticked, after Meta approves it.
-  teamMissedCall: "osl_team_missed_call_v1",
+  teamMissedCall: "vwb_team_missed_call_v1",
 } as const;
 
 /**
  * Names that queued or resent messages may still carry, each with the current template it shares a body with. They
- * are sent under the current name, with their variables in its order. v2 was planned for a new service number but
- * never created, since v1 already dials it.
+ * are sent under the current name, with their variables in its order. None yet: add an entry when a template is
+ * replaced by a _v2 while messages under the old name may still be queued.
  */
-const RETIRED_TEMPLATES: Record<string, string> = {
-  osl_service_request_received_v2: TEMPLATE_NAMES.serviceReceived,
-};
+const RETIRED_TEMPLATES: Record<string, string> = {};
 
 /** The template a message is sent as: its own name, or the current one for a retired name. */
 export function currentTemplate(template: string) {
   return RETIRED_TEMPLATES[template] ?? template;
 }
+
+/** The dealership's name in every template. Baked into the approved wording: a change needs new _v2 templates. */
+const DEALER = "Volkswagen Bhubaneswar";
 
 export function templateDefinitions(ctx: TemplateContext): TemplateDefinition[] {
   const intl = (n: string) => `+${toWhatsAppNumber(n) ?? n.replace(/\D/g, "")}`;
@@ -69,105 +69,105 @@ export function templateDefinitions(ctx: TemplateContext): TemplateDefinition[] 
     {
       name: TEMPLATE_NAMES.testDriveReceived,
       body:
-        "Hello {{customer_name}},\n\nThank you for your interest in TATA Motors at OSL Future.\n\n" +
+        `Hello {{customer_name}},\n\nThank you for your interest in Volkswagen at ${DEALER}.\n\n` +
         "We have received your test drive request for the {{vehicle}} at {{showroom}}. Your reference is {{lead_id}}.\n\n" +
-        "Our sales team will call you shortly to confirm your preferred date and time.\n\nTeam OSL Future",
-      footer: "OSL Future, Kolkata",
+        `Our sales team will call you shortly to confirm your preferred date and time.\n\nTeam ${DEALER}`,
+      footer: `${DEALER}, authorised Volkswagen dealer`,
       buttons: [{ type: "PHONE_NUMBER", text: "Call the showroom", phone_number: intl(ctx.salesPhone) }],
-      examples: { customer_name: "Rahul Das", vehicle: "Tata Nexon", showroom: "TATA Showroom, Beleghata", lead_id: "OSL-2611-0042" },
+      examples: { customer_name: "Rahul Das", vehicle: "Volkswagen Taigun", showroom: "Volkswagen Showroom, Pahal", lead_id: "VWB-S-2612-0042" },
     },
     {
       name: TEMPLATE_NAMES.serviceReceived,
       body:
-        "Hello {{customer_name}},\n\nThank you for choosing OSL Future for your vehicle service.\n\n" +
+        `Hello {{customer_name}},\n\nThank you for choosing ${DEALER} for your Volkswagen service.\n\n` +
         "We have received your service appointment request.\nVehicle: {{vehicle}}\nWorkshop: {{workshop}}\nService: {{service_type}}\nReference: {{lead_id}}\n\n" +
-        "Our service team will call you shortly to confirm your appointment.\n\nTeam OSL Future",
-      footer: "OSL Future, Kolkata",
+        `Our service team will call you shortly to confirm your appointment.\n\nTeam ${DEALER}`,
+      footer: `${DEALER}, authorised Volkswagen dealer`,
       buttons: [{ type: "PHONE_NUMBER", text: "Call the workshop", phone_number: intl(ctx.servicePhone) }],
-      examples: { customer_name: "Priya Sen", vehicle: "Tata Punch", workshop: "TATA Workshop, Arupota", service_type: "Periodic maintenance", lead_id: "OSL-2611-0043" },
+      examples: { customer_name: "Priya Mohanty", vehicle: "Volkswagen Virtus", workshop: "Volkswagen Service Centre, Bhanpur", service_type: "Periodic maintenance", lead_id: "VWB-AS-2612-0043" },
     },
     {
       name: TEMPLATE_NAMES.teamTestDrive,
       body:
-        "A new test drive enquiry has come in from the OSL Future website.\n\n" +
+        `A new test drive enquiry has come in from the ${DEALER} website.\n\n` +
         "Reference: {{lead_id}}\nCustomer name: {{customer_name}}\nMobile number: {{mobile}}\nVehicle of interest: {{vehicle}}\n" +
         "Preferred showroom: {{showroom}}\nPreferred date and time: {{preferred_date}}\nCampaign or source: {{campaign}}\n\n" +
-        "Please call the customer to confirm the test drive, then update the lead status in the OSL Future admin panel. " +
+        "Please call the customer to confirm the test drive, then update the lead status in the website admin panel. " +
         "Tap Open lead below to see the full enquiry and its history.",
       buttons: [openLead],
       examples: {
-        lead_id: "OSL-2611-0042",
+        lead_id: "VWB-S-2612-0042",
         customer_name: "Rahul Das",
-        mobile: "+91 98300 12345",
-        vehicle: "Tata Nexon",
-        showroom: "TATA Showroom, Beleghata",
-        preferred_date: "8 Nov 2026, Morning",
+        mobile: "+91 94370 12345",
+        vehicle: "Volkswagen Taigun",
+        showroom: "Volkswagen Showroom, Pahal",
+        preferred_date: "8 Dec 2026, Morning",
         campaign: "google / cpc",
       },
     },
     {
       name: TEMPLATE_NAMES.teamService,
       body:
-        "A new service enquiry has come in from the OSL Future website.\n\n" +
+        `A new service enquiry has come in from the ${DEALER} website.\n\n` +
         "Reference: {{lead_id}}\nCustomer name: {{customer_name}}\nMobile number: {{mobile}}\nVehicle model: {{vehicle}}\n" +
         "Preferred workshop: {{workshop}}\nService needed: {{service_type}}\nRegistration number: {{registration}}\nPreferred date: {{preferred_date}}\n\n" +
-        "Please call the customer to confirm the service appointment date and time, then update the lead status in the OSL Future admin panel. " +
+        "Please call the customer to confirm the service appointment date and time, then update the lead status in the website admin panel. " +
         "Tap Open lead below to see the full enquiry and its history.",
       buttons: [openLead],
       examples: {
-        lead_id: "OSL-2611-0043",
-        customer_name: "Priya Sen",
-        mobile: "+91 90070 54321",
-        vehicle: "Tata Punch",
-        workshop: "TATA Workshop, Arupota",
+        lead_id: "VWB-AS-2612-0043",
+        customer_name: "Priya Mohanty",
+        mobile: "+91 90400 54321",
+        vehicle: "Volkswagen Virtus",
+        workshop: "Volkswagen Service Centre, Bhanpur",
         service_type: "Periodic maintenance",
-        registration: "WB02AB1234",
+        registration: "OD02AB1234",
         preferred_date: "To be confirmed",
       },
     },
     {
       name: TEMPLATE_NAMES.enquiryReceived,
       body:
-        "Hello {{customer_name}},\n\nThank you for contacting OSL Future, your authorised TATA Motors dealer.\n\n" +
+        `Hello {{customer_name}},\n\nThank you for contacting ${DEALER}, your authorised Volkswagen dealer.\n\n` +
         "We have received your enquiry.\nEnquiry: {{enquiry}}\nVehicle: {{vehicle}}\nReference: {{lead_id}}\n\n" +
-        "Our team will call you shortly.\n\nTeam OSL Future",
-      footer: "OSL Future, Kolkata",
+        `Our team will call you shortly.\n\nTeam ${DEALER}`,
+      footer: `${DEALER}, authorised Volkswagen dealer`,
       buttons: [{ type: "PHONE_NUMBER", text: "Call the showroom", phone_number: intl(ctx.salesPhone) }],
-      examples: { customer_name: "Rahul Das", enquiry: "Price request", vehicle: "Tata Nexon", lead_id: "OSL-2611-0044" },
+      examples: { customer_name: "Rahul Das", enquiry: "Price request", vehicle: "Volkswagen Taigun", lead_id: "VWB-S-2612-0044" },
     },
     {
       name: TEMPLATE_NAMES.teamEnquiry,
       body:
-        "A new enquiry has come in for the OSL Future sales team.\n\n" +
+        `A new enquiry has come in for the ${DEALER} team.\n\n` +
         "Reference: {{lead_id}}\nCustomer name: {{customer_name}}\nMobile number: {{mobile}}\nEnquiry: {{enquiry}}\n" +
         "Vehicle of interest: {{vehicle}}\nDetails: {{details}}\nCampaign or source: {{campaign}}\n\n" +
-        "Please call the customer, then update the lead status in the OSL Future admin panel. " +
+        "Please call the customer, then update the lead status in the website admin panel. " +
         "Tap Open lead below to see the full enquiry and its history.",
       buttons: [openLead],
       examples: {
-        lead_id: "OSL-2611-0044",
+        lead_id: "VWB-S-2612-0044",
         customer_name: "Rahul Das",
-        mobile: "+91 98300 12345",
+        mobile: "+91 94370 12345",
         enquiry: "Price request",
-        vehicle: "Tata Nexon",
+        vehicle: "Volkswagen Taigun",
         details: "What are you looking for?: SUV; Best time to reach you: This week",
-        campaign: "Meta Ads · meta_leads_all-models_prospecting_kolkata_2026-11_ice",
+        campaign: "Meta Ads · meta_leads_all-models_prospecting_bhubaneswar_2026-12",
       },
     },
     {
       name: TEMPLATE_NAMES.teamMissedCall,
       body:
-        "A call to the OSL Future {{line}} line was not answered.\n\n" +
+        `A call to the ${DEALER} {{line}} line was not answered.\n\n` +
         "Caller: {{mobile}}\nCalled at: {{call_time}}\nOption chosen: {{option}}\nLead: {{lead_id}}\n\n" +
-        "Please call the customer back, then update the lead in the OSL Future admin panel. " +
+        "Please call the customer back, then update the lead in the website admin panel. " +
         "Tap Open lead below to see the lead and its calls.",
       buttons: [openLead],
       examples: {
         line: "sales",
-        mobile: "+91 98300 12345",
+        mobile: "+91 94370 12345",
         call_time: "10 Dec 2026, 11:42 am",
-        option: "2, TATA Showroom, Behala",
-        lead_id: "OSL-S-2612-0007",
+        option: "1, Volkswagen Showroom, Pahal",
+        lead_id: "VWB-S-2612-0007",
       },
     },
   ];
@@ -175,7 +175,7 @@ export function templateDefinitions(ctx: TemplateContext): TemplateDefinition[] 
 
 /**
  * How a template's variables are passed. "named" sends {{customer_name}}-style values; "positional" sends them in
- * order as {{1}}, {{2}}…, for templates made in a builder that only numbers them (Omnisutra's). A positional
+ * order as {{1}}, {{2}}…, for templates made in a provider's builder that only numbers them. A positional
  * template must number its variables in order of first appearance in the body above; positionalBody() gives the
  * exact text. Set by WHATSAPP_TEMPLATE_PARAMS=positional; named is the default.
  */
@@ -306,7 +306,7 @@ function campaign(l: LeadFields) {
   return "Direct";
 }
 
-/** What the enquiry templates call the enquiry type ("Price request", "EV enquiry"…). */
+/** What the enquiry templates call the enquiry type ("Price request", "Das WeltAuto (pre-owned)"…). */
 const enquiryLabel = (l: LeadFields) => cleanParam(LEAD_TYPE_LABELS[l.enquiryType], "Enquiry", 40);
 
 /**

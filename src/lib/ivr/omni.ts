@@ -6,10 +6,13 @@ import { extractRows } from "./parse";
 import { istNoon, reportChunks } from "./range";
 
 /*
- * Omnisutra IVR API (https://omnisutra.online, "Interactive IVR API" in its API Center). The sales and service IVRs
- * are separate Omnisutra accounts, each with its own API key, sent as "Authorization: Bearer <key>":
- *   IVR_SALES_API_KEY, IVR_SERVICE_API_KEY   (Omnisutra → My Profile → Public API Key, signed in to that account)
- *   IVR_API_URL                              (optional; default https://omnisutra.online)
+ * Cloud IVR provider API (inbound call report, wallet balance and click-to-call). No IVR is connected for Volkswagen
+ * Bhubaneswar yet. The sales and service IVRs are separate provider accounts, each with its own API key, sent as
+ * "Authorization: Bearer <key>":
+ *   IVR_API_URL                              the provider's API host, e.g. https://ivr.example.com
+ *   IVR_SALES_API_KEY, IVR_SERVICE_API_KEY   the API key of each account
+ * A line is connected only when IVR_API_URL and its key are both set. Without them every function here reports
+ * "not set up" and never throws, so the admin, the cron and saving leads carry on as normal.
  * Everything here runs on the server, so the keys never reach the browser.
  */
 
@@ -18,7 +21,7 @@ export const IVR_LINE_LABELS: Record<IvrLine, string> = { sales: "Sales", servic
 const KEY_VARS: Record<IvrLine, string> = { sales: "IVR_SALES_API_KEY", service: "IVR_SERVICE_API_KEY" };
 
 export function ivrApiUrl() {
-  return (process.env.IVR_API_URL || "https://omnisutra.online").replace(/\/$/, "");
+  return (process.env.IVR_API_URL || "").trim().replace(/\/$/, "");
 }
 
 export function ivrKeyVar(line: IvrLine) {
@@ -26,15 +29,25 @@ export function ivrKeyVar(line: IvrLine) {
 }
 
 export function ivrConfigured(line: IvrLine) {
-  return Boolean(process.env[KEY_VARS[line]]);
+  return Boolean(process.env[KEY_VARS[line]] && /^https:\/\//.test(ivrApiUrl()));
+}
+
+/** The provider's host for the admin ("ivr.example.com"), or null while IVR_API_URL is not set. */
+export function ivrApiHost() {
+  try {
+    return new URL(ivrApiUrl()).host || null;
+  } catch {
+    return null;
+  }
 }
 
 export type IvrResponse = { ok: boolean; status: number; data: unknown };
 
-/** Authenticated request to one line's Omnisutra account. Never throws. */
+/** Authenticated request to one line's provider account. Never throws. */
 export async function ivrRequest(line: IvrLine, path: string, init: { method?: "GET" | "POST"; json?: unknown; form?: FormData } = {}): Promise<IvrResponse> {
   const key = process.env[KEY_VARS[line]];
-  if (!key) return { ok: false, status: 0, data: { error: `${KEY_VARS[line]} is not set` } };
+  if (!key) return { ok: false, status: 0, data: { error: `Not set up yet: ${KEY_VARS[line]} is not set` } };
+  if (!ivrApiHost()) return { ok: false, status: 0, data: { error: "Not set up yet: IVR_API_URL is not set" } };
   try {
     const res = await fetch(`${ivrApiUrl()}${path}`, {
       method: init.method ?? "GET",
@@ -54,7 +67,7 @@ export async function ivrRequest(line: IvrLine, path: string, init: { method?: "
   }
 }
 
-/** The reason in a failed response: Omnisutra answers { errorCode, statusMessage }, { error }, { message } or plain text. */
+/** The reason in a failed response: the provider answers { errorCode, statusMessage }, { error }, { message } or plain text. */
 export function ivrError(r: IvrResponse) {
   const d = r.data as { statusMessage?: string; message?: string; error?: string | { message?: string }; title?: string } | string | null;
   const msg =
@@ -64,14 +77,14 @@ export function ivrError(r: IvrResponse) {
   return `${msg || "No details"}${r.status ? ` (HTTP ${r.status})` : ""}`.slice(0, 300);
 }
 
-/** yyyy-MM-dd in India time, the date format of Omnisutra's report filters. */
+/** yyyy-MM-dd in India time, the date format of the provider's report filters. */
 export function istDate(d: Date) {
   return todayIST(d);
 }
 
 export type ReportResult = { ok: true; rows: Record<string, unknown>[]; data: unknown } | { ok: false; error: string };
 
-/** Inbound IVR calls between two dates (inclusive, India time), as Omnisutra's IVR CDR report lists them. */
+/** Inbound IVR calls between two dates (inclusive, India time), as the provider's IVR CDR report lists them. */
 export async function fetchCallReport(line: IvrLine, from: Date, to: Date): Promise<ReportResult> {
   const r = await ivrRequest(line, "/api/v1/Ivr/Inbound/getivrreports", {
     method: "POST",
@@ -111,8 +124,8 @@ export async function fetchBalance(line: IvrLine) {
 export type ClickToCallResult = { ok: true; messageId: string | null; detail: string } | { ok: false; error: string };
 
 /**
- * Click-to-call: Omnisutra rings the team member first (`agent`), then the customer, from `callerId`, and records the
- * call. Numbers go as 91XXXXXXXXXX. Needs ClickToCall enabled on the Omnisutra account.
+ * Click-to-call: the provider rings the team member first (`agent`), then the customer, from `callerId`, and records
+ * the call. Numbers go as 91XXXXXXXXXX. Needs click-to-call enabled on the provider account.
  */
 export async function placeClickToCall(line: IvrLine, p: { agent: string; customer: string; callerId: string }): Promise<ClickToCallResult> {
   const intl = (n: string) => (/^[6-9]\d{9}$/.test(n) ? `91${n}` : n.replace(/\D/g, ""));

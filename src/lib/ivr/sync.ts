@@ -8,7 +8,7 @@ import { daysAgo, syncStart } from "./range";
 import { fileCallUnderLead, processSavedCall, saveCall, type SaveResult } from "./store";
 
 /*
- * Pulls Omnisutra's IVR call report into ivr_calls. Runs from the daily cron, from Admin → Calls → Sync now, and in
+ * Pulls the IVR provider's call report into ivr_calls. Runs from the daily cron, from Admin → Calls → Sync now, and in
  * the background when someone opens the Calls or Leads pages (at most every few minutes per line), so the admin is
  * current without a frequent cron, which Vercel's Hobby plan doesn't allow. /api/cron/ivr can also be called by an
  * outside scheduler for near-live calls when the IVR webhook isn't set up.

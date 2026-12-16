@@ -29,7 +29,7 @@ export async function checkConnection(): Promise<ConnectionResult> {
   if (!process.env.WHATSAPP_ACCESS_TOKEN) return result;
 
   if (!isMeta()) {
-    // Omnisutra: wallet balance and the channels (numbers) on the account.
+    // A Meta partner's API: wallet balance and the channels (numbers) on the account.
     const balance = await apiRequest("/api/v1/user/balance");
     add("Wallet balance", balance.ok, balance.ok ? compact(redactSecrets(balance.data)) : apiError(balance));
     const channels = await apiRequest(`/${version()}/channels`);

@@ -11,7 +11,7 @@ import {
   type NotificationStatus,
 } from "@/db/schema";
 import type { WhatsAppSettings } from "@/lib/settings-types";
-import { sendTemplate } from "@/lib/whatsapp/meta";
+import { sendTemplate, whatsappConfig } from "@/lib/whatsapp/meta";
 import { customerMessage, fromWhatsAppNumber, teamMessage, toWhatsAppNumber } from "@/lib/whatsapp/templates";
 import { alertTeam } from "@/lib/leads/segment";
 
@@ -32,9 +32,14 @@ const CUSTOMER_DAILY_CAP = 3; // confirmations per mobile per 24 hours
 const DAY_MS = 864e5;
 const minutesFromNow = (m: number) => new Date(Date.now() + m * 60_000);
 
-/** Queues the customer confirmation and team alerts for a new lead. Call inside the lead's insert transaction. */
+/**
+ * Queues the customer confirmation and team alerts for a new lead. Call inside the lead's insert transaction.
+ * Queues nothing while WhatsApp is switched off in Admin → Settings or the API is not configured (no
+ * WHATSAPP_ACCESS_TOKEN / WHATSAPP_PHONE_NUMBER_ID): the lead saves as normal and shows no failed messages.
+ * "Send WhatsApp messages" on the lead page queues them later, once WhatsApp is set up.
+ */
 export async function queueLeadNotifications(tx: Tx, lead: Lead, wa: WhatsAppSettings, locationWhatsapp?: string | null) {
-  if (!wa.enabled) return 0;
+  if (!wa.enabled || !whatsappConfig()) return 0;
   const since = new Date(Date.now() - DAY_MS);
 
   // Same mobile, enquiry type and vehicle within a day: no second confirmation, and the team alert says "repeat".

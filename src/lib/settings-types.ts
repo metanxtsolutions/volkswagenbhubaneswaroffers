@@ -101,7 +101,7 @@ export type WhatsAppSettings = {
   // On for a send-only number nobody reads: replies get a link to the team's WhatsApp and are emailed to the team.
   // Off when the API runs on the team's own number, where replies reach the team directly.
   notificationOnlyNumber: boolean;
-  // Confirmations and team alerts for enquiry types other than test drives and service (price requests, EV enquiries,
+  // Confirmations and team alerts for enquiry types other than test drives and service (price requests, offers, Das WeltAuto,
   // Meta lead ads). Off until Meta approves the enquiry templates.
   enquiryTemplates: boolean;
   // Team alert for each unanswered call to the sales or service IVR. Off until Meta approves the missed-call template.
@@ -120,9 +120,9 @@ export const DEFAULT_WHATSAPP: WhatsAppSettings = {
   missedCallAlerts: false,
 };
 
-/** One Omnisutra IVR account. Its API key lives in an environment variable (IVR_SALES_API_KEY / IVR_SERVICE_API_KEY). */
+/** One IVR provider account. Its API key lives in an environment variable (IVR_SALES_API_KEY / IVR_SERVICE_API_KEY). */
 export type IvrLineSettings = {
-  /** The IVR numbers customers dial, shown in the admin. Digits only, e.g. 8047358250. */
+  /** The IVR numbers customers dial, shown in the admin. Digits only, e.g. 8000000002. */
   numbers: string[];
   /** The IVR menu: key pressed → location slug, so a call is filed under the showroom or workshop the caller chose. */
   menu: Record<string, string>;

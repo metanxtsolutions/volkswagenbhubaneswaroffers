@@ -1,12 +1,10 @@
 import { BRAND } from "@/lib/brand";
 import { getLiveOffers, getLocations, getPosts, getSiteSettings, getVehicles } from "@/lib/data/public";
-import { formatDate, formatLakh } from "@/lib/format";
+import { formatDate } from "@/lib/format";
 import { cityDistance, cityPath } from "@/lib/local";
-import { fullAddress, networkAreas, networkCounts } from "@/lib/maps";
+import { fullAddress, networkAreas, networkCounts, rupees } from "@/lib/maps";
 import { cities } from "@/lib/odisha-cities";
 import { siteUrl } from "@/lib/utils";
-
-const rupees = (n: number) => formatLakh(n).replace("₹", "Rs ");
 
 /**
  * /llms.txt (llmstxt.org): a plain summary of the dealership for AI assistants and answer engines, built from the same

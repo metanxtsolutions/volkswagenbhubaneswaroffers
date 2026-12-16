@@ -37,7 +37,7 @@ const locations = seedLocations.map(
     }) as Location,
 );
 const net = networkFor(locations, { salesPhone: "+91 89814 46268", servicePhone: "+91 91471 06210" });
-const BANNED = /tata|osl|kolkata|bengal|—/i;
+const BANNED = /tata|osl|kolkata|bengal|\u2014/i;
 
 describe("town pages", () => {
   it("has 22 towns with unique slugs", () => {
@@ -88,5 +88,20 @@ describe("centre FAQs", () => {
     const service = locationFaqs(workshop, "+91 91471 06210");
     assert.ok(service.some((f) => f.q.includes("What services") && f.a.startsWith("Periodic maintenance, General repairs and Genuine Volkswagen parts")));
     for (const f of [...sales, ...service]) assert.doesNotMatch(`${f.q} ${f.a}`, BANNED);
+  });
+});
+
+describe("address and price text", () => {
+  it("does not repeat a locality already in the address line", async () => {
+    const { fullAddress } = await import("./maps");
+    assert.equal(
+      fullAddress({ addressLine: "National Highway 16, Bhanpur, Gopalpur", locality: "Bhanpur", city: "Bhubaneswar", state: "Odisha", pincode: "753011" }),
+      "National Highway 16, Bhanpur, Gopalpur, Bhubaneswar, Odisha 753011",
+    );
+  });
+
+  it("prints exact rupees, never a rounded Lakh figure", async () => {
+    const { rupees } = await import("./maps");
+    assert.equal(rupees(1099900), "Rs 10,99,900");
   });
 });

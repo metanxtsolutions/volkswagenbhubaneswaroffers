@@ -1,7 +1,15 @@
 import type { Location } from "@/db/schema";
 
+/** One line of address. A locality or city already written into the address line is not repeated. */
 export function fullAddress(l: Pick<Location, "addressLine" | "locality" | "city" | "state" | "pincode">) {
-  return [l.addressLine, l.locality, l.city, [l.state, l.pincode].filter(Boolean).join(" ")].filter(Boolean).join(", ");
+  const inLine = (part: string) => new RegExp(`(^|,\\s*)${part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*(,|$)`, "i").test(l.addressLine);
+  const place = [l.locality, l.city].filter((p) => p && !inLine(p));
+  return [l.addressLine, ...place, [l.state, l.pincode].filter(Boolean).join(" ")].filter(Boolean).join(", ");
+}
+
+/** Exact rupees in Indian grouping: 1099900 → "Rs 10,99,900". Never rounded, unlike a Lakh figure. */
+export function rupees(n: number) {
+  return `Rs ${new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 }).format(n)}`;
 }
 
 /** The cities the network covers, in display order: "Bhubaneswar", or "Bhubaneswar and Cuttack". */

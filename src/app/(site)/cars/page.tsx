@@ -3,6 +3,7 @@ import { JsonLd } from "@/components/json-ld";
 import { PageHero } from "@/components/ui/section";
 import { Catalogue } from "@/components/vehicle/catalogue";
 import { HelpChoosing } from "@/components/vehicle/help-choosing";
+import { BRAND } from "@/lib/brand";
 import { getFormOptions, getVehicleSummaries } from "@/lib/data/public";
 import { CATEGORY_LABELS } from "@/lib/format";
 import { breadcrumbJsonLd, buildMetadata } from "@/lib/seo";
@@ -11,33 +12,36 @@ import { siteUrl } from "@/lib/utils";
 export async function generateMetadata() {
   return buildMetadata({
     path: "/cars",
-    title: "TATA Cars in Kolkata: All Models & Prices | OSL Future",
+    title: "Volkswagen Cars in Bhubaneswar: All Models & Prices",
     description:
-      "Browse every TATA passenger car: SUVs, hatchbacks, sedans and Tata.ev electric cars. Compare features, request Kolkata prices and book a test drive.",
+      "Every Volkswagen sold in India: Taigun, Virtus, Tayron R-Line, Tiguan R-Line and Golf GTI. Compare prices and specifications and book a test drive in Bhubaneswar.",
   });
 }
 
 export default async function CarsPage() {
   const [vehicles, options] = await Promise.all([getVehicleSummaries(), getFormOptions()]);
+  const names = vehicles.map((v) => v.shortName);
+  const list = names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names.join("");
   return (
     <>
       <PageHero
+        crumbs={[{ name: "Home", href: "/" }, { name: "Cars" }]}
         eyebrow="Our cars"
-        title="The complete TATA line-up"
-        subtitle="Explore every TATA passenger car and Tata.ev, filter by what matters to you, and book a test drive in Kolkata."
+        title="Volkswagen cars in Bhubaneswar"
+        subtitle={`${BRAND.name} sells all ${vehicles.length} current Volkswagen models in India: the ${list}. Filter by body type, fuel or budget, then book a test drive at our Pahal showroom.`}
       >
         <nav aria-label="Categories" className="flex flex-wrap gap-2">
           {Object.entries(CATEGORY_LABELS).map(([key, label]) => (
-            <Link key={key} href={`/cars/category/${key}`} className="rounded-full border border-white/20 px-4 py-2 text-sm font-semibold text-white/80 hover:border-white/60 hover:text-white">
+            <Link key={key} href={`/cars/category/${key}`} className="rounded-full border border-white/30 px-4 py-2 text-sm text-white/85 transition-colors hover:border-white hover:text-white">
               {label}
             </Link>
           ))}
         </nav>
       </PageHero>
-      <section className="container-x py-14 sm:py-20">
+      <section className="shell band">
         <Catalogue vehicles={vehicles} />
-        <p className="mt-12 text-xs leading-5 text-muted">
-          *Starting prices are ex-showroom as published by TATA Motors on tata.cars / ev.tata.cars, and are shown only where TATA Motors publishes them. On-road prices in Kolkata vary by variant. Request a quote for the current price.
+        <p className="mt-12 text-xs leading-5 text-ink-faint">
+          *Starting prices are ex-showroom as published by {BRAND.oemCountryName}, shown only where we have checked them against the official source. On-road prices in Odisha vary by variant, so ask us for a quote.
         </p>
       </section>
       <HelpChoosing options={options} formId="cars-help" />

@@ -2,7 +2,7 @@
 
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
-import { getImageProps } from "next/image";
+import Image, { getImageProps } from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { preload } from "react-dom";
@@ -27,7 +27,7 @@ export type HeroSlide = {
   secondaryCtaHref: string | null;
   /** Older banners carry "ev"; every slide now uses the Volkswagen blue stage. */
   theme: "dark" | "ev";
-  vehicle: Pick<Vehicle, "name" | "silhouette" | "accentColor" | "isElectric" | "startingPrice" | "priceLabel"> | null;
+  vehicle: (Pick<Vehicle, "name" | "silhouette" | "accentColor" | "isElectric" | "startingPrice" | "priceLabel"> & { cardImage?: string | null }) | null;
 };
 
 const INTERVAL = 6500;
@@ -89,7 +89,11 @@ function StudioSlide({ slide }: { slide: HeroSlide }) {
             )}
           </div>
         </div>
-        {v && (
+        {v?.cardImage ? (
+          <div className="relative mx-auto aspect-[16/10] w-full max-w-[720px] self-end overflow-hidden sm:self-center">
+            <Image src={v.cardImage} alt={v.name} fill priority sizes="(min-width: 1024px) 720px, 100vw" className="object-cover" quality={85} />
+          </div>
+        ) : v && (
           <CarArtWithReflection
             silhouette={v.silhouette}
             accent={v.accentColor}

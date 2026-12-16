@@ -2,6 +2,7 @@
 
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { buttonClass } from "@/components/ui/button";
 import { trackEvent } from "@/lib/tracking";
 import { cn } from "@/lib/utils";
 
@@ -122,7 +123,7 @@ export function EmiCalculator({ vehicles }: { vehicles: EmiVehicle[] }) {
           </div>
         )}
         <div className="mt-8">
-          <a href="#finance-enquiry" data-cta="emi_get_loan_offers" className="font-display inline-flex h-12 items-center justify-center rounded-full bg-white px-7 text-[14px] font-medium text-vw-blue transition-colors hover:bg-mist">
+          <a href="#finance-enquiry" data-cta="emi_get_loan_offers" className={buttonClass("light", "lg")}>
             Get loan help for this car
           </a>
           <p className="mt-3 text-xs leading-5 text-white/45">An estimate only. The lender decides the rate, amount and tenure; processing fees and charges are extra.</p>

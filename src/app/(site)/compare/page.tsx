@@ -1,11 +1,17 @@
 import { PageHero } from "@/components/ui/section";
 import { Compare } from "@/components/vehicle/compare";
+import { BRAND } from "@/lib/brand";
 import { buildCompareValues } from "@/lib/compare";
 import { getVehicles } from "@/lib/data/public";
-import { buildMetadata } from "@/lib/seo";
+import { breadcrumbJsonLd, buildMetadata } from "@/lib/seo";
+import { JsonLd } from "@/components/json-ld";
 
 export async function generateMetadata() {
-  return buildMetadata({ path: "/compare", title: "Compare TATA Cars: Specs, EV Range & Prices | OSL Future", description: "Compare TATA cars side by side: engines, EV range, safety ratings, features and ex-showroom prices, then book a test drive at OSL Future, Kolkata." });
+  return buildMetadata({
+    path: "/compare",
+    title: "Compare Volkswagen Cars: Specs, Safety & Prices",
+    description: "Compare the Volkswagen Taigun, Virtus, Tayron R-Line, Tiguan R-Line and Golf GTI side by side: engines, safety, features and ex-showroom prices.",
+  });
 }
 
 export default async function ComparePage() {
@@ -21,11 +27,19 @@ export default async function ComparePage() {
   }));
   return (
     <>
-      <PageHero eyebrow="Compare" title="Compare TATA models" subtitle="Pick up to three models to compare key specifications side by side." />
-      <section className="container-x py-14 sm:py-20">
-        <Compare rows={rows} initial={["tata-nexon", "tata-punch"]} />
-        <p className="mt-6 text-xs text-muted">*Ex-showroom prices as published by TATA Motors. Specifications as published on tata.cars / ev.tata.cars; blank cells mean the figure is not published there.</p>
+      <PageHero
+        crumbs={[{ name: "Home", href: "/" }, { name: "Compare" }]}
+        eyebrow="Compare"
+        title="Compare Volkswagen models"
+        subtitle="Pick up to three Volkswagen models to see engines, safety, features and ex-showroom prices side by side. Then book a test drive of the one you like at our Bhubaneswar showroom."
+      />
+      <section className="shell band">
+        <Compare rows={rows} initial={vehicles.slice(0, 2).map((v) => v.slug)} />
+        <p className="mt-6 text-xs text-ink-faint">
+          *Ex-showroom prices and specifications as published by {BRAND.oemCountryName}. A blank cell means the figure is not published there.
+        </p>
       </section>
+      <JsonLd data={breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: "Compare", path: "/compare" }])} />
     </>
   );
 }

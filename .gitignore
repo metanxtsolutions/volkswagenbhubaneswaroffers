@@ -48,3 +48,4 @@ next-env.d.ts
 
 # Parallel agent worktrees (never committed)
 /.claude/worktrees/
+/preview/

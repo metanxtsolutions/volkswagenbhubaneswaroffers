@@ -1,37 +1,41 @@
 import Image from "next/image";
 import Link from "next/link";
+import { BRAND } from "@/lib/brand";
 import { cn } from "@/lib/utils";
 
-/** TATA.CARS wordmark beside the dealer name. Replaced by the uploaded logo when Admin → Settings → Logo URL is set. */
+/**
+ * Dealership monogram and name. Deliberately not the Volkswagen roundel: that mark may only be used in the form and
+ * placement the manufacturer's brand guidelines allow, so the site identifies the dealership by name instead.
+ * Replaced by the uploaded lockup when Admin, Settings, Logo URL is set.
+ *
+ * `tone="light"` (the default) is white artwork for dark surfaces; `tone="dark"` is Volkswagen blue for white ones.
+ */
 export function Logo({ logoUrl, tone = "light", className }: { logoUrl?: string; tone?: "light" | "dark"; className?: string }) {
+  const onDark = tone === "light";
   return (
-    <Link
-      href="/"
-      aria-label="TATA OSL Future, home"
-      className={cn(logoUrl ? "inline-flex items-center" : "inline-flex flex-col items-start gap-1.5", className)}
-    >
+    <Link href="/" aria-label={`${BRAND.name}, home`} className={cn("inline-flex shrink-0 items-center", className)}>
       {logoUrl ? (
-        <Image src={logoUrl} alt="TATA OSL Future" width={180} height={40} className="h-9 w-auto" priority />
+        <Image src={logoUrl} alt={BRAND.name} width={180} height={40} className="h-9 w-auto" loading="eager" />
       ) : (
-        <>
-          {/* White artwork; inverted for light backgrounds. Served as-is so the lettering stays crisp. */}
-          <Image
-            src="/images/brand/tata-cars-logo.png"
-            alt="TATA.CARS"
-            width={165}
-            height={18}
-            unoptimized
-            priority
-            className={cn("h-[15px] w-auto sm:h-[18px]", tone === "dark" && "invert")}
-          />
-          {/* Dealer name on one line under the wordmark, which keeps the lockup narrow enough for the desktop nav. */}
-          <span className="flex items-baseline gap-1.5 leading-none whitespace-nowrap">
-            <span className={cn("font-display text-[12px] font-bold tracking-wide sm:text-[13px]", tone === "light" ? "text-white" : "text-ink")}>OSL Future</span>
-            <span className={cn("text-[8px] font-semibold uppercase tracking-[0.18em] sm:text-[9px]", tone === "light" ? "text-white/55" : "text-muted")}>
-              Authorised Dealer
+        <span className="flex items-center gap-3">
+          <span
+            className={cn(
+              "font-display flex size-10 shrink-0 items-center justify-center rounded-full border text-[13px] font-medium tracking-tight sm:size-11",
+              onDark ? "border-white text-white" : "border-vw-blue text-vw-blue",
+            )}
+            aria-hidden
+          >
+            VW
+          </span>
+          <span className="leading-tight">
+            <span className={cn("font-display block text-[15px] font-medium tracking-tight whitespace-nowrap", onDark ? "text-white" : "text-vw-blue")}>
+              {BRAND.name}
+            </span>
+            <span className={cn("block text-[10px] font-semibold tracking-[0.18em] whitespace-nowrap uppercase", onDark ? "text-white/65" : "text-ink-faint")}>
+              Authorised dealer
             </span>
           </span>
-        </>
+        </span>
       )}
     </Link>
   );

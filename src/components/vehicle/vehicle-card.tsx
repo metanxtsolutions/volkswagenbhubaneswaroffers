@@ -1,86 +1,116 @@
 import Link from "next/link";
+import { Arrow } from "@/components/ui/arrow";
 import type { VehicleSummary } from "@/lib/data/public";
 import { formatLakh } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { VehicleImage } from "./vehicle-image";
 
-export function PriceTag({ v, tone = "light", size = "md" }: { v: Pick<VehicleSummary, "startingPrice" | "priceLabel">; tone?: "light" | "dark"; size?: "md" | "lg" }) {
+/**
+ * Price line. A price is only shown when it has a recorded official source (the data layer drops unverified ones);
+ * otherwise it says "Request current price" rather than guessing.
+ */
+export function PriceTag({
+  v,
+  tone = "light",
+  size = "md",
+  className,
+}: {
+  v: Pick<VehicleSummary, "startingPrice" | "priceLabel">;
+  tone?: "light" | "dark";
+  size?: "md" | "lg";
+  className?: string;
+}) {
+  const dark = tone === "dark";
+  const label = cn("text-xs", dark ? "text-white/65" : "text-ink-faint");
+  const value = cn("font-display font-light tracking-tight", size === "lg" ? "text-3xl sm:text-4xl" : "text-xl", dark ? "text-white" : "text-vw-blue");
   if (!v.startingPrice) {
     return (
-      <div>
-        <p className={cn("text-[11px] font-semibold uppercase tracking-[0.14em]", tone === "dark" ? "text-white/50" : "text-muted")}>Price</p>
-        <p className={cn("font-display font-bold", size === "lg" ? "text-xl" : "text-base", tone === "dark" ? "text-white" : "text-ink")}>On request</p>
+      <div className={className}>
+        <p className={label}>Ex-showroom price</p>
+        <p className={cn(value, "mt-1")}>Request current price</p>
       </div>
     );
   }
   return (
-    <div>
-      <p className={cn("text-[11px] font-semibold uppercase tracking-[0.14em]", tone === "dark" ? "text-white/50" : "text-muted")}>
-        {v.priceLabel} <span className="normal-case tracking-normal">(ex-showroom)</span>
+    <div className={className}>
+      <p className={label}>
+        {v.priceLabel || "Starting from"} <span className="whitespace-nowrap">(ex-showroom)</span>
       </p>
-      <p className={cn("font-display font-extrabold", size === "lg" ? "text-3xl" : "text-lg", tone === "dark" ? "text-white" : "text-ink")}>
+      <p className={cn(value, "mt-1")}>
         {formatLakh(v.startingPrice)}
-        <sup className="ml-0.5 text-[0.55em] font-bold">*</sup>
+        <sup className="ml-0.5 text-[0.5em]">*</sup>
       </p>
     </div>
   );
 }
 
+/** Compact facts for the card's spec strip: fuel, gearboxes and seats, from the vehicle record. */
+function specStrip(v: Pick<VehicleSummary, "fuelTypes" | "transmissions" | "seating">) {
+  return [
+    v.fuelTypes.length ? { label: "Fuel", value: v.fuelTypes.join(" / ") } : null,
+    v.transmissions.length ? { label: "Gearbox", value: v.transmissions.join(" / ") } : null,
+    v.seating ? { label: "Seats", value: v.seating } : null,
+  ].filter(Boolean) as { label: string; value: string }[];
+}
+
+/**
+ * Flat OEM style card: hairline edge, 4:3 studio stage behind the vehicle, no shadow. Hover moves the car, not the
+ * card. The stage keeps a fixed aspect ratio so the grid never shifts as images load.
+ */
 export function VehicleCard({ v, priority = false }: { v: VehicleSummary; priority?: boolean }) {
+  const specs = specStrip(v);
   return (
-    <article className="group relative flex h-full flex-col overflow-hidden rounded-[var(--radius-card)] border border-line bg-white shadow-[var(--shadow-card)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[var(--shadow-lift)]">
-      <Link href={`/cars/${v.slug}`} className="relative block" aria-label={`${v.name}: view details`}>
+    <article className="group flex h-full flex-col border border-hairline bg-white transition-colors duration-300 hover:border-vw-blue/30">
+      <Link href={`/cars/${v.slug}`} className="relative block" aria-label={`${v.name}: explore`} tabIndex={-1}>
         <VehicleImage
           vehicle={v}
           src={v.cardImage}
           fit="contain"
-          alt={`${v.name} ${v.bodyType}`}
+          alt={`${v.name}, ${v.bodyType}`}
           priority={priority}
-          sizes="(min-width: 1280px) 400px, (min-width: 768px) 50vw, 100vw"
+          sizes="(min-width: 1280px) 420px, (min-width: 768px) 50vw, 100vw"
           className="aspect-[4/3] w-full"
-          artClassName="transition-transform duration-500 group-hover:scale-[1.03]"
+          artClassName="transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.02]"
         />
-        <div className="absolute top-4 left-4 flex gap-2">
-          {v.isNewLaunch && <span className="rounded-full bg-ink px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-white">New</span>}
-          {v.isElectric && <span className="rounded-full bg-ev-strong px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-white">EV</span>}
-        </div>
+        {v.isNewLaunch && (
+          <span className="absolute top-5 left-5 bg-vw-blue px-3 py-1.5 text-[10px] font-semibold tracking-[0.14em] text-white uppercase">New</span>
+        )}
       </Link>
 
-      <div className="flex flex-1 flex-col p-6">
-        <p className="eyebrow text-muted">{v.bodyType}</p>
-        <h3 className="mt-2 text-2xl font-extrabold">
-          <Link href={`/cars/${v.slug}`} className="hover:text-tata">{v.name}</Link>
+      <div className="flex flex-1 flex-col p-6 lg:p-7">
+        <p className="text-[11px] font-semibold tracking-[0.16em] text-ink-faint uppercase">{v.bodyType}</p>
+        <h3 className="h-title mt-2 text-vw-blue">
+          <Link href={`/cars/${v.slug}`} className="transition-colors hover:text-vw-cyan-deep">
+            {v.name}
+          </Link>
         </h3>
-        <p className="mt-2 line-clamp-2 text-sm leading-6 text-muted">{v.shortDescription}</p>
+        {(v.tagline || v.shortDescription) && <p className="mt-3 line-clamp-2 text-sm leading-relaxed text-ink-soft">{v.shortDescription || v.tagline}</p>}
 
-        <ul className="mt-4 flex flex-wrap gap-1.5">
-          {v.highlights.slice(0, 3).map((h) => (
-            <li key={h} className={cn("rounded-full px-2.5 py-1 text-[11px] font-semibold", v.isElectric ? "bg-ev-soft text-[#006b63]" : "bg-tata-soft text-tata")}>
-              {h}
-            </li>
-          ))}
-        </ul>
+        {specs.length > 0 && (
+          <dl className="mt-6 grid grid-cols-3 border-y border-hairline">
+            {specs.map((s, i) => (
+              <div key={s.label} className={cn("py-3.5", i > 0 && "border-l border-hairline pl-3")}>
+                <dt className="text-[11px] text-ink-faint">{s.label}</dt>
+                <dd className="mt-0.5 text-[13px] leading-snug text-ink">{s.value}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
 
         <div className="mt-auto pt-6">
-          <div className="flex items-end justify-between gap-4 border-t border-line pt-5">
-            <PriceTag v={v} />
-            <Link href={`/cars/${v.slug}`} className="font-display text-[13px] font-bold text-tata hover:underline">
-              View Details →
+          <PriceTag v={v} />
+          <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+            <Link href={`/cars/${v.slug}`} className="arrow-link text-sm">
+              Explore <Arrow />
             </Link>
-          </div>
-          <div className="mt-4 grid grid-cols-2 gap-2">
-            <Link
-              href={`/test-drive?model=${v.slug}`}
-              className="font-display inline-flex h-10 items-center justify-center rounded-full bg-tata text-[12px] font-bold text-white transition-colors hover:bg-[#1a468f]"
-            >
-              Book Test Drive
+            <Link href={`/test-drive?model=${v.slug}`} className="arrow-link text-sm">
+              Test drive <Arrow />
             </Link>
-            <Link
-              href={`/cars/${v.slug}#enquire`}
-              className="font-display inline-flex h-10 items-center justify-center rounded-full border border-ink/15 text-[12px] font-bold text-ink transition-colors hover:border-ink/40"
-            >
-              {v.startingPrice ? "Enquire Now" : "Get Price"}
-            </Link>
+            {!v.startingPrice && (
+              <Link href={`/cars/${v.slug}#enquire`} className="arrow-link text-sm">
+                Get price <Arrow />
+              </Link>
+            )}
           </div>
         </div>
       </div>

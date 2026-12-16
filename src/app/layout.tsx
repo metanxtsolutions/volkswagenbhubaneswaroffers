@@ -1,24 +1,33 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Manrope } from "next/font/google";
+import { Inter, Outfit } from "next/font/google";
 import { TrackingScripts } from "@/components/analytics/tracking-scripts";
+import { BRAND } from "@/lib/brand";
 import { getActiveTracking } from "@/lib/data/public";
 import { siteUrl } from "@/lib/utils";
 import "./globals.css";
 
+/** Body and interface. */
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"], display: "swap" });
-const manrope = Manrope({ variable: "--font-manrope", subsets: ["latin"], weight: ["500", "600", "700", "800"], display: "swap" });
+
+/**
+ * Display. Volkswagen's own faces (VW Head, VW Text) are proprietary, so headlines use Outfit, a geometric grotesque
+ * set at light weights with tight tracking to sit in the same register. It is never presented as the house face.
+ */
+const outfit = Outfit({ variable: "--font-outfit", subsets: ["latin"], weight: ["200", "300", "400", "500", "600"], display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl("/")),
-  title: { default: "TATA OSL Future | Authorised TATA Motors Dealer in Kolkata", template: "%s | OSL Future" },
-  description:
-    "TATA OSL Future is an authorised TATA Motors dealer in Kolkata. Explore TATA cars and Tata.ev, book a test drive, request prices and book a service.",
-  applicationName: "TATA OSL Future",
+  title: {
+    default: `${BRAND.name} | Authorised ${BRAND.oem} Dealer in ${BRAND.state}`,
+    template: `%s | ${BRAND.name}`,
+  },
+  description: `${BRAND.name} is an authorised ${BRAND.oemCountryName} dealer in ${BRAND.state}, with a sales showroom at Pahal and a service centre at Bhanpur on NH 16. Explore the range, book a test drive, request prices and book a service.`,
+  applicationName: BRAND.name,
   formatDetection: { telephone: false },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0a0f1a",
+  themeColor: "#001e50",
   width: "device-width",
   initialScale: 1,
 };
@@ -26,7 +35,7 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const tracking = await getActiveTracking();
   return (
-    <html lang="en-IN" className={`${inter.variable} ${manrope.variable}`}>
+    <html lang="en-IN" className={`${inter.variable} ${outfit.variable}`}>
       {/* Browser extensions (e.g. Grammarly) add attributes to <body> before hydration. */}
       <body suppressHydrationWarning>
         {children}

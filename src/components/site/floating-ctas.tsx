@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { telHref, whatsappHref } from "@/lib/format";
 import { servicePageCtas, type ServiceContacts, type WorkshopContacts } from "@/lib/service-pages";
+import { cn } from "@/lib/utils";
 
 type Props = {
   phone: string;
@@ -41,6 +42,8 @@ export function FloatingCtas({ phone: salesPhone, whatsapp: salesWhatsapp, greet
   const callHref = phone ? telHref(phone) : "/contact#callback";
   const callLabel = !phone ? "Callback" : serviceCtas ? "Call service" : "Call now";
 
+  const cell = "flex flex-col items-center justify-center gap-1 py-2.5 text-[11px] font-medium tracking-wide";
+
   return (
     <>
       {waUrl && (
@@ -49,45 +52,37 @@ export function FloatingCtas({ phone: salesPhone, whatsapp: salesWhatsapp, greet
           target="_blank"
           rel="noopener noreferrer"
           data-cta-location="floating_whatsapp"
-          className="wa-float fixed right-6 bottom-6 z-40 hidden size-14 place-items-center rounded-full bg-whatsapp text-white shadow-[0_12px_30px_-8px_rgb(37_211_102/0.7)] transition-transform hover:scale-105 lg:grid"
+          className="wa-float fixed right-6 bottom-6 z-40 hidden size-14 place-items-center rounded-full bg-[#128c4a] text-white transition-[background-color,bottom] duration-300 hover:bg-[#0f7a40] lg:grid"
           aria-label={serviceCtas ? "Chat with our service team on WhatsApp" : "Chat with us on WhatsApp"}
         >
           <WhatsAppGlyph className="size-7" />
         </a>
       )}
 
-      <div data-cta-location="mobile_bar" className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
+      <div data-cta-location="mobile_bar" className="fixed inset-x-0 bottom-0 z-40 border-t border-hairline bg-white pb-[env(safe-area-inset-bottom)] lg:hidden">
         <div className="grid grid-cols-3">
-          <a
-            href={callHref}
-            className="flex flex-col items-center gap-1 py-2.5 text-[11px] font-bold tracking-wide text-ink uppercase"
-          >
-            <Phone className="size-5 text-tata" aria-hidden />
+          <a href={callHref} className={cn(cell, "text-vw-blue")}>
+            <Phone className="size-5" aria-hidden />
             {callLabel}
           </a>
           {waUrl ? (
-            <a
-              href={waUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex flex-col items-center gap-1 border-x border-line py-2.5 text-[11px] font-bold tracking-wide text-ink uppercase"
-            >
-              <WhatsAppGlyph className="size-5 text-whatsapp" />
+            <a href={waUrl} target="_blank" rel="noopener noreferrer" className={cn(cell, "border-x border-hairline text-vw-blue")}>
+              <WhatsAppGlyph className="size-5 text-[#128c4a]" />
               WhatsApp
             </a>
           ) : (
-            <Link href="/contact" className="flex flex-col items-center gap-1 border-x border-line py-2.5 text-[11px] font-bold tracking-wide text-ink uppercase">
-              <MessageCircle className="size-5 text-tata" aria-hidden />
+            <Link href="/contact" className={cn(cell, "border-x border-hairline text-vw-blue")}>
+              <MessageCircle className="size-5" aria-hidden />
               Enquire
             </Link>
           )}
           {serviceCtas ? (
-            <a href={serviceCtas.bookHref} data-cta="book_service" className="flex flex-col items-center gap-1 bg-tata py-2.5 text-[11px] font-bold tracking-wide text-white uppercase">
+            <a href={serviceCtas.bookHref} data-cta="book_service" className={cn(cell, "bg-vw-blue text-white")}>
               <Wrench className="size-5" aria-hidden />
               Book service
             </a>
           ) : (
-            <Link href={model ? `/test-drive?model=${model.slug}` : "/test-drive"} className="flex flex-col items-center gap-1 bg-tata py-2.5 text-[11px] font-bold tracking-wide text-white uppercase">
+            <Link href={model ? `/test-drive?model=${model.slug}` : "/test-drive"} className={cn(cell, "bg-vw-blue text-white")}>
               <CalendarCheck className="size-5" aria-hidden />
               Test drive
             </Link>

@@ -109,7 +109,7 @@ export function HeaderBar({ models, phone: salesPhone, logoUrl, service, worksho
     </Link>
   );
 
-  const navLink = "relative py-2 text-[13px] font-medium tracking-wide transition-colors after:absolute after:inset-x-0 after:-bottom-px after:h-px after:origin-left after:bg-vw-cyan-deep after:transition-transform after:duration-300";
+  const navLink = "relative inline-block py-2 text-[13px] leading-5 font-medium tracking-wide transition-colors after:absolute after:inset-x-0 after:-bottom-px after:h-px after:origin-left after:bg-vw-cyan-deep after:transition-transform after:duration-300";
 
   return (
     <>

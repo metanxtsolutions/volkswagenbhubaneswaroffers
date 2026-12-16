@@ -58,7 +58,7 @@ const paragraphs = (text: string) => text.split(/\n\s*\n/).map((p) => p.trim()).
 function answer(v: Vehicle) {
   const price = v.startingPrice ? ` from ${rupees(v.startingPrice)} ex-showroom` : "";
   const origin = v.isCbu ? " It is imported as a completely built unit (CBU), so allocation is limited." : "";
-  return `The ${v.name} is a ${v.bodyType.toLowerCase()} available at ${BRAND.name}${price}.${origin} Book a test drive at our Pahal showroom or ask us for the on-road price in Odisha.`;
+  return `The ${v.name} is a ${v.bodyType.replace(/\b([A-Z][a-z]+)\b/g, (w) => w.toLowerCase())} available at ${BRAND.name}${price}.${origin} Book a test drive at our Pahal showroom or ask us for the on-road price in Odisha.`;
 }
 
 export default async function VehiclePage({ params }: PageProps<"/cars/[slug]">) {
@@ -114,7 +114,7 @@ export default async function VehiclePage({ params }: PageProps<"/cars/[slug]">)
               { name: v.shortName },
             ]}
           />
-          <div className="grid items-center gap-10 pb-12 lg:grid-cols-12 lg:gap-14 lg:pb-16">
+          <div className="grid items-center gap-8 pb-12 lg:grid-cols-12 lg:gap-14 lg:pb-16">
             <div className="lg:col-span-5">
               <p className="kicker-light">
                 {v.isNewLaunch ? "New launch, " : ""}
@@ -143,7 +143,7 @@ export default async function VehiclePage({ params }: PageProps<"/cars/[slug]">)
                 </ButtonLink>
               </div>
             </div>
-            <div className="lg:col-span-7">
+            <div className="order-first lg:order-none lg:col-span-7">
               <VehicleImage
                 vehicle={v}
                 src={heroImage}
@@ -187,7 +187,7 @@ export default async function VehiclePage({ params }: PageProps<"/cars/[slug]">)
             ))}
           </div>
           {(v.designLines.length > 0 || v.seatingOptions.length > 0) && (
-            <div className="mt-8 grid gap-px border border-hairline bg-hairline sm:grid-cols-2">
+            <div className={cn("mt-8 grid gap-px border border-hairline bg-hairline", v.designLines.length > 0 && v.seatingOptions.length > 0 && "sm:grid-cols-2")}>
               {v.designLines.length > 0 && (
                 <div className="bg-white p-6">
                   <p className="text-[11px] tracking-[0.14em] text-ink-faint uppercase">Design lines</p>
@@ -266,9 +266,9 @@ export default async function VehiclePage({ params }: PageProps<"/cars/[slug]">)
       {v.keyFeatures.length > 0 && (
         <section id="features" className="shell band">
           <SectionHeader eyebrow="Key features" title="What stands out" />
-          <ul className="grid gap-px border border-hairline bg-hairline sm:grid-cols-2 lg:grid-cols-4">
+          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {v.keyFeatures.map((f, i) => (
-              <li key={f} className="bg-white p-6 lg:p-7">
+              <li key={f} className="border border-hairline bg-white p-6 lg:p-7">
                 <span className="font-display text-3xl font-extralight text-vw-cyan-deep">{String(i + 1).padStart(2, "0")}</span>
                 <p className="mt-4 text-[17px] leading-snug font-light text-vw-blue">{f}</p>
               </li>
@@ -282,9 +282,9 @@ export default async function VehiclePage({ params }: PageProps<"/cars/[slug]">)
         <section id="performance" className="stage-dark band text-white">
           <div className="shell">
             <SectionHeader tone="dark" eyebrow="Engine and performance" title="Choose your powertrain" />
-            <div className="grid gap-px border border-white/15 bg-white/15 md:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
               {v.powertrains.map((p) => (
-                <div key={p.name} className="bg-vw-blue p-6 lg:p-7">
+                <div key={p.name} className="border border-white/15 p-6 lg:p-7">
                   <p className="kicker-light">{p.fuel}</p>
                   <p className="mt-3 text-xl font-light">{p.name}</p>
                   <dl className="mt-5 grid grid-cols-2 gap-4 text-sm">
@@ -343,9 +343,9 @@ export default async function VehiclePage({ params }: PageProps<"/cars/[slug]">)
               subtitle="Features vary by variant. Ask us for the variant-wise price list and a side by side comparison."
               action={<ButtonLink href="#price" variant="secondary">Get variant prices</ButtonLink>}
             />
-            <ol className="grid gap-px border border-hairline bg-hairline sm:grid-cols-2 lg:grid-cols-4">
+            <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {v.variants.map((x, i) => (
-                <li key={x.name} className="bg-white p-6">
+                <li key={x.name} className="border border-hairline bg-white p-6">
                   <span className="text-xs text-ink-faint">Variant {i + 1}</span>
                   <p className="mt-1 text-xl font-light text-vw-blue">{x.name}</p>
                   {x.highlights && <p className="mt-2 text-sm leading-6 text-ink-soft">{x.highlights}</p>}

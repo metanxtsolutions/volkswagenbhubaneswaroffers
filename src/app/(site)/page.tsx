@@ -74,7 +74,7 @@ export default async function HomePage() {
       secondaryCtaHref: b.secondaryCtaHref,
       theme: b.theme,
       vehicle: v
-        ? { name: v.name, silhouette: v.silhouette, accentColor: v.accentColor, isElectric: v.isElectric, startingPrice: v.startingPrice, priceLabel: v.priceLabel }
+        ? { name: v.name, silhouette: v.silhouette, accentColor: v.accentColor, isElectric: v.isElectric, startingPrice: v.startingPrice, priceLabel: v.priceLabel, cardImage: v.cardImage }
         : null,
     };
   });

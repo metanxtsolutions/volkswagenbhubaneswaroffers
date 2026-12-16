@@ -2,11 +2,13 @@ import { AdminForm, ImageField, Repeater } from "@/components/admin/client";
 import { EmailTest } from "@/components/admin/email-test";
 import { IvrTools } from "@/components/admin/ivr-tools";
 import { MetaLeadTools } from "@/components/admin/meta-lead-tools";
-import { AdminHeader, Card, Checkbox, Field, Input, Select, Textarea } from "@/components/admin/ui";
+import { AdminHeader, Card, Checkbox, Field, Input, NotSetUp, Select, Textarea } from "@/components/admin/ui";
 import { IVR_LINES } from "@/db/schema";
 import { saveIvrSettings } from "@/lib/admin/actions/ivr";
 import { saveLeadTeam } from "@/lib/admin/actions/lead-work";
-import { ivrApiUrl, ivrConfigured, ivrKeyVar, IVR_LINE_LABELS } from "@/lib/ivr/omni";
+import { ivrApiHost, ivrConfigured, ivrKeyVar, IVR_LINE_LABELS } from "@/lib/ivr/omni";
+import { metaLeadsConfig } from "@/lib/leads/meta-leads";
+import { TEMPLATE_NAMES } from "@/lib/whatsapp/templates";
 import { WhatsAppTools } from "@/components/admin/whatsapp-tools";
 import { saveAbout, saveSiteSettings, saveTracking, saveWhatsApp } from "@/lib/admin/actions/settings";
 import { requireAdmin } from "@/lib/auth/dal";
@@ -32,6 +34,10 @@ export default async function SettingsAdmin() {
   ]);
   const notify = [process.env.RESEND_API_KEY ? `Email via Resend from ${leadEmailFrom()}` : null, process.env.LEAD_WEBHOOK_URL ? "Webhook" : null].filter(Boolean);
   const metaConnected = Boolean(process.env.WHATSAPP_ACCESS_TOKEN && process.env.WHATSAPP_PHONE_NUMBER_ID);
+  const ivrAny = IVR_LINES.some(ivrConfigured);
+  const metaLeadsReady = Boolean(metaLeadsConfig());
+  // EV enquiries are no longer offered; their label slot shows only if one was saved before.
+  const labelTypes = Object.entries(LEAD_TYPE_LABELS).filter(([k]) => k !== "ev_enquiry" || tracking.googleAdsLabels[k]);
   const webhookReady = Boolean(process.env.WHATSAPP_WEBHOOK_TOKEN || (process.env.WHATSAPP_APP_SECRET && process.env.WHATSAPP_WEBHOOK_VERIFY_TOKEN));
 
   return (
@@ -54,9 +60,9 @@ export default async function SettingsAdmin() {
               <Field label="Sales email"><Input type="email" name="salesEmail" defaultValue={site.salesEmail} /></Field>
               <Field label="Service email"><Input type="email" name="serviceEmail" defaultValue={site.serviceEmail} /></Field>
             </div>
-            <Field label="Logo (replaces the TATA.CARS wordmark and dealer name)" className="mt-4"><ImageField name="logoUrl" initial={site.logoUrl} /></Field>
+            <Field label="Logo (replaces the dealer name in the header)" className="mt-4"><ImageField name="logoUrl" initial={site.logoUrl} /></Field>
           </Card>
-          <Card title="Lead notifications" description={`Active channels: ${notify.length ? notify.join(", ") : "none. Set RESEND_API_KEY or LEAD_WEBHOOK_URL in the hosting environment"}.`}>
+          <Card title="Lead notifications" description={`Every lead is saved first, then alerts go out. Active channels: ${notify.length ? notify.join(", ") : "none yet. Set RESEND_API_KEY (email) or LEAD_WEBHOOK_URL (signed webhook) in the hosting environment"}.`}>
             <Field label="Notify these emails about every new lead" hint="Separate with commas"><Textarea name="notifyEmails" rows={2} defaultValue={site.notifyEmails.join(", ")} /></Field>
             {process.env.RESEND_API_KEY && <EmailTest />}
           </Card>
@@ -79,11 +85,11 @@ export default async function SettingsAdmin() {
                 <b>WhatsApp API:</b>{" "}
                 {metaConnected
                   ? `connected through ${whatsappApiHost()}`
-                  : "not connected. Add WHATSAPP_ACCESS_TOKEN and WHATSAPP_PHONE_NUMBER_ID in the hosting environment."}
+                  : "not set up yet. Leads save and email as normal; no WhatsApp messages are queued. To switch it on, add WHATSAPP_ACCESS_TOKEN and WHATSAPP_PHONE_NUMBER_ID in the hosting environment."}
               </li>
               <li>
                 <b>Delivery reports and replies:</b>{" "}
-                {webhookReady ? `ready. Webhook URL: ${siteUrl("/api/whatsapp/webhook")}` : "not set up. Add WHATSAPP_WEBHOOK_TOKEN (provider forwarding) or WHATSAPP_APP_SECRET and WHATSAPP_WEBHOOK_VERIFY_TOKEN (Meta app)."}
+                {webhookReady ? `ready. Webhook URL: ${siteUrl("/api/whatsapp/webhook")}` : "not set up yet. Add WHATSAPP_WEBHOOK_TOKEN (provider forwarding) or WHATSAPP_APP_SECRET and WHATSAPP_WEBHOOK_VERIFY_TOKEN (Meta app)."}
               </li>
               {process.env.VERCEL_ENV !== "production" && (
                 <li><b>Test mode:</b> outside production, only numbers listed in WHATSAPP_TEST_RECIPIENTS receive messages.</li>
@@ -98,13 +104,13 @@ export default async function SettingsAdmin() {
                 name="enquiryTemplates"
                 defaultChecked={wa.enquiryTemplates}
                 label="Enquiry confirmations and alerts"
-                hint="For price requests, EV enquiries, Meta lead ads and every other type that isn't a test drive or service. Tick only once Meta shows osl_enquiry_received_v1 and osl_team_enquiry_v1 as Approved under Check templates."
+                hint={`For price requests, offers, Das WeltAuto, Meta lead ads and every other type that isn't a test drive or service. Tick only once Meta shows ${TEMPLATE_NAMES.enquiryReceived} and ${TEMPLATE_NAMES.teamEnquiry} as Approved under Check templates.`}
               />
               <Checkbox
                 name="missedCallAlerts"
                 defaultChecked={wa.missedCallAlerts}
                 label="Missed-call alerts"
-                hint="Tells the sales or service team about each IVR call nobody answered, with a link to the caller's lead. Tick only once Meta shows osl_team_missed_call_v1 as Approved under Check templates."
+                hint={`Tells the sales or service team about each IVR call nobody answered, with a link to the caller's lead. Tick only once Meta shows ${TEMPLATE_NAMES.teamMissedCall} as Approved under Check templates.`}
               />
               <Checkbox
                 name="notificationOnlyNumber"
@@ -119,14 +125,26 @@ export default async function SettingsAdmin() {
         </AdminForm>
 
         <Card title="WhatsApp connection" description="Check the API key and number, and send the message templates to Meta for approval. The key stays in the hosting environment.">
-          <WhatsAppTools />
+          {metaConnected ? (
+            <WhatsAppTools />
+          ) : (
+            <NotSetUp what="The WhatsApp Business API is not connected">
+              Customers can still chat through the WhatsApp buttons on the site. Automatic confirmations and team alerts start once WHATSAPP_ACCESS_TOKEN, WHATSAPP_PHONE_NUMBER_ID and WHATSAPP_BUSINESS_ACCOUNT_ID are set in Vercel and the templates are approved by Meta.
+            </NotSetUp>
+          )}
         </Card>
 
         <Card
           title="Meta lead ads"
           description="Brings Facebook and Instagram instant-form leads into Leads within seconds, with a Lead ID and the same WhatsApp alerts. Needs META_LEADS_ACCESS_TOKEN, META_LEADS_PAGE_ID, META_APP_SECRET and META_WEBHOOK_VERIFY_TOKEN (README → Meta lead ads). A daily sync catches anything the webhook misses."
         >
-          <MetaLeadTools />
+          {metaLeadsReady ? (
+            <MetaLeadTools />
+          ) : (
+            <NotSetUp what="Meta lead ads are not connected">
+              Facebook and Instagram instant-form leads are not imported yet. Website enquiries from Meta ads are still saved with their campaign. To connect, add META_LEADS_ACCESS_TOKEN, META_LEADS_PAGE_ID, META_APP_SECRET and META_WEBHOOK_VERIFY_TOKEN in Vercel, then redeploy.
+            </NotSetUp>
+          )}
         </Card>
 
         <div id="lead-owners" className="scroll-mt-24">
@@ -150,7 +168,7 @@ export default async function SettingsAdmin() {
                       initial={team[key].map((m) => ({ ...m }))}
                       fields={[
                         { key: "name", label: "Name", placeholder: "Full name", width: "sm:col-span-5" },
-                        { key: "branch", label: "Branch", placeholder: key === "sales" ? "Beleghata" : "Arupota", width: "sm:col-span-3" },
+                        { key: "branch", label: "Branch", placeholder: key === "sales" ? "Pahal" : "Bhanpur", width: "sm:col-span-3" },
                         { key: "phone", label: "Mobile", placeholder: "10 digits", width: "sm:col-span-4" },
                       ]}
                     />
@@ -164,14 +182,14 @@ export default async function SettingsAdmin() {
         <div id="ivr" className="scroll-mt-24 space-y-8">
           <AdminForm action={saveIvrSettings} submitLabel="Save IVR settings">
             <Card
-              title="IVR calls (Omnisutra)"
+              title="IVR calls"
               description="Calls to the sales and service IVRs appear under Calls, filed under the caller's lead. The API keys live in the hosting environment, never here."
             >
               <ul className="mb-5 space-y-1.5 rounded-xl bg-mist/60 px-4 py-3 text-[13px]">
                 {IVR_LINES.map((line) => (
                   <li key={line}>
                     <b>{IVR_LINE_LABELS[line]} IVR:</b>{" "}
-                    {ivrConfigured(line) ? `connected through ${new URL(ivrApiUrl()).host}` : `not connected. Add ${ivrKeyVar(line)} (Omnisutra → My Profile → Public API Key, signed in to the ${line} account) in Vercel.`}
+                    {ivrConfigured(line) ? `connected through ${ivrApiHost()}` : `not set up yet. Add IVR_API_URL and ${ivrKeyVar(line)} (the ${line} account's API key from the IVR provider) in Vercel.`}
                   </li>
                 ))}
                 <li>
@@ -192,9 +210,9 @@ export default async function SettingsAdmin() {
                   <div key={line} className="space-y-4">
                     <p className="text-[13px] font-semibold">{IVR_LINE_LABELS[line]} IVR</p>
                     <Field label="IVR numbers" hint="The numbers customers dial, one per line">
-                      <Textarea name={`${line}.numbers`} rows={2} defaultValue={ivr[line].numbers.join("\n")} placeholder="8047358250" />
+                      <Textarea name={`${line}.numbers`} rows={2} defaultValue={ivr[line].numbers.join("\n")} placeholder="8000000000" />
                     </Field>
-                    <Field label="Click-to-call caller ID" hint="The number customers see when the IVR calls them from a lead. Leave empty until Omnisutra enables ClickToCall on this account.">
+                    <Field label="Click-to-call caller ID" hint="The number customers see when the IVR calls them from a lead. Leave empty until the IVR provider enables click-to-call on this account.">
                       <Input name={`${line}.clickToCallCallerId`} defaultValue={ivr[line].clickToCallCallerId} inputMode="tel" />
                     </Field>
                     <div>
@@ -216,8 +234,14 @@ export default async function SettingsAdmin() {
               </div>
             </Card>
           </AdminForm>
-          <Card title="IVR connection" description="Checks each Omnisutra account's key and reads its call report. Sends nothing and places no calls.">
-            <IvrTools />
+          <Card title="IVR connection" description="Checks each IVR provider account's key and reads its call report. Sends nothing and places no calls.">
+            {ivrAny ? (
+              <IvrTools />
+            ) : (
+              <NotSetUp what="No IVR is connected">
+                Calls, missed-call alerts and click-to-call stay off, and leads save as normal. To connect one, add IVR_API_URL, IVR_SALES_API_KEY and IVR_SERVICE_API_KEY (and IVR_WEBHOOK_TOKEN for live calls) in Vercel, then redeploy.
+              </NotSetUp>
+            )}
           </Card>
         </div>
 
@@ -232,7 +256,7 @@ export default async function SettingsAdmin() {
             <p className="mt-6 mb-3 text-[13px] font-semibold">Google Ads conversion labels</p>
             <div className="grid gap-3 sm:grid-cols-3">
               <Field label="Default (all leads)"><Input name="label.default" defaultValue={tracking.googleAdsLabels.default ?? ""} /></Field>
-              {Object.entries(LEAD_TYPE_LABELS).map(([k, label]) => (
+              {labelTypes.map(([k, label]) => (
                 <Field key={k} label={label}><Input name={`label.${k}`} defaultValue={tracking.googleAdsLabels[k] ?? ""} /></Field>
               ))}
             </div>

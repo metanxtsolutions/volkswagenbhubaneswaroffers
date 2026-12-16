@@ -3,8 +3,11 @@
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 
-/** Sticky in-page navigation that highlights the section in view. */
-export function SectionNav({ items, accent = "tata" }: { items: { id: string; label: string }[]; accent?: "tata" | "ev" }) {
+/**
+ * Sticky in-page navigation directly under the header. The section in view is underlined.
+ * `accent` is accepted for older callers and no longer changes anything.
+ */
+export function SectionNav({ items }: { items: { id: string; label: string }[]; accent?: string }) {
   const [active, setActive] = useState(items[0]?.id);
 
   useEffect(() => {
@@ -21,15 +24,16 @@ export function SectionNav({ items, accent = "tata" }: { items: { id: string; la
   }, [items]);
 
   return (
-    <nav aria-label="On this page" className="sticky top-[72px] z-30 border-b border-line bg-white/90 backdrop-blur-xl">
-      <div className="container-x flex gap-1 overflow-x-auto py-2 [scrollbar-width:none]">
+    <nav aria-label="On this page" className="sticky top-[var(--header-h)] z-30 border-b border-hairline bg-white">
+      <div className="shell flex gap-7 overflow-x-auto [scrollbar-width:none]">
         {items.map((it) => (
           <a
             key={it.id}
             href={`#${it.id}`}
+            aria-current={active === it.id ? "location" : undefined}
             className={cn(
-              "font-display shrink-0 rounded-full px-4 py-2 text-[12px] font-bold tracking-wide whitespace-nowrap transition-colors",
-              active === it.id ? (accent === "ev" ? "bg-ev-strong text-white" : "bg-ink text-white") : "text-muted hover:text-ink",
+              "-mb-px shrink-0 border-b-2 py-4 text-[13px] whitespace-nowrap transition-colors",
+              active === it.id ? "border-vw-blue text-vw-blue" : "border-transparent text-ink-soft hover:text-vw-blue",
             )}
           >
             {it.label}

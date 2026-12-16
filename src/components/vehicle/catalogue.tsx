@@ -1,72 +1,76 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
 import { SlidersHorizontal, X } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
+import { buttonClass } from "@/components/ui/button";
 import type { VehicleSummary } from "@/lib/data/public";
 import { CATEGORY_LABELS } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { VehicleCard } from "./vehicle-card";
 
-const PRICE_BANDS = [
-  { key: "u7", label: "Under ₹7 lakh", test: (p: number | null) => p !== null && p < 700000 },
-  { key: "7-12", label: "₹7–12 lakh", test: (p: number | null) => p !== null && p >= 700000 && p < 1200000 },
-  { key: "12-20", label: "₹12–20 lakh", test: (p: number | null) => p !== null && p >= 1200000 && p < 2000000 },
-  { key: "20p", label: "₹20 lakh+", test: (p: number | null) => p !== null && p >= 2000000 },
-  { key: "na", label: "Price on request", test: (p: number | null) => p === null },
+type Band = { key: string; label: string; test: (p: number | null) => boolean };
+
+/** Bands sized to the Volkswagen India range. Only bands that hold at least one model are offered. */
+const PRICE_BANDS: Band[] = [
+  { key: "u20", label: "Under ₹20 Lakh", test: (p) => p !== null && p < 2000000 },
+  { key: "20-50", label: "₹20 to 50 Lakh", test: (p) => p !== null && p >= 2000000 && p < 5000000 },
+  { key: "50p", label: "₹50 Lakh and above", test: (p) => p !== null && p >= 5000000 },
+  { key: "na", label: "Price on request", test: (p) => p === null },
 ];
 
-type Filters = { category: string; fuel: string; transmission: string; price: string; body: string };
-const EMPTY: Filters = { category: "", fuel: "", transmission: "", price: "", body: "" };
+type Filters = { category: string; transmission: string; price: string; seating: string };
+const EMPTY: Filters = { category: "", transmission: "", price: "", seating: "" };
 
-function bodyGroup(bodyType: string) {
-  const b = bodyType.toLowerCase();
-  if (b.includes("coupé") || b.includes("coupe")) return "SUV Coupé";
-  if (b.includes("suv")) return "SUV";
-  if (b.includes("hatch")) return "Hatchback";
-  if (b.includes("sedan")) return "Sedan";
-  return bodyType;
+/** "5 or 7" → ["5", "7"]. */
+function seatCounts(seating: string): string[] {
+  return [...(seating.match(/\d+/g) ?? [])];
 }
 
 export function Catalogue({ vehicles, initialCategory = "" }: { vehicles: VehicleSummary[]; initialCategory?: string }) {
   const [f, setF] = useState<Filters>({ ...EMPTY, category: initialCategory });
-  const [open, setOpen] = useState(false);
+  const sheet = useRef<HTMLDialogElement>(null);
 
-  const facets = useMemo(() => {
-    const uniq = (arr: string[]) => [...new Set(arr)].sort();
-    return {
-      category: Object.keys(CATEGORY_LABELS).filter((c) => vehicles.some((v) => v.category === c)),
-      fuel: uniq(vehicles.flatMap((v) => v.fuelTypes)),
-      transmission: uniq(vehicles.flatMap((v) => v.transmissions)),
-      body: uniq(vehicles.map((v) => bodyGroup(v.bodyType))),
-    };
-  }, [vehicles]);
+  const groups = useMemo(() => {
+    const uniq = (arr: string[]) => [...new Set(arr)];
+    const seats = uniq(vehicles.flatMap((v) => seatCounts(v.seating))).sort((a, b) => Number(a) - Number(b));
+    return [
+      {
+        key: "category" as const,
+        title: "Category",
+        options: Object.keys(CATEGORY_LABELS)
+          .filter((c) => vehicles.some((v) => v.category === c))
+          .map((c) => ({ value: c, label: CATEGORY_LABELS[c] })),
+      },
+      {
+        key: "transmission" as const,
+        title: "Transmission",
+        options: uniq(vehicles.flatMap((v) => v.transmissions)).map((x) => ({ value: x, label: x })),
+      },
+      {
+        key: "price" as const,
+        title: "Price (ex-showroom)",
+        options: PRICE_BANDS.filter((b) => vehicles.some((v) => b.test(v.startingPrice))).map((b) => ({ value: b.key, label: b.label })),
+      },
+      { key: "seating" as const, title: "Seating", options: seats.map((s) => ({ value: s, label: `${s} seats` })) },
+    ].filter((g) => g.options.length > 1 || f[g.key]);
+  }, [vehicles, f]);
 
   const results = vehicles.filter((v) => {
     if (f.category && v.category !== f.category) return false;
-    if (f.fuel && !v.fuelTypes.includes(f.fuel)) return false;
     if (f.transmission && !v.transmissions.includes(f.transmission)) return false;
-    if (f.body && bodyGroup(v.bodyType) !== f.body) return false;
     if (f.price && !PRICE_BANDS.find((b) => b.key === f.price)?.test(v.startingPrice)) return false;
+    if (f.seating && !seatCounts(v.seating).includes(f.seating)) return false;
     return true;
   });
 
   const active = Object.values(f).filter(Boolean).length;
-  const set = (k: keyof Filters, val: string) => setF((prev) => ({ ...prev, [k]: prev[k] === val ? "" : val }));
-
-  const groups: { key: keyof Filters; title: string; options: { value: string; label: string }[] }[] = [
-    { key: "category", title: "Category", options: facets.category.map((c) => ({ value: c, label: CATEGORY_LABELS[c] })) },
-    { key: "fuel", title: "Fuel type", options: facets.fuel.map((x) => ({ value: x, label: x })) },
-    { key: "transmission", title: "Transmission", options: facets.transmission.map((x) => ({ value: x, label: x })) },
-    { key: "price", title: "Price range", options: PRICE_BANDS.map((b) => ({ value: b.key, label: b.label })) },
-    { key: "body", title: "Body type", options: facets.body.map((x) => ({ value: x, label: x })) },
-  ];
+  const toggle = (k: keyof Filters, val: string) => setF((prev) => ({ ...prev, [k]: prev[k] === val ? "" : val }));
 
   const panel = (
-    <div className="space-y-7">
+    <div className="space-y-8">
       {groups.map((g) => (
         <fieldset key={g.key}>
-          <legend className="eyebrow mb-3 text-ink">{g.title}</legend>
+          <legend className="kicker mb-3">{g.title}</legend>
           <div className="flex flex-wrap gap-2">
             {g.options.map((o) => {
               const on = f[g.key] === o.value;
@@ -75,10 +79,10 @@ export function Catalogue({ vehicles, initialCategory = "" }: { vehicles: Vehicl
                   key={o.value}
                   type="button"
                   aria-pressed={on}
-                  onClick={() => set(g.key, o.value)}
+                  onClick={() => toggle(g.key, o.value)}
                   className={cn(
-                    "rounded-full border px-3.5 py-2 text-[13px] font-semibold transition-colors",
-                    on ? "border-tata bg-tata text-white" : "border-line bg-white text-ink/80 hover:border-ink/30",
+                    "rounded-full border px-4 py-2 text-[13px] transition-colors",
+                    on ? "border-vw-blue bg-vw-blue text-white" : "border-hairline bg-white text-ink hover:border-vw-blue",
                   )}
                 >
                   {o.label}
@@ -89,7 +93,7 @@ export function Catalogue({ vehicles, initialCategory = "" }: { vehicles: Vehicl
         </fieldset>
       ))}
       {active > 0 && (
-        <button type="button" onClick={() => setF(EMPTY)} className="text-sm font-semibold text-tata hover:underline">
+        <button type="button" onClick={() => setF(EMPTY)} className="text-sm text-vw-blue underline decoration-vw-cyan-deep/40 underline-offset-4 hover:text-vw-cyan-deep">
           Clear all filters
         </button>
       )}
@@ -97,80 +101,68 @@ export function Catalogue({ vehicles, initialCategory = "" }: { vehicles: Vehicl
   );
 
   return (
-    <div className="grid gap-10 lg:grid-cols-[280px_1fr]">
-      <aside className="hidden lg:block">
-        <div className="sticky top-28">{panel}</div>
+    <div className="grid gap-10 lg:grid-cols-[260px_1fr] lg:gap-14">
+      <aside className="hidden lg:block" aria-label="Filters">
+        <div className="sticky top-[calc(var(--header-h)+2rem)]">{panel}</div>
       </aside>
 
       <div>
-        <div className="mb-6 flex items-center justify-between gap-4">
-          <p className="text-sm text-muted" aria-live="polite">
-            Showing <strong className="text-ink">{results.length}</strong> of {vehicles.length} models
+        <div className="mb-6 flex items-center justify-between gap-4 border-b border-hairline pb-4">
+          <p className="text-sm text-ink-soft" aria-live="polite">
+            Showing <strong className="font-semibold text-vw-blue">{results.length}</strong> of {vehicles.length} models
           </p>
           <button
             type="button"
-            onClick={() => setOpen(true)}
-            className="inline-flex items-center gap-2 rounded-full border border-line px-4 py-2 text-sm font-semibold lg:hidden"
+            onClick={() => sheet.current?.showModal()}
+            className="inline-flex h-10 items-center gap-2 rounded-full border border-hairline px-4 text-sm text-vw-blue transition-colors hover:border-vw-blue lg:hidden"
           >
             <SlidersHorizontal className="size-4" aria-hidden /> Filters{active ? ` (${active})` : ""}
           </button>
         </div>
 
         {results.length === 0 ? (
-          <div className="rounded-[var(--radius-card)] border border-dashed border-line p-12 text-center">
-            <p className="font-display text-xl font-bold">No models match these filters</p>
-            <button type="button" onClick={() => setF(EMPTY)} className="mt-4 text-sm font-semibold text-tata hover:underline">
+          <div className="border border-dashed border-hairline p-12 text-center">
+            <p className="h-title text-vw-blue">No models match these filters</p>
+            <button type="button" onClick={() => setF(EMPTY)} className={buttonClass("secondary", "md", "mt-6")}>
               Clear filters
             </button>
           </div>
         ) : (
-          <motion.ul layout className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-            <AnimatePresence mode="popLayout">
-              {results.map((v, i) => (
-                <motion.li
-                  key={v.slug}
-                  layout
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.97 }}
-                  transition={{ duration: 0.25 }}
-                >
-                  <VehicleCard v={v} priority={i < 3} />
-                </motion.li>
-              ))}
-            </AnimatePresence>
-          </motion.ul>
+          <ul className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+            {results.map((v, i) => (
+              <li key={v.slug}>
+                <VehicleCard v={v} priority={i < 2} />
+              </li>
+            ))}
+          </ul>
         )}
       </div>
 
-      <AnimatePresence>
-        {open && (
-          <motion.div className="fixed inset-0 z-[60] lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-            <button type="button" aria-label="Close filters" className="absolute inset-0 bg-ink/50" onClick={() => setOpen(false)} />
-            <motion.div
-              role="dialog"
-              aria-modal="true"
-              aria-label="Filters"
-              initial={{ y: "100%" }}
-              animate={{ y: 0 }}
-              exit={{ y: "100%" }}
-              transition={{ type: "spring", damping: 30, stiffness: 300 }}
-              className="absolute inset-x-0 bottom-0 max-h-[85vh] overflow-y-auto rounded-t-3xl bg-white p-6"
+      {/* Phone filter sheet. A native dialog gives focus containment, Escape to close and an inert page behind. */}
+      <dialog
+        ref={sheet}
+        aria-label="Filters"
+        onClick={(e) => e.target === e.currentTarget && sheet.current?.close()}
+        className="m-0 mt-auto max-h-[85dvh] w-full max-w-none overflow-y-auto bg-white p-0 backdrop:bg-vw-blue-deep/60 lg:hidden"
+      >
+        <div className="shell py-6">
+          <div className="mb-6 flex items-center justify-between">
+            <p className="h-title text-vw-blue">Filters</p>
+            <button
+              type="button"
+              onClick={() => sheet.current?.close()}
+              aria-label="Close filters"
+              className="grid size-10 place-items-center rounded-full border border-hairline text-vw-blue"
             >
-              <div className="mb-6 flex items-center justify-between">
-                <p className="font-display text-xl font-extrabold">Filters</p>
-                <button type="button" onClick={() => setOpen(false)} aria-label="Close" className="grid size-9 place-items-center rounded-full bg-mist">
-                  <X className="size-4" />
-                </button>
-              </div>
-              {panel}
-              <button type="button" onClick={() => setOpen(false)} className="font-display mt-8 h-12 w-full rounded-full bg-tata font-bold text-white">
-                Show {results.length} models
-              </button>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+              <X className="size-4" aria-hidden />
+            </button>
+          </div>
+          {panel}
+          <button type="button" onClick={() => sheet.current?.close()} className={buttonClass("primary", "lg", "mt-8 w-full")}>
+            Show {results.length} {results.length === 1 ? "model" : "models"}
+          </button>
+        </div>
+      </dialog>
     </div>
   );
 }

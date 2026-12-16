@@ -14,13 +14,21 @@ export type ServicePageCtas = {
   whatsappMessage: string;
 };
 
+/** The WhatsApp text the service pages open a chat with. */
+export const SERVICE_WHATSAPP_MESSAGE = "Hello Volkswagen Bhubaneswar, I'd like to book a service for my Volkswagen.";
+
+/** The service sub-pages under /service. Each has its own booking form at #book, like the hub. */
+export const SERVICE_SUBPAGES = ["periodic-maintenance", "service-value-package", "roadside-assistance"] as const;
+
+const SERVICE_PATHS = new Set<string>(["/service", ...SERVICE_SUBPAGES.map((s) => `/service/${s}`)]);
+
 export function servicePageCtas(pathname: string, service: ServiceContacts, workshops: WorkshopContacts[]): ServicePageCtas | null {
-  if (pathname === "/service") {
+  if (SERVICE_PATHS.has(pathname)) {
     return {
       bookHref: "#book",
       phone: service.phone,
       whatsapp: service.whatsapp,
-      whatsappMessage: "Hello OSL Future, I'd like to book a service for my TATA car.",
+      whatsappMessage: SERVICE_WHATSAPP_MESSAGE,
     };
   }
   const slug = /^\/locations\/([^/]+)$/.exec(pathname)?.[1];
@@ -30,6 +38,6 @@ export function servicePageCtas(pathname: string, service: ServiceContacts, work
     bookHref: "#enquire",
     phone: workshop.phone || service.phone,
     whatsapp: workshop.whatsapp || service.whatsapp,
-    whatsappMessage: `Hello OSL Future, I'd like to book a service at ${workshop.name}.`,
+    whatsappMessage: `Hello Volkswagen Bhubaneswar, I'd like to book a service at ${workshop.name}.`,
   };
 }

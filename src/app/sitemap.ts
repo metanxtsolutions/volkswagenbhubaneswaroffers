@@ -3,6 +3,7 @@ import { getLiveOffers, getLocations, getPosts, getVehicles } from "@/lib/data/p
 import { CATEGORY_LABELS } from "@/lib/format";
 import { cityPath } from "@/lib/local";
 import { cities, CITIES_UPDATED } from "@/lib/odisha-cities";
+import { SERVICE_SUBPAGES } from "@/lib/service-pages";
 import { siteUrl } from "@/lib/utils";
 
 type Entry = MetadataRoute.Sitemap[number];
@@ -47,6 +48,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     page("/accessories", 0.7, "monthly"),
     page("/used-cars", 0.7, "weekly"),
     page("/service", 0.8, "monthly", centresUpdated),
+    ...SERVICE_SUBPAGES.map((s) => page(`/service/${s}`, 0.7, "monthly")),
+    page("/photo-credits", 0.1, "yearly"),
     page("/locations", 0.8, "monthly", centresUpdated),
     ...locations.map((l) => page(`/locations/${l.slug}`, 0.8, "monthly", l.updatedAt)),
     page("/volkswagen-showroom", 0.8, "monthly", latest(CITIES_UPDATED, centresUpdated)),

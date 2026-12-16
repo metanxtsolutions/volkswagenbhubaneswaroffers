@@ -15,6 +15,7 @@ describe("service page calls to action", () => {
     assert.equal(ctas?.phone, service.phone);
     assert.equal(ctas?.whatsapp, service.whatsapp);
     assert.match(ctas?.whatsappMessage ?? "", /book a service/);
+    assert.equal(servicePageCtas("/service/periodic-maintenance", service, workshops)?.bookHref, "#book");
   });
 
   it("use a workshop's own numbers where it has them, and the service team's otherwise", () => {

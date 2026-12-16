@@ -1,14 +1,16 @@
 "use client";
 
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowLeft, ArrowRight, BadgeCheck, Pause, Play } from "lucide-react";
+import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import { getImageProps } from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { preload } from "react-dom";
+import { Arrow } from "@/components/ui/arrow";
 import { buttonClass } from "@/components/ui/button";
-import { CarArt } from "@/components/vehicle/car-art";
+import { CarArtWithReflection } from "@/components/vehicle/car-art";
 import type { Vehicle } from "@/db/schema";
+import { BRAND } from "@/lib/brand";
 import { formatLakh } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -23,18 +25,21 @@ export type HeroSlide = {
   ctaHref: string;
   secondaryCtaLabel: string | null;
   secondaryCtaHref: string | null;
+  /** Older banners carry "ev"; every slide now uses the Volkswagen blue stage. */
   theme: "dark" | "ev";
   vehicle: Pick<Vehicle, "name" | "silhouette" | "accentColor" | "isElectric" | "startingPrice" | "priceLabel"> | null;
 };
 
 const INTERVAL = 6500;
-const EASE = [0.22, 1, 0.36, 1] as const;
+const EASE = [0.16, 1, 0.3, 1] as const;
 
-/** Full-bleed banner: portrait artwork on phones, the 1920×925 banner from tablet up. */
+/**
+ * Banner artwork at its native proportions: portrait on phones, 1920 x 925 from tablet up. The stage has the same
+ * aspect ratio and the image is contained, never cropped, so lettering in the artwork always stays whole.
+ */
 function BannerPicture({ slide, priority }: { slide: HeroSlide; priority: boolean }) {
-  // The first banner is the page's largest paint, so the browser fetches it first. Next's `preload` prop can't
-  // choose between <picture> sources, so the first banner gets fetchPriority/loading here plus one preload per
-  // source below, each limited to its source's media query so a device only downloads the one it shows.
+  // The first banner is the page's largest paint. Next's `preload` prop can't choose between <picture> sources, so
+  // the first banner gets fetchPriority/loading here plus one preload per source, each limited to its media query.
   const common = { alt: slide.title, sizes: "100vw", ...(priority && { loading: "eager" as const, fetchPriority: "high" as const }) };
   const desktop = getImageProps({ ...common, src: slide.image!, width: 1920, height: 925, quality: 85 });
   const mobile = slide.mobileImage ? getImageProps({ ...common, src: slide.mobileImage, width: 1080, height: 1300, quality: 85 }) : null;
@@ -49,8 +54,51 @@ function BannerPicture({ slide, priority }: { slide: HeroSlide; priority: boolea
       {mobile && <source media="(max-width: 639px)" srcSet={mobile.props.srcSet} />}
       <source media="(min-width: 640px)" srcSet={desktopSet} />
       {/* eslint-disable-next-line jsx-a11y/alt-text -- alt is supplied through getImageProps */}
-      <img {...rest} srcSet={desktopSet} className="absolute inset-0 h-full w-full object-cover" />
+      <img {...rest} srcSet={desktopSet} className="absolute inset-0 h-full w-full object-contain" />
     </picture>
+  );
+}
+
+/** A banner without artwork: the studio stage with the model's illustration, its name, price and actions. */
+function StudioSlide({ slide }: { slide: HeroSlide }) {
+  const v = slide.vehicle;
+  return (
+    <div className="stage-dark absolute inset-0 text-white">
+      <div className="shell grid h-full grid-rows-[auto_1fr] items-center gap-4 pt-8 pb-6 sm:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] sm:grid-rows-1 sm:gap-10 sm:py-10">
+        <div className="relative z-[1] max-w-xl">
+          {slide.eyebrow && <p className="kicker-light">{slide.eyebrow}</p>}
+          <p className="font-display mt-4 text-[clamp(2rem,1.1rem+3.6vw,4.25rem)] leading-[1.04] font-extralight tracking-[-0.025em] text-white">
+            {slide.title}
+          </p>
+          {slide.subtitle && <p className="mt-4 max-w-md text-[15px] leading-relaxed font-light text-white/75 sm:text-lead">{slide.subtitle}</p>}
+          {v?.startingPrice ? (
+            <p className="mt-4 text-sm text-white/65">
+              {v.priceLabel || "Starting from"} <span className="font-display text-xl font-light text-white">{formatLakh(v.startingPrice)}*</span> ex-showroom
+            </p>
+          ) : v ? (
+            <p className="mt-4 text-sm text-white/65">Request current price</p>
+          ) : null}
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Link href={slide.ctaHref} className={buttonClass("primary", "md")}>
+              {slide.ctaLabel}
+            </Link>
+            {slide.secondaryCtaLabel && slide.secondaryCtaHref && (
+              <Link href={slide.secondaryCtaHref} className={buttonClass("outline-light", "md", "hidden min-[400px]:inline-flex")}>
+                {slide.secondaryCtaLabel}
+              </Link>
+            )}
+          </div>
+        </div>
+        {v && (
+          <CarArtWithReflection
+            silhouette={v.silhouette}
+            accent={v.accentColor}
+            title={`${v.name} illustration`}
+            className="mx-auto aspect-[12/5] w-full max-w-[720px] self-end sm:self-center"
+          />
+        )}
+      </div>
+    </div>
   );
 }
 
@@ -72,165 +120,140 @@ export function Hero({ headline, subline, slides }: { headline: string; subline:
     return () => clearTimeout(t);
   }, [i, paused, slides.length]);
 
-  const ev = slide?.theme === "ev";
-  const price = slide?.vehicle?.startingPrice;
   const step = (d: number) => setI((n) => (n + d + slides.length) % slides.length);
-  const arrow = "absolute top-1/2 z-10 xl:top-[40%] grid size-11 -translate-y-1/2 place-items-center rounded-full bg-ink/35 text-white backdrop-blur-sm transition-colors hover:bg-ink/60";
+  const control = "grid size-10 shrink-0 place-items-center rounded-full border border-white/25 text-white transition-colors hover:border-white hover:bg-white hover:text-vw-blue";
 
   return (
-    <section className="relative">
-      {/* The banner starts below the fixed header so TATA's lettering at the top of the artwork stays visible. */}
-      <div
-        className="relative bg-ink pt-[72px] text-white"
-        onMouseEnter={() => setHovered(true)}
-        onMouseLeave={() => setHovered(false)}
-        onFocus={() => setFocused(true)}
-        onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setFocused(false)}
-        aria-roledescription="carousel"
-        aria-label="Featured TATA models"
-      >
-        <div className="relative">
-          {/* Banner stage: edge to edge, never wider than the banner's own proportions, never taller than the screen. */}
-          <div className="relative aspect-[1080/1300] w-full overflow-hidden sm:aspect-[1920/925] sm:max-h-[calc(100svh-72px)]">
+    <section aria-labelledby="home-title">
+      {slides.length > 0 && (
+        <div
+          className="surface-dark bg-vw-blue-deep text-white"
+          onMouseEnter={() => setHovered(true)}
+          onMouseLeave={() => setHovered(false)}
+          onFocus={() => setFocused(true)}
+          onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setFocused(false)}
+          aria-roledescription="carousel"
+          aria-label={`Featured ${BRAND.oem} models`}
+        >
+          {/* Stage: the banner's own proportions, never taller than the screen below the header and controls. */}
+          <div className="relative aspect-[1080/1300] min-h-[540px] w-full overflow-hidden sm:aspect-[1920/925] sm:max-h-[calc(100svh-var(--header-h)-4rem)] sm:min-h-[440px] lg:min-h-[520px]">
             <AnimatePresence initial={false}>
               {slide && (
                 <motion.div
                   key={slide.id}
                   className="absolute inset-0"
-                  initial={{ opacity: 0, scale: 1.02 }}
-                  animate={{ opacity: 1, scale: 1 }}
+                  aria-roledescription="slide"
+                  aria-label={`${i + 1} of ${slides.length}: ${slide.title}`}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
-                  transition={{ duration: 0.9, ease: EASE }}
+                  transition={{ duration: reduceMotion ? 0 : 0.8, ease: EASE }}
                 >
-                  <Link href={slide.ctaHref} aria-label={`${slide.title}: ${slide.ctaLabel}`} className="absolute inset-0 block">
-                    {slide.image ? (
+                  {slide.image ? (
+                    <Link href={slide.ctaHref} aria-label={`${slide.title}: ${slide.ctaLabel}`} className="absolute inset-0 block">
                       <BannerPicture slide={slide} priority={i === 0} />
-                    ) : (
-                      <div className={cn("absolute inset-0 flex items-center justify-end", ev ? "studio-ev" : "studio-dark")}>
-                        {slide.vehicle && (
-                          <CarArt
-                            silhouette={slide.vehicle.silhouette}
-                            accent={slide.vehicle.accentColor}
-                            electric={slide.vehicle.isElectric}
-                            title={`${slide.vehicle.name} illustration`}
-                            className="mr-[6%] w-[52%] drop-shadow-[0_30px_40px_rgba(0,0,0,0.45)]"
-                          />
-                        )}
-                      </div>
-                    )}
-                  </Link>
+                    </Link>
+                  ) : (
+                    <StudioSlide slide={slide} />
+                  )}
                 </motion.div>
               )}
             </AnimatePresence>
-
-            {slides.length > 1 && (
-              <>
-                <button type="button" onClick={() => step(-1)} aria-label="Previous banner" className={cn(arrow, "left-3 sm:left-5")}>
-                  <ArrowLeft className="size-5" aria-hidden />
-                </button>
-                <button type="button" onClick={() => step(1)} aria-label="Next banner" className={cn(arrow, "right-3 sm:right-5")}>
-                  <ArrowRight className="size-5" aria-hidden />
-                </button>
-              </>
-            )}
           </div>
 
-          {/* Slide caption with the model's price and its two calls to action. From xl up it sits on the banner's
-              lower-left corner, which TATA's artwork keeps free of lettering; below that the banner is too short to
-              carry it beside the arrows (and the portrait artwork has lettering there), so it follows the banner. */}
-          {slide && (
-            <div className="pointer-events-none xl:absolute xl:inset-x-0 xl:bottom-[7%]">
-              <div className="container-x">
-                <div className="pointer-events-auto border-b border-white/10 py-6 xl:w-[380px] xl:rounded-2xl xl:border xl:border-white/15 xl:bg-ink/60 xl:p-6 xl:backdrop-blur-md">
-                  {/* Who we are, on the first screen of every slide. */}
-                  <p className="mb-3 flex items-center gap-1.5 text-[12px] font-semibold text-white/75">
-                    <BadgeCheck className={cn("size-4", ev ? "text-ev-bright" : "text-tata-bright")} aria-hidden />
-                    Authorised TATA Motors dealer · Kolkata
-                  </p>
-                  <motion.div key={slide.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: EASE }}>
-                    <p className={cn("eyebrow", ev ? "text-ev-bright" : "text-tata-bright")}>{slide.eyebrow}</p>
-                    <p className="font-display mt-1.5 text-2xl leading-tight font-extrabold">{slide.title}</p>
-                    {price ? (
-                      <p className="mt-2 flex flex-wrap items-baseline gap-x-2 text-[13px] text-white/70">
-                        {slide.vehicle!.priceLabel}
-                        <span className="font-display text-[26px] leading-none font-extrabold text-white">
-                          {formatLakh(price)}
-                          <sup className="ml-0.5 text-[0.55em]">*</sup>
-                        </span>
-                        <span className="text-[11px] text-white/50">ex-showroom</span>
-                      </p>
-                    ) : null}
-                    <div className="mt-4 flex flex-wrap gap-2.5">
-                      <Link href={slide.ctaHref} className={buttonClass("light", "sm")}>
-                        {slide.ctaLabel}
-                        <ArrowRight className="size-3.5" aria-hidden />
+          {/* Controls sit under the stage, so nothing covers the artwork. */}
+          <div className="border-t border-white/10">
+            <div className="shell flex min-h-16 flex-wrap items-center justify-between gap-x-6 gap-y-3 py-3">
+              <div className="min-w-0">
+                {slide?.image ? (
+                  <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
+                    <Link href={slide.ctaHref} className="arrow-link text-sm">
+                      {slide.ctaLabel} <Arrow />
+                    </Link>
+                    {slide.secondaryCtaLabel && slide.secondaryCtaHref && (
+                      <Link href={slide.secondaryCtaHref} className="arrow-link text-sm">
+                        {slide.secondaryCtaLabel} <Arrow />
                       </Link>
-                      {slide.secondaryCtaLabel && slide.secondaryCtaHref && (
-                        <Link href={slide.secondaryCtaHref} className={buttonClass("outline-light", "sm")}>{slide.secondaryCtaLabel}</Link>
-                      )}
-                    </div>
-                  </motion.div>
-
-                  {slides.length > 1 && (
-                    <div className="mt-4 flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setStopChoice(!stopped)}
-                        aria-label={stopped ? "Play banner rotation" : "Pause banner rotation"}
-                        className="-ml-1.5 grid size-8 shrink-0 place-items-center rounded-full text-white/80 transition-colors hover:bg-white/10 hover:text-white"
-                      >
-                        {stopped ? <Play className="size-3.5" aria-hidden /> : <Pause className="size-3.5" aria-hidden />}
-                      </button>
-                      {/* Each bar sits in a 32px-tall button so it is easy to tap; the bar itself stays 4px. */}
-                      <div className="flex items-center" role="tablist" aria-label="Choose banner">
-                        {slides.map((s, n) => (
-                          <button
-                            key={s.id}
-                            type="button"
-                            role="tab"
-                            aria-selected={n === i}
-                            aria-label={s.title}
-                            onClick={() => setI(n)}
-                            className="grid h-8 place-items-center px-1"
-                          >
-                            <span className="relative block h-1 w-8 overflow-hidden rounded-full bg-white/25">
-                              <span
-                                className={cn("absolute inset-y-0 left-0 rounded-full bg-white", n === i ? "w-full" : "w-0")}
-                                style={n === i && !paused ? { animation: `osl-progress ${INTERVAL}ms linear` } : undefined}
-                              />
-                            </span>
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </div>
+                    )}
+                  </div>
+                ) : (
+                  <p className="text-xs tracking-[0.16em] text-white/60 uppercase" aria-hidden>
+                    {String(i + 1).padStart(2, "0")} / {String(slides.length).padStart(2, "0")}
+                  </p>
+                )}
               </div>
-            </div>
-          )}
-        </div>
-      </div>
 
-      {/* Introduction on the same white as the sections below, laid out like their headers, and running straight
-          into the quick-action strip. */}
-      <div className="border-b border-line bg-white text-ink">
-        <div className="container-x grid gap-8 py-14 sm:py-16 lg:grid-cols-12 lg:items-end lg:gap-12">
+              {slides.length > 1 && (
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setStopChoice(!stopped)}
+                    aria-label={stopped ? "Play banner rotation" : "Pause banner rotation"}
+                    className={control}
+                  >
+                    {stopped ? <Play className="size-3.5" aria-hidden /> : <Pause className="size-3.5" aria-hidden />}
+                  </button>
+                  {/* Each bar sits in a 40px-tall button so it is easy to tap; the bar itself stays 2px. */}
+                  <div className="flex items-center" role="tablist" aria-label="Choose banner">
+                    {slides.map((s, n) => (
+                      <button
+                        key={s.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={n === i}
+                        aria-label={s.title}
+                        onClick={() => setI(n)}
+                        className="grid h-10 place-items-center px-1.5"
+                      >
+                        <span className="relative block h-0.5 w-8 overflow-hidden bg-white/25 sm:w-12">
+                          <span
+                            className={cn("absolute inset-y-0 left-0 bg-vw-cyan", n === i ? "w-full" : "w-0")}
+                            style={n === i && !paused ? { animation: `hero-progress ${INTERVAL}ms linear` } : undefined}
+                          />
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                  <button type="button" onClick={() => step(-1)} aria-label="Previous banner" className={cn(control, "hidden sm:grid")}>
+                    <ChevronLeft className="size-4" aria-hidden />
+                  </button>
+                  <button type="button" onClick={() => step(1)} aria-label="Next banner" className={cn(control, "hidden sm:grid")}>
+                    <ChevronRight className="size-4" aria-hidden />
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Introduction: who we are, as the page's main heading, and the three ways in. */}
+      <div className="border-b border-hairline bg-white">
+        <div className="shell grid gap-10 py-14 sm:py-20 lg:grid-cols-12 lg:items-end lg:gap-12">
           <div className="lg:col-span-7">
-            <p className="eyebrow text-tata">TATA OSL Future · Kolkata</p>
-            <h1 className="h-section mt-3 max-w-2xl">{headline}</h1>
-            <p className="mt-4 max-w-xl text-[15px] leading-7 text-muted">{subline}</p>
+            <p className="kicker">
+              <span className="inline-block h-px w-8 bg-current opacity-50" aria-hidden />
+              Authorised {BRAND.oem} dealer, {BRAND.city}
+            </p>
+            <h1 id="home-title" className="h-section mt-5 max-w-2xl text-vw-blue">
+              {headline}
+            </h1>
+            {subline && <p className="mt-5 max-w-xl text-lead font-light text-ink-soft">{subline}</p>}
           </div>
           <div className="lg:col-span-5">
-            <div className="grid gap-3 sm:flex sm:flex-wrap lg:justify-end">
-              <Link href="/cars" className={buttonClass("secondary", "lg")}>Explore Cars</Link>
-              <Link href="/test-drive" className={buttonClass("primary", "lg")}>Book a Test Drive</Link>
-              <Link href="/contact#callback" className={buttonClass("secondary", "lg")}>Enquire Now</Link>
+            <div className="flex flex-wrap gap-3 lg:justify-end">
+              <Link href="/test-drive" className={buttonClass("primary", "lg")}>
+                Book a test drive
+              </Link>
+              <Link href="/cars" className={buttonClass("secondary", "lg")}>
+                Explore the range
+              </Link>
             </div>
-            <p className="mt-4 text-xs text-muted lg:text-right">*Ex-showroom prices as published by TATA Motors.</p>
+            <p className="mt-5 text-xs text-ink-faint lg:text-right">*Ex-showroom prices as published by {BRAND.oemCountryName}.</p>
           </div>
         </div>
       </div>
-      <style>{`@keyframes osl-progress{from{width:0}to{width:100%}}`}</style>
+      <style>{`@keyframes hero-progress{from{width:0}to{width:100%}}`}</style>
     </section>
   );
 }

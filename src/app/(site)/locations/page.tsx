@@ -8,9 +8,9 @@ import { buildMetadata, dealerJsonLd } from "@/lib/seo";
 export async function generateMetadata() {
   return buildMetadata({
     path: "/locations",
-    title: "TATA Showrooms & Workshops in Kolkata | OSL Future",
+    title: "Volkswagen Showroom & Service Centre in Bhubaneswar | Volkswagen Bhubaneswar",
     description:
-      "Find OSL Future's 5 TATA showrooms and 4 service centres in Kolkata, North 24 Parganas and Hooghly, with addresses, phone numbers and directions.",
+      "Find Volkswagen Bhubaneswar's sales showroom at Pahal and service centre at Bhanpur, both on NH 16, with addresses, opening hours, phone numbers and directions.",
   });
 }
 
@@ -19,15 +19,20 @@ export default async function LocationsPage() {
   const primary = locations[0];
   return (
     <>
-      <PageHero eyebrow="Dealership locator" title="Find TATA OSL Future near you" subtitle={`${networkCounts(locations)} across ${networkAreas(locations)}. Get directions, call, or send an enquiry.`} />
-      <section className="container-x py-14 sm:py-20">
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      <PageHero
+        crumbs={[{ name: "Home", href: "/" }, { name: "Locations" }]}
+        eyebrow="Find us"
+        title={`Visit ${site.brandName}`}
+        subtitle={`${networkCounts(locations, { showroom: "sales showroom", workshop: "service centre", joiner: " and " })} in ${networkAreas(locations)}, both on NH 16. Get directions, call, or send an enquiry.`}
+      />
+      <section className="shell band">
+        <div className="grid gap-6 md:grid-cols-2">
           {locations.map((l) => (
             <LocationCard key={l.slug} l={l} fallbackPhone={l.type === "workshop" ? site.servicePhone : site.salesPhone} />
           ))}
         </div>
         {primary && (
-          <div className="mt-12 overflow-hidden rounded-[var(--radius-card)] border border-line">
+          <div className="mt-12 overflow-hidden border border-hairline">
             <iframe
               title={`Map: ${primary.name}`}
               src={embedUrl(primary)}

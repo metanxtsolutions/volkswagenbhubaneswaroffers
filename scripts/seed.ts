@@ -22,7 +22,8 @@ async function main() {
   const vehicles = vwVehicles.map((v) => ({
     ...v,
     ...(vehicleImages[v.slug] ?? {}),
-    faqs: v.faqs && v.faqs.length ? v.faqs : buildFaqs(v),
+    // Generic dealership FAQs with the model-specific ones from the vehicle seed merged in.
+    faqs: buildFaqs(v),
     // Left empty unless set in the data: the car page builds its title and description from the current price.
     seoTitle: v.seoTitle ?? null,
     seoDescription: v.seoDescription ?? null,
@@ -40,8 +41,8 @@ async function main() {
   }
   console.log(`✓ Vehicles: ${vehicles.length}${resetVehicles ? " (reset)" : ""}`);
 
-  // New centres are inserted; for existing ones, local details added after launch (area served, directions, hours, map pin) added after launch (area served, directions, hours, map pin) fill only fields that are still empty,
-  // so anything entered in Admin → Locations is kept.
+  // New centres are inserted; for existing ones, local details added after launch (area served, directions, hours,
+  // map pin) fill only fields that are still empty, so anything entered in Admin, Locations is kept.
   let filled = 0;
   for (const l of seedLocations) {
     const fill = (col: string, empty: string) => dsql.raw(`case when locations.${col} ${empty} then excluded.${col} else locations.${col} end`);
@@ -59,8 +60,8 @@ async function main() {
         },
         setWhere: dsql`locations.areas_served = '[]'::jsonb or locations.local_info = '' or (locations.hours = '[]'::jsonb and excluded.hours <> '[]'::jsonb) or (locations.latitude is null and excluded.latitude is not null)`,
       })
-      .returning({ id: s.locations.id });
-    filled += res.length;
+      .returning({ inserted: dsql<boolean>`(xmax = 0)` });
+    filled += res.filter((r) => !r.inserted).length;
   }
   console.log(`✓ Locations: ${seedLocations.length}${filled ? ` (local details filled on ${filled})` : ""}`);
 

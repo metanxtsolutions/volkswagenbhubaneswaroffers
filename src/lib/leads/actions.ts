@@ -152,7 +152,7 @@ async function saveLead(_prev: LeadFormState, formData: FormData): Promise<LeadF
         consentWording: CONSENT_WORDING,
         sourcePage: input.sourcePage ?? null,
         formId: input.formId ?? null,
-        campaignName: offer?.title ?? last.utm_campaign ?? null,
+        campaignName: offer?.title ?? (input.formId?.startsWith("lp-") ? input.formId.slice(3) : null) ?? last.utm_campaign ?? null,
         utmSource: last.utm_source ?? null,
         utmMedium: last.utm_medium ?? null,
         utmCampaign: last.utm_campaign ?? null,

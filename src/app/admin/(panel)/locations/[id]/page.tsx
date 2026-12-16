@@ -40,7 +40,7 @@ export default async function LocationEdit({ params }: PageProps<"/admin/locatio
             <Field label="Street address" className="sm:col-span-2"><Input name="addressLine" defaultValue={l?.addressLine} /></Field>
             <Field label="Locality"><Input name="locality" defaultValue={l?.locality} /></Field>
             <Field label="City / district"><Input name="city" defaultValue={l?.city ?? "Bhubaneswar"} /></Field>
-            <Field label="State"><Input name="state" defaultValue={l?.state ?? "West Bengal"} /></Field>
+            <Field label="State"><Input name="state" defaultValue={l?.state ?? "Odisha"} /></Field>
             <Field label="PIN code"><Input name="pincode" defaultValue={l?.pincode} /></Field>
             <Field label="Phone"><Input name="phone" defaultValue={l?.phone} /></Field>
             <Field label="WhatsApp" hint="Leave blank to use the main number"><Input name="whatsapp" defaultValue={l?.whatsapp} /></Field>

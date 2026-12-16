@@ -7,7 +7,7 @@ import { Kicker, PageHero, SectionHeader } from "@/components/ui/section";
 import { getFormOptions, getSiteSettings } from "@/lib/data/public";
 import { telHref } from "@/lib/format";
 import { breadcrumbJsonLd, buildMetadata, faqJsonLd, serviceJsonLd } from "@/lib/seo";
-import { USED_CAR_FAQS } from "../faq/_content";
+import { USED_CAR_FAQS } from "@/lib/faqs";
 
 const DESCRIPTION =
   "Buy a Das WeltAuto certified pre-owned Volkswagen in Bhubaneswar, or sell your car to us. Inspected, history verified, with warranty and roadside assistance.";

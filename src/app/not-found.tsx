@@ -5,7 +5,7 @@ import { buttonClass } from "@/components/ui/button";
 
 export const metadata: Metadata = {
   title: "Page not found",
-  description: "The page you were looking for has moved or no longer exists. Explore TATA cars, book a test drive or contact OSL Future.",
+  description: "The page you were looking for has moved or no longer exists. Explore Volkswagen cars, book a test drive or contact Volkswagen Bhubaneswar.",
 };
 
 export default function NotFound() {
@@ -15,7 +15,7 @@ export default function NotFound() {
         <div className="mb-10 flex justify-center">
           <Logo />
         </div>
-        <p className="eyebrow text-tata-bright">404</p>
+        <p className="eyebrow text-vw-cyan">404</p>
         <h1 className="h-display mt-4">This road doesn&apos;t go anywhere</h1>
         <p className="mx-auto mt-4 max-w-md text-white/70">The page you&apos;re looking for has moved or no longer exists.</p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">

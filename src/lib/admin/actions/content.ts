@@ -154,7 +154,7 @@ export async function saveLocation(_prev: ActionState, fd: FormData): Promise<Ac
     addressLine: str(fd, "addressLine"),
     locality: str(fd, "locality"),
     city: str(fd, "city") || BRAND.city,
-    state: str(fd, "state") || "West Bengal",
+    state: str(fd, "state") || "Odisha",
     pincode: str(fd, "pincode"),
     phone: str(fd, "phone"),
     whatsapp: str(fd, "whatsapp"),

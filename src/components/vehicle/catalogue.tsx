@@ -12,9 +12,9 @@ type Band = { key: string; label: string; test: (p: number | null) => boolean };
 
 /** Bands sized to the Volkswagen India range. Only bands that hold at least one model are offered. */
 const PRICE_BANDS: Band[] = [
-  { key: "u20", label: "Under ₹20 Lakh", test: (p) => p !== null && p < 2000000 },
-  { key: "20-50", label: "₹20 to 50 Lakh", test: (p) => p !== null && p >= 2000000 && p < 5000000 },
-  { key: "50p", label: "₹50 Lakh and above", test: (p) => p !== null && p >= 5000000 },
+  { key: "u20", label: "Under Rs 20 Lakh", test: (p) => p !== null && p < 2000000 },
+  { key: "20-50", label: "Rs 20 to 50 Lakh", test: (p) => p !== null && p >= 2000000 && p < 5000000 },
+  { key: "50p", label: "Rs 50 Lakh and above", test: (p) => p !== null && p >= 5000000 },
   { key: "na", label: "Price on request", test: (p) => p === null },
 ];
 

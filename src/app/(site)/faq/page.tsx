@@ -6,7 +6,7 @@ import { ButtonLink } from "@/components/ui/button";
 import { PageHero } from "@/components/ui/section";
 import { getLocations, getSiteSettings, getVehicleSummaries } from "@/lib/data/public";
 import { breadcrumbJsonLd, buildMetadata, faqJsonLd } from "@/lib/seo";
-import { dealerFaqs, EXCHANGE_FAQS, FINANCE_FAQS, INSURANCE_FAQS, serviceFaqs, USED_CAR_FAQS, WARRANTY_FAQS } from "./_content";
+import { dealerFaqs, EXCHANGE_FAQS, FINANCE_FAQS, INSURANCE_FAQS, serviceFaqs, USED_CAR_FAQS, WARRANTY_FAQS } from "@/lib/faqs";
 
 export async function generateMetadata() {
   return buildMetadata({

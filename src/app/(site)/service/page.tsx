@@ -12,7 +12,7 @@ import { telHref, whatsappHref } from "@/lib/format";
 import { breadcrumbJsonLd, buildMetadata, faqJsonLd, serviceJsonLd } from "@/lib/seo";
 import { SERVICE_WHATSAPP_MESSAGE } from "@/lib/service-pages";
 import { siteUrl } from "@/lib/utils";
-import { serviceFaqs, VW_PACKAGE } from "../faq/_content";
+import { serviceFaqs, VW_PACKAGE } from "@/lib/faqs";
 import { SERVICE_CONTENT_UPDATED } from "./_components/service-subpage";
 
 const DESCRIPTION =

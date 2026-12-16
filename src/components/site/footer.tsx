@@ -170,6 +170,11 @@ export function Footer({ site, vehicles, locations }: { site: SiteSettings; vehi
                 Terms
               </Link>
             </li>
+            <li>
+              <Link href="/photo-credits" className="transition-colors hover:text-vw-cyan">
+                Photo credits
+              </Link>
+            </li>
           </ul>
         </div>
         <div className="shell pb-10 text-[11px] leading-relaxed text-white/50">

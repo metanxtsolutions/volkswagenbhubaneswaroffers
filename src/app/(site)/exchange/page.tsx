@@ -5,7 +5,7 @@ import { PageHero } from "@/components/ui/section";
 import { getFormOptions, getSiteSettings } from "@/lib/data/public";
 import { telHref } from "@/lib/format";
 import { breadcrumbJsonLd, buildMetadata, faqJsonLd, serviceJsonLd } from "@/lib/seo";
-import { EXCHANGE_FAQS } from "../faq/_content";
+import { EXCHANGE_FAQS } from "@/lib/faqs";
 
 const DESCRIPTION =
   "Exchange your current car for a new Volkswagen at Volkswagen Bhubaneswar. Get it evaluated at our Pahal showroom and put its value towards your new car's price.";

@@ -6,7 +6,7 @@ import { PageHero, SectionHeader } from "@/components/ui/section";
 import { getFormOptions, getSiteSettings } from "@/lib/data/public";
 import { telHref } from "@/lib/format";
 import { breadcrumbJsonLd, buildMetadata, faqJsonLd, serviceJsonLd } from "@/lib/seo";
-import { INSURANCE_FAQS } from "../faq/_content";
+import { INSURANCE_FAQS } from "@/lib/faqs";
 
 const DESCRIPTION =
   "Insure your new Volkswagen at delivery or renew your car insurance with Volkswagen Bhubaneswar. Request a renewal quote and get help after an accident.";

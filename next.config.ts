@@ -9,19 +9,23 @@ const securityHeaders = [
 ];
 
 /**
- * Permanent redirects from URLs of the previous volkswagenbhubaneswaroffers.in build, so indexed pages, ads and
- * shared links land on the matching page of this site. Pages that kept their URL (the 22 /volkswagen-showroom/[city]
- * pages, /lp/[campaign], /offers, /finance, /service, /accessories, /used-cars, /news, /contact) need no entry.
+ * Permanent (308) redirects from URLs of the previous volkswagenbhubaneswaroffers.in build, so indexed pages, ads and
+ * shared links land on the matching page of this site. Pages that kept their URL need no entry: the 22
+ * /volkswagen-showroom/[city] pages and their index, /on-road-price-bhubaneswar (rebuilt as a page, it ranks for its
+ * own query), /lp/[campaign], /offers, /finance, /service, /accessories, /used-cars, /news and /news/[slug] (same
+ * slugs), /contact, /privacy-policy and /terms. Model slugs are unchanged, so /models/:slug maps one to one.
+ * scripts/check-urls.ts requests every source below and checks the 308 and its destination.
  */
-const LEGACY_REDIRECTS: { source: string; destination: string }[] = [
+export const LEGACY_REDIRECTS: { source: string; destination: string }[] = [
   { source: "/models", destination: "/cars" },
   { source: "/models/:slug", destination: "/cars/:slug" },
   { source: "/book-test-drive", destination: "/test-drive" },
   { source: "/dealership", destination: "/about" },
-  { source: "/reviews", destination: "/about" },
+  { source: "/reviews", destination: "/about#reviews" },
   { source: "/car-loan-emi-calculator", destination: "/finance" },
   { source: "/home", destination: "/" },
   { source: "/offer", destination: "/offers" },
+  // URLs of the dealer platform this site is built on (category pages it does not use), in case any were crawled.
   { source: "/electric-vehicles", destination: "/cars" },
   { source: "/cars/category/:category(electric|hatchback|fleet)", destination: "/cars" },
 ];

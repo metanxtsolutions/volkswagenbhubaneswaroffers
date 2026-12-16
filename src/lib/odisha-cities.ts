@@ -419,6 +419,9 @@ export const cities: City[] = [
   },
 ];
 
+/** When the town copy above last changed. The sitemap's lastModified for the town pages starts from this date. */
+export const CITIES_UPDATED = "2026-12-15";
+
 export const cityBySlug = (slug: string) => cities.find((c) => c.slug === slug);
 export const citySlugs = cities.map((c) => c.slug);
 export const primaryCities = cities.filter((c) => c.distanceKm <= 100);

@@ -1,9 +1,14 @@
 import { STATUS_LABELS } from "@/lib/leads/status";
 
+/**
+ * "Rs 10.99 Lakh" style price. Truncates to two decimals, never rounds up, so Rs 10,99,900 reads Rs 10.99 Lakh
+ * (rounding would show 11.00 Lakh, a price the buyer cannot get). Use rupees() from lib/maps.ts for the exact figure.
+ */
 export function formatLakh(rupees: number) {
+  const trunc = (n: number) => (Math.floor(n * 100 + 1e-6) / 100).toFixed(2);
   const lakh = rupees / 100000;
-  if (lakh >= 100) return `₹${(lakh / 100).toFixed(2)} Crore`;
-  return `₹${lakh.toFixed(2)} Lakh`;
+  if (lakh >= 100) return `Rs ${trunc(lakh / 100)} Crore`;
+  return `Rs ${trunc(lakh)} Lakh`;
 }
 
 export function formatDate(iso: string | Date | null | undefined, opts: Intl.DateTimeFormatOptions = {}) {

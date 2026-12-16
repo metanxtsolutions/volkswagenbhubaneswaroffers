@@ -3,7 +3,7 @@ import { getSiteSettings } from "@/lib/data/public";
 import { buildMetadata } from "@/lib/seo";
 
 export async function generateMetadata() {
-  return buildMetadata({ path: "/privacy-policy", title: "Privacy Policy | OSL Future", description: "How OSL Future collects, uses and protects the details you share on this website, who we share them with, and how to access or erase your data." });
+  return buildMetadata({ path: "/privacy-policy", title: "Privacy Policy | Volkswagen Bhubaneswar", description: "How Volkswagen Bhubaneswar collects, uses and protects the details you share on this website, who we share them with, and how to access or erase your data." });
 }
 
 export default async function PrivacyPage() {
@@ -11,9 +11,9 @@ export default async function PrivacyPage() {
   const contact = site.salesEmail ? <a href={`mailto:${site.salesEmail}`}>{site.salesEmail}</a> : "our dealership";
   return (
     <>
-      <PageHero eyebrow="Legal" title="Privacy policy" />
-      <section className="container-x max-w-3xl py-14">
-        <div className="prose-osl">
+      <PageHero tone="light" crumbs={[{ name: "Home", href: "/" }, { name: "Privacy policy" }]} eyebrow="Legal" title="Privacy policy" />
+      <section className="shell band">
+        <div className="prose-vw max-w-3xl">
           <p>This policy explains how {site.dealerName} (&ldquo;we&rdquo;) handles personal data submitted through this website, in line with India&apos;s Digital Personal Data Protection Act, 2023.</p>
           <h2>What we collect</h2>
           <ul>
@@ -31,7 +31,7 @@ export default async function PrivacyPage() {
           <h2>Cookies and analytics</h2>
           <p>Where enabled, we use Google Analytics, Google Tag Manager, Google Ads and Meta Pixel to understand website usage and measure campaigns. These services may set cookies in your browser.</p>
           <h2>Sharing</h2>
-          <p>We may share your enquiry with TATA Motors and with service providers that help us run the website and our customer communication, only for the purposes above.</p>
+          <p>We may share your enquiry with Volkswagen India and with service providers that help us run the website and our customer communication, only for the purposes above.</p>
           <h2>Retention</h2>
           <p>We keep enquiry records for as long as needed to serve you and to meet legal obligations, and then delete or anonymise them.</p>
         </div>

@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: PageProps<"/news/[slug]">) {
   const { slug } = await params;
   const p = await getPost(slug);
   if (!p) return { title: "Article not found", robots: { index: false } };
-  return buildMetadata({ path: `/news/${p.slug}`, title: p.seoTitle || `${p.title} | OSL Future`, description: p.seoDescription || p.excerpt, image: p.coverImage, type: "article" });
+  return buildMetadata({ path: `/news/${p.slug}`, title: p.seoTitle || `${p.title} | Volkswagen Bhubaneswar`, description: p.seoDescription || p.excerpt, image: p.coverImage, type: "article" });
 }
 
 export default async function PostPage({ params }: PageProps<"/news/[slug]">) {
@@ -32,44 +32,46 @@ export default async function PostPage({ params }: PageProps<"/news/[slug]">) {
   const model = articleModel(p.title, vehicles);
   return (
     <>
-      <section className="studio-dark pt-28 pb-14 text-white">
-        <div className="container-x max-w-4xl">
+      <section className="stage-dark relative overflow-hidden text-white">
+        <div className="shell relative pt-10 pb-14 md:pt-14 md:pb-20">
           <Breadcrumbs items={[{ name: "Home", href: "/" }, { name: "News", href: "/news" }, { name: p.title }]} />
-          <p className="eyebrow text-tata-bright">{p.category} · {formatDate(p.publishedAt)}</p>
-          <h1 className="mt-4 font-display text-4xl leading-tight font-extrabold sm:text-5xl">{p.title}</h1>
-          <p className="mt-4 text-lg text-white/70">{p.excerpt}</p>
+          <p className="kicker-light mt-8">{p.category} · {formatDate(p.publishedAt)}</p>
+          <h1 className="h-section mt-5 max-w-4xl text-white">{p.title}</h1>
+          <p className="mt-6 max-w-3xl text-lead font-light text-white/75">{p.excerpt}</p>
         </div>
       </section>
-      <article className="container-x max-w-3xl py-14 sm:py-20">
-        {p.coverImage && (
-          <div className="relative mb-10 aspect-[16/9] overflow-hidden rounded-[var(--radius-card)]">
-            <Image src={p.coverImage} alt={p.title} fill priority sizes="(min-width: 768px) 768px, 100vw" className="object-cover" />
-          </div>
-        )}
-        <div className="prose-osl" dangerouslySetInnerHTML={{ __html: markdownToHtml(p.content) }} />
-        {p.sourceUrl && (
-          <p className="mt-10 text-xs text-muted">
-            Source: <a href={p.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline">{new URL(p.sourceUrl).hostname}</a>
-          </p>
-        )}
-        <div className="mt-10 flex flex-wrap gap-3 border-t border-line pt-8">
-          {model ? (
-            <>
-              <ButtonLink href={`/test-drive?model=${model.slug}`}>Book a {model.shortName} Test Drive</ButtonLink>
-              <ButtonLink href={`/cars/${model.slug}`} variant="secondary">Explore the {model.shortName}</ButtonLink>
-            </>
-          ) : (
-            <>
-              <ButtonLink href="/test-drive">Book a Test Drive</ButtonLink>
-              <ButtonLink href="/contact#callback" variant="secondary">Talk to us</ButtonLink>
-            </>
+      <article className="shell band">
+        <div className="max-w-3xl">
+          {p.coverImage && (
+            <div className="relative mb-10 aspect-[16/9] overflow-hidden">
+              <Image src={p.coverImage} alt={p.title} fill priority sizes="(min-width: 768px) 768px, 100vw" className="object-cover" />
+            </div>
           )}
+          <div className="prose-vw" dangerouslySetInnerHTML={{ __html: markdownToHtml(p.content) }} />
+          {p.sourceUrl && (
+            <p className="mt-10 text-xs text-ink-faint">
+              Source: <a href={p.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline">{new URL(p.sourceUrl).hostname}</a>
+            </p>
+          )}
+          <div className="mt-10 flex flex-wrap gap-3 border-t border-hairline pt-8">
+            {model ? (
+              <>
+                <ButtonLink href={`/test-drive?model=${model.slug}`}>Book a {model.shortName} Test Drive</ButtonLink>
+                <ButtonLink href={`/cars/${model.slug}`} variant="secondary">Explore the {model.shortName}</ButtonLink>
+              </>
+            ) : (
+              <>
+                <ButtonLink href="/test-drive">Book a Test Drive</ButtonLink>
+                <ButtonLink href="/contact#callback" variant="secondary">Talk to us</ButtonLink>
+              </>
+            )}
+          </div>
         </div>
       </article>
       {more.length > 0 && (
-        <section className="border-t border-line py-14 sm:py-20">
-          <div className="container-x">
-            <h2 className="h-section mb-10">More updates</h2>
+        <section className="band border-t border-hairline bg-mist">
+          <div className="shell">
+            <h2 className="h-section mb-10 text-vw-blue">More updates</h2>
             <div className="grid gap-10 md:grid-cols-3">
               {more.map((x) => <PostCard key={x.slug} p={x} />)}
             </div>
@@ -94,7 +96,7 @@ export default async function PostPage({ params }: PageProps<"/news/[slug]">) {
   );
 }
 
-/** The model an article is about, from its title (longest name wins, so "Sierra.ev" beats "Sierra"). */
+/** The model an article is about, from its title (longest name wins, so "Tiguan R-Line" beats "Tiguan"). */
 function articleModel<T extends { slug: string; shortName: string }>(title: string, vehicles: T[]) {
   const named = vehicles.filter((v) => new RegExp(`\\b${v.shortName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(title));
   return named.sort((a, b) => b.shortName.length - a.shortName.length)[0];

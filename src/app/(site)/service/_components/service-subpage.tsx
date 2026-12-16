@@ -16,7 +16,7 @@ const UPDATED_LABEL = new Date(`${SERVICE_CONTENT_UPDATED}T00:00:00Z`).toLocaleD
 export type SubpageSection = { heading: string; body: ReactNode };
 
 /**
- * One after-sales sub-page, on the template in the OSL after-sales SEO plan: an answer-first opening, question
+ * One after-sales sub-page, on the after-sales page template (answer first): an answer-first opening, question
  * headings, an ordered list of steps (never HowTo markup), a booking form, FAQs whose markup matches the visible
  * text, a visible last-updated date and a link back up to the service hub.
  */

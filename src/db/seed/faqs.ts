@@ -51,7 +51,7 @@ export function buildFaqs(v: SeedVehicle): Faq[] {
       q: `How safe is the ${v.name}?`,
       a: [
         v.safety.rating ? `The ${v.name} carries a ${v.safety.rating} rating.` : "",
-        v.safety.airbags ? `It has ${v.safety.airbags} airbags.` : "",
+        v.safety.airbags ? `${v.safety.rating ? "It" : `The ${v.name}`} has ${v.safety.airbags} airbags.` : "",
         v.safety.adas ? `Driver assistance: ${v.safety.adas}.` : "",
       ]
         .filter(Boolean)

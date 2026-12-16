@@ -88,15 +88,17 @@ export default async function ServicePage() {
       </section>
 
       <section aria-label="The Volkswagen ownership package" className="bg-vw-blue text-white">
-        <dl className="shell grid gap-px bg-white/15 sm:grid-cols-2 lg:grid-cols-4">
-          {PACKAGE.map((p) => (
-            <div key={p.label} className="bg-vw-blue px-2 py-8 sm:px-6 lg:py-10">
-              <dt className="text-[11px] tracking-[0.14em] text-white/60 uppercase">{p.label}</dt>
-              <dd className="mt-3 font-display text-3xl font-extralight">{p.value}</dd>
-              <dd className="mt-2 text-sm text-white/65">{p.note}</dd>
-            </div>
-          ))}
-        </dl>
+        <div className="shell">
+          <dl className="grid grid-cols-2 gap-px bg-white/15 lg:grid-cols-4">
+            {PACKAGE.map((p) => (
+              <div key={p.label} className="bg-vw-blue py-7 pr-4 pl-4 first:pl-0 odd:pl-0 sm:py-9 lg:odd:pl-6 lg:first:pl-0">
+                <dt className="text-[11px] tracking-[0.14em] text-white/60 uppercase">{p.label}</dt>
+                <dd className="mt-3 font-display text-2xl font-extralight sm:text-3xl">{p.value}</dd>
+                <dd className="mt-2 text-sm text-white/65">{p.note}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
       </section>
 
       <section className="shell band">

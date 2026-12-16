@@ -1,806 +1,595 @@
 import { VERIFIED_ON, type SeedVehicle } from "./types";
 
 /**
- * The Volkswagen India range sold by Volkswagen Bhubaneswar. Figures come from each model's page on volkswagen.co.in
- * (see `sourceUrl`), researched in September 2026, and must be re-verified against the current price list before
- * launch (Admin → Vehicles shows the verified date). Fields the official page does not state are left empty.
+ * The Volkswagen India range sold by Volkswagen Bhubaneswar. Prices and specifications come from each model's page on
+ * volkswagen.co.in (see `sourceUrl`), researched in September 2026, plus Volkswagen India's long published figures
+ * (engine outputs, dimensions). They must be re-verified against the current price list before launch: Admin, Vehicles
+ * shows the verified date. Anything the official material does not state is left empty rather than estimated.
+ *
+ * Colour hex values are indicative swatches for the colour picker only, not paint codes.
+ *
+ * `faqs` holds the hand-written, model-specific questions. The seed merges them with the generic dealership FAQs built
+ * in ./faqs.ts, so only questions unique to the model belong here.
  */
+
+const WARRANTY = "4 years or 1,00,000 km, with 3 free services and 4 years roadside assistance";
+const PRICE_NOTE =
+  "Ex-showroom price as published by Volkswagen India. Confirm the current price and any running scheme with our team.";
+
 export const vehicles: SeedVehicle[] = [
   {
-    "slug": "volkswagen-taigun",
-    "name": "Volkswagen Taigun",
-    "shortName": "Taigun",
-    "tagline": "Welcome to driving",
-    "shortDescription": "The 5 star Global NCAP SUV, built on the India specific MQB A0 IN platform",
-    "overview": "The Taigun is the Volkswagen most families in Odisha start with. German engineering, a 5 star Global NCAP score and a turbo petrol engine that makes a daily commute genuinely enjoyable.\n\nTwo turbocharged TSI petrol engines, both built for Indian conditions. The 1.0 TSI is the sensible choice for daily use inside Bhubaneswar, while the 1.5 TSI EVO with the 7 speed DSG turns NH 16 into the best part of your week.\n\nThe Taigun scored a full 5 stars in Global NCAP for adult and child occupant protection. That comes from the structure itself: a laser welded, high strength steel body shell designed to hold its shape.\n\n188 mm of ground clearance, suspension tuned for broken surfaces, and a cabin sealed against dust and noise. Owners driving to Puri, Konark or Similipal tell us the same thing: the car stays composed where others get busy.",
-    "category": "suv",
-    "bodyType": "Compact SUV",
-    "silhouette": "compact-suv",
-    "accentColor": "#2f6bb5",
-    "fuelTypes": [
-      "Petrol"
+    slug: "volkswagen-taigun",
+    name: "Volkswagen Taigun",
+    shortName: "Taigun",
+    tagline: "Welcome to driving",
+    shortDescription:
+      "A 5 star Global NCAP rated compact SUV with TSI turbo petrol engines, six airbags as standard and 188 mm of ground clearance.",
+    overview:
+      "The Volkswagen Taigun is a five seat compact SUV built on the India specific MQB A0 IN platform, rated 5 stars by Global NCAP for both adult and child occupants. It is the Volkswagen most families in Odisha start with, and prices start at Rs 10.99 lakh ex-showroom.\n\n" +
+      "Two turbocharged TSI petrol engines are offered. The 1.0 TSI (115 PS) with a 6 speed manual or 6 speed automatic is the sensible choice for daily driving in Bhubaneswar, while the 1.5 TSI EVO (150 PS) with active cylinder technology and a 7 speed DSG makes long runs on NH 16 genuinely enjoyable.\n\n" +
+      "The safety rating comes from the structure itself: a laser welded, high strength steel body shell, with six airbags, electronic stability control, hill hold and multi collision braking as standard across the range.\n\n" +
+      "With 188 mm of ground clearance, suspension tuned for broken surfaces and a cabin sealed against dust and noise, the Taigun stays composed on the roads to Puri, Konark and beyond.",
+    category: "suv",
+    bodyType: "Compact SUV",
+    silhouette: "compact-suv",
+    accentColor: "#2f6bb5",
+    fuelTypes: ["Petrol"],
+    transmissions: ["Manual", "Automatic", "DSG"],
+    seating: "5",
+    isElectric: false,
+    designLines: ["Performance Line"],
+    seatingOptions: [],
+    isCbu: false,
+    startingPrice: 1099900,
+    priceLabel: "Starting from",
+    priceNote: PRICE_NOTE,
+    priceSourceUrl: "https://www.volkswagen.co.in/en/models/taigun.html",
+    priceVerifiedAt: VERIFIED_ON,
+    highlights: [
+      "5 star Global NCAP rating for adult and child occupants",
+      "1.0 TSI and 1.5 TSI EVO turbo petrol engines",
+      "Six airbags and ESC as standard",
+      "188 mm ground clearance",
     ],
-    "transmissions": [
-      "Manual",
-      "Automatic",
-      "DSG"
-    ],
-    "seating": "5",
-    "isElectric": false,
-    "designLines": [
-      "Performance Line"
-    ],
-    "seatingOptions": [],
-    "isCbu": false,
-    "startingPrice": 1099900,
-    "priceLabel": "Starting from",
-    "priceNote": "Ex-showroom price as published by Volkswagen India. Confirm the current price and the running scheme with our team.",
-    "priceSourceUrl": "https://www.volkswagen.co.in/en/models/taigun.html",
-    "priceVerifiedAt": VERIFIED_ON,
-    "highlights": [
+    keyFeatures: [
       "5 star Global NCAP rating for both adult and child occupants",
-      "1.5 TSI EVO with active cylinder technology and 7 speed DSG on GT trims",
-      "Six airbags, ESC, hill hold and multi collision braking as standard",
-      "10 inch touchscreen with wireless App Connect and Volkswagen Connect"
-    ],
-    "keyFeatures": [
-      "5 star Global NCAP rating for both adult and child occupants",
-      "1.5 TSI EVO with active cylinder technology and 7 speed DSG on GT trims",
+      "1.5 TSI EVO with active cylinder technology and a 7 speed DSG on GT Plus variants",
       "Six airbags, ESC, hill hold and multi collision braking as standard",
       "10 inch touchscreen with wireless App Connect and Volkswagen Connect",
       "Electric sunroof, ventilated front seats and wireless charging",
-      "Matte Carbon Steel Grey available on the GT Plus"
+      "188 mm ground clearance and a 385 litre boot",
+      "Performance Line GT variants with darker, sportier detailing",
+      "Matte Carbon Steel Grey available on the GT Plus",
     ],
-    "powertrains": [
-      {
-        "name": "1.0 TSI",
-        "fuel": "Petrol",
-        "power": "115 PS",
-        "transmission": "6 speed manual, 6 speed automatic"
-      },
-      {
-        "name": "1.5 TSI EVO",
-        "fuel": "Petrol",
-        "power": "150 PS",
-        "transmission": "6-speed manual, 7-speed DSG"
-      }
+    powertrains: [
+      { name: "1.0 TSI", fuel: "Petrol", power: "115 PS", torque: "178 Nm", transmission: "6 speed manual, 6 speed automatic" },
+      { name: "1.5 TSI EVO", fuel: "Petrol", power: "150 PS", torque: "250 Nm", transmission: "6 speed manual, 7 speed DSG" },
     ],
-    "safety": {
-      "rating": "5-star Global NCAP (adult and child occupant)",
-      "airbags": "6 (standard)",
-      "features": [
-        "Six airbags standard across the range",
-        "Electronic stability control and hill hold",
-        "Multi collision braking and TPMS"
-      ]
+    safety: {
+      rating: "5 star Global NCAP",
+      airbags: "6",
+      features: [
+        "Six airbags as standard across the range",
+        "Electronic stability control",
+        "Hill hold control",
+        "Multi collision braking",
+        "Tyre pressure monitoring",
+        "ABS with EBD",
+        "ISOFIX child seat anchors",
+        "Laser welded, high strength steel body shell",
+      ],
     },
-    "technology": [
-      "10 inch touchscreen with wireless App Connect and Volkswagen Connect",
-      "Electric sunroof, ventilated front seats and wireless charging"
+    technology: [
+      "10 inch touchscreen infotainment",
+      "Wireless App Connect (Android Auto and Apple CarPlay)",
+      "Volkswagen Connect connected car features",
+      "8 inch digital cockpit",
+      "Wireless smartphone charging",
+      "Electric sunroof",
+      "Ventilated front seats",
     ],
-    "specs": [
-      {
-        "group": "Engine & transmission",
-        "label": "Engine",
-        "value": "1.0 TSI turbo petrol, 115 PS; 1.5 TSI EVO turbo petrol, 150 PS"
-      },
-      {
-        "group": "Engine & transmission",
-        "label": "Power",
-        "value": "115 PS and 150 PS"
-      },
-      {
-        "group": "Engine & transmission",
-        "label": "Transmission",
-        "value": "6 speed manual, 6 speed automatic, 7 speed DSG"
-      },
-      {
-        "group": "Efficiency",
-        "label": "Mileage",
-        "value": "Up to 19.87 kmpl (ARAI)"
-      },
-      {
-        "group": "Dimensions & capacity",
-        "label": "Seating",
-        "value": "5"
-      },
-      {
-        "group": "Dimensions & capacity",
-        "label": "Boot space",
-        "value": "385 litres"
-      },
-      {
-        "group": "Safety",
-        "label": "Safety",
-        "value": "5 star Global NCAP, adult and child occupant"
-      },
-      {
-        "group": "Dimensions & capacity",
-        "label": "Platform",
-        "value": "MQB A0 IN, high strength steel body"
-      },
-      {
-        "group": "Dimensions & capacity",
-        "label": "Ground clearance",
-        "value": "188 mm"
-      },
-      {
-        "group": "Dimensions & capacity",
-        "label": "Fuel tank",
-        "value": "50 litres"
-      },
-      {
-        "group": "Ownership",
-        "label": "Warranty",
-        "value": "4 years or 1,00,000 km, with 3 free services"
-      }
+    specs: [
+      { group: "Engine & transmission", label: "Engines", value: "1.0 TSI turbo petrol; 1.5 TSI EVO turbo petrol" },
+      { group: "Engine & transmission", label: "Power", value: "115 PS (1.0 TSI); 150 PS (1.5 TSI EVO)" },
+      { group: "Engine & transmission", label: "Torque", value: "178 Nm (1.0 TSI); 250 Nm (1.5 TSI EVO)" },
+      { group: "Engine & transmission", label: "Gearbox", value: "6 speed manual, 6 speed automatic, 7 speed DSG" },
+      { group: "Engine & transmission", label: "Fuel efficiency", value: "Up to 19.87 kmpl (ARAI)" },
+      { group: "Dimensions & capacity", label: "Length", value: "4,221 mm" },
+      { group: "Dimensions & capacity", label: "Width", value: "1,760 mm" },
+      { group: "Dimensions & capacity", label: "Height", value: "1,612 mm" },
+      { group: "Dimensions & capacity", label: "Wheelbase", value: "2,651 mm" },
+      { group: "Dimensions & capacity", label: "Ground clearance", value: "188 mm" },
+      { group: "Dimensions & capacity", label: "Boot space", value: "385 litres" },
+      { group: "Dimensions & capacity", label: "Fuel tank", value: "50 litres" },
+      { group: "Dimensions & capacity", label: "Seating", value: "5" },
+      { group: "Safety", label: "Global NCAP", value: "5 stars, adult and child occupant" },
+      { group: "Safety", label: "Airbags", value: "6 (standard)" },
+      { group: "Safety", label: "Platform", value: "MQB A0 IN, high strength steel body" },
+      { group: "Ownership", label: "Warranty", value: WARRANTY },
     ],
-    "variants": [
-      {
-        "name": "Comfortline"
-      },
-      {
-        "name": "Highline"
-      },
-      {
-        "name": "Topline"
-      },
-      {
-        "name": "GT Line"
-      },
-      {
-        "name": "GT Plus"
-      },
-      {
-        "name": "GT Plus Sport"
-      }
+    variants: [
+      { name: "Comfortline", highlights: "The entry point to the range, with the 1.0 TSI and six airbags as standard." },
+      { name: "Highline", highlights: "1.0 TSI, with a choice of manual or automatic." },
+      { name: "Topline", highlights: "The best equipped 1.0 TSI, with the full comfort and connectivity package." },
+      { name: "GT Line", highlights: "Performance Line styling with the 1.0 TSI." },
+      { name: "GT Plus", highlights: "1.5 TSI EVO with 150 PS and the 7 speed DSG. Matte Carbon Steel Grey available." },
+      { name: "GT Plus Sport", highlights: "1.5 TSI EVO with the sportiest Performance Line detailing." },
     ],
-    "colours": [
-      {
-        "name": "Lava Blue"
-      },
-      {
-        "name": "Curcuma Yellow"
-      },
-      {
-        "name": "Wild Cherry Red"
-      },
-      {
-        "name": "Rising Blue"
-      },
-      {
-        "name": "Candy White"
-      },
-      {
-        "name": "Reflex Silver"
-      },
-      {
-        "name": "Carbon Steel Grey"
-      },
-      {
-        "name": "Deep Black Pearl"
-      },
-      {
-        "name": "Matte Carbon Steel Grey"
-      }
+    colours: [
+      { name: "Lava Blue", hex: "#1d3f7a" },
+      { name: "Curcuma Yellow", hex: "#e3a21a" },
+      { name: "Wild Cherry Red", hex: "#8c1c2b" },
+      { name: "Rising Blue", hex: "#2f6bb5" },
+      { name: "Candy White", hex: "#f3f3f1" },
+      { name: "Reflex Silver", hex: "#b8bbbe" },
+      { name: "Carbon Steel Grey", hex: "#575a5e" },
+      { name: "Deep Black Pearl", hex: "#18191b" },
+      { name: "Matte Carbon Steel Grey", hex: "#5f6265" },
     ],
-    "faqs": [],
-    "ev": null,
-    "sourceUrl": "https://www.volkswagen.co.in/en/models/taigun.html",
-    "isPublished": true,
-    "isFeatured": true,
-    "isNewLaunch": false,
-    "sortOrder": 10
+    faqs: [
+      {
+        q: "Which Taigun engine should I choose, the 1.0 TSI or the 1.5 TSI EVO?",
+        a: "The 1.0 TSI (115 PS, 178 Nm) with a 6 speed manual or 6 speed automatic suits most daily driving in and around Bhubaneswar. The 1.5 TSI EVO (150 PS, 250 Nm) on the GT Plus variants adds active cylinder technology and the 7 speed DSG, and is the one to pick if you often drive long highway stretches. Book a back to back test drive at our Pahal showroom to feel the difference.",
+      },
+      {
+        q: "What is the ground clearance and boot space of the Taigun?",
+        a: "The Taigun has 188 mm of ground clearance, a 385 litre boot and a 50 litre fuel tank, as published by Volkswagen India.",
+      },
+      {
+        q: "What is the Performance Line on the Taigun?",
+        a: "Performance Line is Volkswagen's GT styling. On the Taigun it covers the GT Line, which pairs the sportier look with the 1.0 TSI, and the GT Plus and GT Plus Sport, which use the 1.5 TSI EVO.",
+      },
+    ],
+    ev: null,
+    sourceUrl: "https://www.volkswagen.co.in/en/models/taigun.html",
+    isPublished: true,
+    isFeatured: true,
+    isNewLaunch: false,
+    sortOrder: 10,
   },
   {
-    "slug": "volkswagen-virtus",
-    "name": "Volkswagen Virtus",
-    "shortName": "Virtus",
-    "tagline": "The sedan, redefined",
-    "shortDescription": "5 star Global NCAP rated, with the largest boot in its segment",
-    "overview": "The Virtus is for buyers who want a sedan without giving up safety or the drive. It holds a 5 star Global NCAP rating and offers the biggest boot in its class.\n\nThe Chrome line is the quiet one: brightwork, restraint, presence without noise. The Sport line is the GT, with blacked out detailing and the 1.5 TSI EVO behind it. Same car underneath, two very different personalities.\n\nVolkswagen tunes its suspension for stability at speed, which is exactly what a four lane run to Berhampur or Balasore demands. The car settles rather than floats, and stays quiet at cruising speed.\n\nA 521 litre boot swallows a family's luggage for a Puri weekend without any packing strategy. The rear bench is genuinely usable for three adults, which is rare in this class.",
-    "category": "sedan",
-    "bodyType": "Premium sedan",
-    "silhouette": "sedan",
-    "accentColor": "#8d1f33",
-    "fuelTypes": [
-      "Petrol"
+    slug: "volkswagen-virtus",
+    name: "Volkswagen Virtus",
+    shortName: "Virtus",
+    tagline: "The sedan, redefined",
+    shortDescription:
+      "A 5 star Global NCAP rated premium sedan with a 521 litre boot, TSI turbo petrol engines and two design lines: Chrome and Sport.",
+    overview:
+      "The Volkswagen Virtus is a premium five seat sedan rated 5 stars by Global NCAP for adult and child occupants, with a 521 litre boot that Volkswagen India describes as the largest in its segment. Prices start at Rs 10.49 lakh ex-showroom.\n\n" +
+      "It comes in two design lines. Chrome is the understated one, with brightwork and a formal presence. Sport is the GT, with darker detailing and the 1.5 TSI EVO behind it. Same car underneath, two very different personalities.\n\n" +
+      "Both share the Taigun's TSI engines: the 1.0 TSI (115 PS) with a manual or automatic, and the 1.5 TSI EVO (150 PS) with a 7 speed DSG. The suspension is tuned for stability at speed, which is exactly what a four lane run to Berhampur or Balasore demands.\n\n" +
+      "The boot takes a family's luggage for a Puri weekend without any packing strategy, and the rear bench is genuinely usable for three adults.",
+    category: "sedan",
+    bodyType: "Premium sedan",
+    silhouette: "sedan",
+    accentColor: "#8d1f33",
+    fuelTypes: ["Petrol"],
+    transmissions: ["Manual", "Automatic", "DSG"],
+    seating: "5",
+    isElectric: false,
+    designLines: ["Chrome", "Sport (GT)"],
+    seatingOptions: [],
+    isCbu: false,
+    startingPrice: 1049000,
+    priceLabel: "Starting from",
+    priceNote: PRICE_NOTE,
+    priceSourceUrl: "https://www.volkswagen.co.in/en/models/virtus.html",
+    priceVerifiedAt: VERIFIED_ON,
+    highlights: [
+      "5 star Global NCAP rating for adult and child occupants",
+      "521 litre boot, the largest in its segment",
+      "Two design lines: Chrome and Sport (GT)",
+      "1.5 TSI EVO with 150 PS and a 7 speed DSG",
     ],
-    "transmissions": [
-      "Manual",
-      "Automatic",
-      "DSG"
-    ],
-    "seating": "5",
-    "isElectric": false,
-    "designLines": [
-      "Chrome",
-      "Sport (GT)"
-    ],
-    "seatingOptions": [],
-    "isCbu": false,
-    "startingPrice": 1049000,
-    "priceLabel": "Starting from",
-    "priceNote": "Ex-showroom price as published by Volkswagen India. Confirm the current price and the running scheme with our team.",
-    "priceSourceUrl": "https://www.volkswagen.co.in/en/models/virtus.html",
-    "priceVerifiedAt": VERIFIED_ON,
-    "highlights": [
+    keyFeatures: [
       "Two design lines: Chrome for understated presence, Sport for the GT character",
       "521 litre boot, the largest in the segment",
-      "1.5 TSI EVO GT Plus with 150 PS and a 7 speed DSG",
-      "5 star Global NCAP with six airbags standard"
+      "1.5 TSI EVO with 150 PS and a 7 speed DSG on GT Plus variants",
+      "5 star Global NCAP with six airbags as standard",
+      "Ventilated front seats and an electric sunroof",
+      "10 inch touchscreen with wireless App Connect",
+      "Rear AC vents and charging for rear passengers",
+      "Cruise control across most of the range",
     ],
-    "keyFeatures": [
-      "Two design lines: Chrome for understated presence, Sport for the GT character",
-      "521 litre boot, the largest in the segment",
-      "1.5 TSI EVO GT Plus with 150 PS and a 7 speed DSG",
-      "5 star Global NCAP with six airbags standard",
-      "Ventilated front seats, electric sunroof and wireless App Connect"
+    powertrains: [
+      { name: "1.0 TSI", fuel: "Petrol", power: "115 PS", torque: "178 Nm", transmission: "6 speed manual, 6 speed automatic" },
+      { name: "1.5 TSI EVO", fuel: "Petrol", power: "150 PS", torque: "250 Nm", transmission: "6 speed manual, 7 speed DSG" },
     ],
-    "powertrains": [
-      {
-        "name": "1.0 TSI",
-        "fuel": "Petrol",
-        "power": "115 PS",
-        "transmission": "6 speed manual, 6 speed automatic"
-      },
-      {
-        "name": "1.5 TSI EVO",
-        "fuel": "Petrol",
-        "power": "150 PS",
-        "transmission": "6-speed manual, 7-speed DSG"
-      }
-    ],
-    "safety": {
-      "rating": "5-star Global NCAP (adult and child occupant)",
-      "airbags": "6 (standard)",
-      "features": []
+    safety: {
+      rating: "5 star Global NCAP",
+      airbags: "6",
+      features: [
+        "Six airbags as standard across the range",
+        "Electronic stability control",
+        "Hill hold control",
+        "Multi collision braking",
+        "Tyre pressure monitoring",
+        "ABS with EBD",
+        "ISOFIX child seat anchors",
+        "High strength steel body on the MQB A0 IN platform",
+      ],
     },
-    "technology": [
-      "Ventilated front seats, electric sunroof and wireless App Connect"
+    technology: [
+      "10 inch touchscreen infotainment",
+      "Wireless App Connect (Android Auto and Apple CarPlay)",
+      "8 inch digital cockpit",
+      "Wireless smartphone charging",
+      "Electric sunroof",
+      "Ventilated front seats",
+      "Cruise control",
     ],
-    "specs": [
-      {
-        "group": "Engine & transmission",
-        "label": "Engine",
-        "value": "1.0 TSI turbo petrol, 115 PS; 1.5 TSI EVO turbo petrol, 150 PS"
-      },
-      {
-        "group": "Engine & transmission",
-        "label": "Power",
-        "value": "115 PS and 150 PS"
-      },
-      {
-        "group": "Engine & transmission",
-        "label": "Transmission",
-        "value": "6 speed manual, 6 speed automatic, 7 speed DSG"
-      },
-      {
-        "group": "Efficiency",
-        "label": "Mileage",
-        "value": "Up to 20.8 kmpl (ARAI)"
-      },
-      {
-        "group": "Dimensions & capacity",
-        "label": "Seating",
-        "value": "5"
-      },
-      {
-        "group": "Dimensions & capacity",
-        "label": "Boot space",
-        "value": "521 litres"
-      },
-      {
-        "group": "Safety",
-        "label": "Safety",
-        "value": "5 star Global NCAP, adult and child occupant"
-      },
-      {
-        "group": "Dimensions & capacity",
-        "label": "Platform",
-        "value": "MQB A0 IN, high strength steel body"
-      },
-      {
-        "group": "Dimensions & capacity",
-        "label": "Boot space",
-        "value": "521 litres"
-      },
-      {
-        "group": "Dimensions & capacity",
-        "label": "Fuel tank",
-        "value": "45 litres"
-      },
-      {
-        "group": "Ownership",
-        "label": "Warranty",
-        "value": "4 years or 1,00,000 km, with 3 free services"
-      }
+    specs: [
+      { group: "Engine & transmission", label: "Engines", value: "1.0 TSI turbo petrol; 1.5 TSI EVO turbo petrol" },
+      { group: "Engine & transmission", label: "Power", value: "115 PS (1.0 TSI); 150 PS (1.5 TSI EVO)" },
+      { group: "Engine & transmission", label: "Torque", value: "178 Nm (1.0 TSI); 250 Nm (1.5 TSI EVO)" },
+      { group: "Engine & transmission", label: "Gearbox", value: "6 speed manual, 6 speed automatic, 7 speed DSG" },
+      { group: "Engine & transmission", label: "Fuel efficiency", value: "Up to 20.8 kmpl (ARAI)" },
+      { group: "Dimensions & capacity", label: "Length", value: "4,561 mm" },
+      { group: "Dimensions & capacity", label: "Width", value: "1,752 mm" },
+      { group: "Dimensions & capacity", label: "Height", value: "1,507 mm" },
+      { group: "Dimensions & capacity", label: "Wheelbase", value: "2,651 mm" },
+      { group: "Dimensions & capacity", label: "Boot space", value: "521 litres" },
+      { group: "Dimensions & capacity", label: "Fuel tank", value: "45 litres" },
+      { group: "Dimensions & capacity", label: "Seating", value: "5" },
+      { group: "Safety", label: "Global NCAP", value: "5 stars, adult and child occupant" },
+      { group: "Safety", label: "Airbags", value: "6 (standard)" },
+      { group: "Safety", label: "Platform", value: "MQB A0 IN, high strength steel body" },
+      { group: "Ownership", label: "Warranty", value: WARRANTY },
     ],
-    "variants": [
-      {
-        "name": "Comfortline"
-      },
-      {
-        "name": "Highline"
-      },
-      {
-        "name": "Topline"
-      },
-      {
-        "name": "GT Line"
-      },
-      {
-        "name": "GT Plus"
-      },
-      {
-        "name": "GT Plus Sport"
-      }
+    variants: [
+      { name: "Comfortline", highlights: "The entry point to the range, with the 1.0 TSI and six airbags as standard." },
+      { name: "Highline", highlights: "1.0 TSI, with a choice of manual or automatic." },
+      { name: "Topline", highlights: "The best equipped 1.0 TSI in the Chrome design line." },
+      { name: "GT Line", highlights: "Sport design line styling with the 1.0 TSI." },
+      { name: "GT Plus", highlights: "1.5 TSI EVO with 150 PS and the 7 speed DSG." },
+      { name: "GT Plus Sport", highlights: "1.5 TSI EVO with the darkest Sport design line detailing." },
     ],
-    "colours": [
-      {
-        "name": "Lava Blue"
-      },
-      {
-        "name": "Wild Cherry Red"
-      },
-      {
-        "name": "Rising Blue"
-      },
-      {
-        "name": "Curcuma Yellow"
-      },
-      {
-        "name": "Candy White"
-      },
-      {
-        "name": "Reflex Silver"
-      },
-      {
-        "name": "Carbon Steel Grey"
-      },
-      {
-        "name": "Deep Black Pearl"
-      }
+    colours: [
+      { name: "Lava Blue", hex: "#1d3f7a" },
+      { name: "Wild Cherry Red", hex: "#8c1c2b" },
+      { name: "Rising Blue", hex: "#2f6bb5" },
+      { name: "Curcuma Yellow", hex: "#e3a21a" },
+      { name: "Candy White", hex: "#f3f3f1" },
+      { name: "Reflex Silver", hex: "#b8bbbe" },
+      { name: "Carbon Steel Grey", hex: "#575a5e" },
+      { name: "Deep Black Pearl", hex: "#18191b" },
     ],
-    "faqs": [],
-    "ev": null,
-    "sourceUrl": "https://www.volkswagen.co.in/en/models/virtus.html",
-    "isPublished": true,
-    "isFeatured": true,
-    "isNewLaunch": false,
-    "sortOrder": 20
+    faqs: [
+      {
+        q: "What is the difference between the Virtus Chrome and Sport design lines?",
+        a: "Chrome is the understated design line, with brightwork and a formal look. Sport is the GT design line, with GT badging and darker accents, and it is where the 1.5 TSI EVO sits. Both come with the full safety package, including six airbags as standard.",
+      },
+      {
+        q: "How big is the Virtus boot?",
+        a: "The Virtus has a 521 litre boot, which Volkswagen India describes as the largest in its segment. That is enough for a family's luggage on a weekend trip without folding the rear seats.",
+      },
+      {
+        q: "Should I choose the Virtus or the Taigun?",
+        a: "Both share the MQB A0 IN platform, the same TSI engines and a 5 star Global NCAP rating. Choose the Virtus for its 521 litre boot and sedan stability at highway speed, or the Taigun for its SUV stance and 188 mm of ground clearance. We can arrange test drives of both on the same visit.",
+      },
+    ],
+    ev: null,
+    sourceUrl: "https://www.volkswagen.co.in/en/models/virtus.html",
+    isPublished: true,
+    isFeatured: true,
+    isNewLaunch: false,
+    sortOrder: 20,
   },
   {
-    "slug": "volkswagen-tayron-r-line",
-    "name": "Volkswagen Tayron R-Line",
-    "shortName": "Tayron R-Line",
-    "tagline": "Space for everything you plan",
-    "shortDescription": "Locally assembled 5 and 7 seat SUV with 4MOTION all wheel drive",
-    "overview": "The Tayron R-Line is the SUV for buyers who need three rows without stepping outside German engineering. Locally assembled, all wheel drive, and equipped with Level 2 driver assistance.\n\nMost three row SUVs treat the last row as an afterthought. The Tayron gives it real space, and folds it flat when you would rather have the luggage room instead.\n\nAll wheel drive that reads grip continuously and sends torque where it holds. On monsoon roads between Bhubaneswar and the ghats, that is not a specification, it is a margin.\n\nIQ.DRIVE brings adaptive cruise control, lane assist and front assist together so long highway runs ask less of you. The car holds its lane and its distance while you drive.",
-    "category": "suv",
-    "bodyType": "Premium SUV",
-    "silhouette": "suv",
-    "accentColor": "#3c4a5e",
-    "fuelTypes": [
-      "Petrol"
-    ],
-    "transmissions": [
-      "DSG"
-    ],
-    "seating": "5 or 7",
-    "isElectric": false,
-    "designLines": [],
-    "seatingOptions": [
-      "5 seats",
-      "7 seats"
-    ],
-    "isCbu": false,
-    "startingPrice": 4699000,
-    "priceLabel": "Starting from",
-    "priceNote": "Ex-showroom price as published by Volkswagen India. Confirm the current price and the running scheme with our team.",
-    "priceSourceUrl": "https://www.volkswagen.co.in/en/models/tayron.html",
-    "priceVerifiedAt": VERIFIED_ON,
-    "highlights": [
-      "Locally assembled, offered in both 5 and 7 seat layouts",
+    slug: "volkswagen-tayron-r-line",
+    name: "Volkswagen Tayron R-Line",
+    shortName: "Tayron R-Line",
+    tagline: "Space for everything you plan",
+    shortDescription:
+      "A locally assembled premium SUV with a choice of 5 or 7 seats, a 204 PS 2.0 TSI, 4MOTION all wheel drive and Level 2 ADAS.",
+    overview:
+      "The Volkswagen Tayron R-Line is a locally assembled premium SUV offered with five or seven seats, for buyers who need three rows without stepping outside German engineering. Prices start at Rs 46.99 lakh ex-showroom.\n\n" +
+      "Most three row SUVs treat the last row as an afterthought. The Tayron gives it real space, and folds it flat when you would rather have the luggage room: up to 1,905 litres with the seats folded.\n\n" +
+      "A 2.0 TSI producing 204 PS and 320 Nm drives all four wheels through a 7 speed DSG. 4MOTION reads grip continuously and sends torque where it holds, which is a real margin on monsoon roads across Odisha.\n\n" +
+      "IQ.DRIVE brings adaptive cruise control, lane assist and front assist together, so long highway runs ask less of you, and nine airbags protect every row.",
+    category: "suv",
+    bodyType: "Premium SUV",
+    silhouette: "suv",
+    accentColor: "#3c4a5e",
+    fuelTypes: ["Petrol"],
+    transmissions: ["DSG"],
+    seating: "5 or 7",
+    isElectric: false,
+    designLines: [],
+    seatingOptions: ["5 seats", "7 seats"],
+    isCbu: false,
+    startingPrice: 4699000,
+    priceLabel: "Starting from",
+    priceNote: PRICE_NOTE,
+    priceSourceUrl: "https://www.volkswagen.co.in/en/models/tayron.html",
+    priceVerifiedAt: VERIFIED_ON,
+    highlights: [
+      "Choice of 5 or 7 seats",
       "2.0 TSI with 204 PS and 4MOTION all wheel drive",
-      "Level 2 ADAS with adaptive cruise and lane assist",
-      "IQ.Light LED matrix headlamps"
+      "Level 2 ADAS (IQ.DRIVE) and nine airbags",
+      "Locally assembled",
     ],
-    "keyFeatures": [
+    keyFeatures: [
       "Locally assembled, offered in both 5 and 7 seat layouts",
-      "2.0 TSI with 204 PS and 4MOTION all wheel drive",
-      "Level 2 ADAS with adaptive cruise and lane assist",
+      "2.0 TSI with 204 PS and 320 Nm, with 4MOTION all wheel drive",
+      "Level 2 ADAS with adaptive cruise control and lane assist",
       "IQ.Light LED matrix headlamps",
-      "Three zone climate control and a panoramic roof"
+      "Three zone climate control",
+      "Panoramic roof",
+      "Third row that folds flat into the floor",
+      "Up to 1,905 litres of load space with the seats folded",
     ],
-    "powertrains": [
-      {
-        "name": "2.0 TSI",
-        "fuel": "Petrol",
-        "power": "204 PS",
-        "transmission": "7-speed DSG"
-      }
+    powertrains: [
+      { name: "2.0 TSI", fuel: "Petrol", power: "204 PS", torque: "320 Nm", transmission: "7 speed DSG, 4MOTION all wheel drive" },
     ],
-    "safety": {
-      "airbags": "9",
-      "adas": "Level 2 ADAS (IQ.DRIVE)",
-      "features": [
+    safety: {
+      airbags: "9",
+      adas: "Level 2 ADAS (IQ.DRIVE)",
+      features: [
+        "Nine airbags",
         "Adaptive cruise control",
-        "Lane assist and front assist",
-        "Nine airbags"
-      ]
+        "Lane assist",
+        "Front assist",
+        "4MOTION all wheel drive",
+      ],
     },
-    "technology": [
+    technology: [
       "IQ.Light LED matrix headlamps",
-      "Three zone climate control and a panoramic roof"
+      "IQ.DRIVE driver assistance",
+      "Three zone climate control",
+      "Panoramic roof",
+      "Driving profile selection",
     ],
-    "specs": [
-      {
-        "group": "Engine & transmission",
-        "label": "Engine",
-        "value": "2.0 TSI turbo petrol, 204 PS"
-      },
-      {
-        "group": "Engine & transmission",
-        "label": "Power",
-        "value": "204 PS and 320 Nm"
-      },
-      {
-        "group": "Engine & transmission",
-        "label": "Transmission",
-        "value": "7 speed DSG with 4MOTION all wheel drive"
-      },
-      {
-        "group": "Efficiency",
-        "label": "Mileage",
-        "value": "Up to 12.8 kmpl (ARAI)"
-      },
-      {
-        "group": "Dimensions & capacity",
-        "label": "Seating",
-        "value": "5 or 7"
-      },
-      {
-        "group": "Dimensions & capacity",
-        "label": "Boot space",
-        "value": "Up to 1,905 litres with seats folded"
-      },
-      {
-        "group": "Safety",
-        "label": "Safety",
-        "value": "Level 2 ADAS with IQ.DRIVE, 9 airbags"
-      },
-      {
-        "group": "Dimensions & capacity",
-        "label": "Body type",
-        "value": "Premium SUV, locally assembled"
-      },
-      {
-        "group": "Engine & transmission",
-        "label": "Engine",
-        "value": "1984 cc TSI turbo petrol"
-      },
-      {
-        "group": "Engine & transmission",
-        "label": "Drivetrain",
-        "value": "4MOTION all wheel drive"
-      },
-      {
-        "group": "Dimensions & capacity",
-        "label": "Seating",
-        "value": "5 or 7 seats, depending on variant"
-      }
+    specs: [
+      { group: "Engine & transmission", label: "Engine", value: "2.0 TSI turbo petrol, 1,984 cc" },
+      { group: "Engine & transmission", label: "Power", value: "204 PS" },
+      { group: "Engine & transmission", label: "Torque", value: "320 Nm" },
+      { group: "Engine & transmission", label: "Gearbox", value: "7 speed DSG" },
+      { group: "Engine & transmission", label: "Drivetrain", value: "4MOTION all wheel drive" },
+      { group: "Engine & transmission", label: "Fuel efficiency", value: "Up to 12.8 kmpl (ARAI)" },
+      { group: "Dimensions & capacity", label: "Seating", value: "5 or 7, depending on variant" },
+      { group: "Dimensions & capacity", label: "Load space", value: "Up to 1,905 litres with seats folded" },
+      { group: "Dimensions & capacity", label: "Assembly", value: "Locally assembled" },
+      { group: "Safety", label: "Airbags", value: "9" },
+      { group: "Safety", label: "Driver assistance", value: "Level 2 ADAS (IQ.DRIVE)" },
+      { group: "Ownership", label: "Warranty", value: WARRANTY },
     ],
-    "variants": [
-      {
-        "name": "Tayron R-Line 5 seat"
-      },
-      {
-        "name": "Tayron R-Line 7 seat"
-      }
+    variants: [
+      { name: "Tayron R-Line 5 seat", highlights: "Two rows, with the R-Line package, the 2.0 TSI and 4MOTION." },
+      { name: "Tayron R-Line 7 seat", highlights: "Three rows, with a third row that folds flat into the floor." },
     ],
-    "colours": [
-      {
-        "name": "Persimmon Red"
-      },
-      {
-        "name": "Nightshade Blue"
-      },
-      {
-        "name": "Oyster Silver"
-      },
-      {
-        "name": "Grenadilla Black"
-      },
-      {
-        "name": "Pure White"
-      }
+    colours: [
+      { name: "Persimmon Red", hex: "#8e2a24" },
+      { name: "Nightshade Blue", hex: "#1e2a44" },
+      { name: "Oyster Silver", hex: "#a9adb0" },
+      { name: "Grenadilla Black", hex: "#1a1a1c" },
+      { name: "Pure White", hex: "#f5f5f3" },
     ],
-    "faqs": [],
-    "ev": null,
-    "sourceUrl": "https://www.volkswagen.co.in/en/models/tayron.html",
-    "isPublished": true,
-    "isFeatured": true,
-    "isNewLaunch": true,
-    "sortOrder": 30
+    faqs: [
+      {
+        q: "Is the Tayron R-Line available with 5 seats and 7 seats?",
+        a: "Yes. The Tayron R-Line is offered in both 5 seat and 7 seat layouts, and you choose at booking. In the 7 seat version the third row folds flat into the floor, and load space goes up to 1,905 litres with the seats folded.",
+      },
+      {
+        q: "Does the Tayron R-Line have all wheel drive?",
+        a: "Yes. The 2.0 TSI (204 PS, 320 Nm) drives all four wheels through 4MOTION all wheel drive and a 7 speed DSG.",
+      },
+      {
+        q: "Is the Tayron R-Line imported?",
+        a: "No. Unlike the Tiguan R-Line and Golf GTI, the Tayron R-Line is assembled locally in India. Colour and seating availability still varies, so we confirm the delivery date in writing before you book.",
+      },
+    ],
+    ev: null,
+    sourceUrl: "https://www.volkswagen.co.in/en/models/tayron.html",
+    isPublished: true,
+    isFeatured: true,
+    isNewLaunch: true,
+    sortOrder: 30,
   },
   {
-    "slug": "volkswagen-tiguan-r-line",
-    "name": "Volkswagen Tiguan R-Line",
-    "shortName": "Tiguan R-Line",
-    "tagline": "The flagship",
-    "shortDescription": "Imported flagship SUV with 4MOTION and Level 2 driver assistance",
-    "overview": "The Tiguan R-Line is Volkswagen's flagship SUV in India: imported, all wheel drive, and equipped with the technology package the badge is known for.\n\nThe Tiguan R-Line is imported as a completely built unit, which means it arrives with the specification Europe gets. For buyers moving across from a luxury badge, it is the one that feels familiar.\n\nIQ.Light matrix headlamps, a Harman Kardon system and a cabin finished to a standard the segment does not usually bother with. It is understated in the way expensive things tend to be.\n\nTiguan enquiries are handled by a senior Brand Advisor from our Pahal showroom, including a home demonstration anywhere in Bhubaneswar or Cuttack and a walkthrough of allocation and timelines.",
-    "category": "suv",
-    "bodyType": "Luxury SUV",
-    "silhouette": "suv",
-    "accentColor": "#243447",
-    "fuelTypes": [
-      "Petrol"
-    ],
-    "transmissions": [
-      "DSG"
-    ],
-    "seating": "5",
-    "isElectric": false,
-    "designLines": [],
-    "seatingOptions": [],
-    "isCbu": true,
-    "startingPrice": 4711000,
-    "priceLabel": "Starting from",
-    "priceNote": "Ex-showroom price as published by Volkswagen India. Confirm the current price and the running scheme with our team.",
-    "priceSourceUrl": "https://www.volkswagen.co.in/en/models/tiguan-r-line.html",
-    "priceVerifiedAt": VERIFIED_ON,
-    "highlights": [
+    slug: "volkswagen-tiguan-r-line",
+    name: "Volkswagen Tiguan R-Line",
+    shortName: "Tiguan R-Line",
+    tagline: "The flagship",
+    shortDescription:
+      "Volkswagen's imported flagship SUV, with a 204 PS 2.0 TSI, 4MOTION all wheel drive, Level 2 ADAS and a Harman Kardon sound system.",
+    overview:
+      "The Volkswagen Tiguan R-Line is Volkswagen's flagship SUV in India: a five seater imported as a completely built unit (CBU), with all wheel drive and the full technology package. Prices start at Rs 47.11 lakh ex-showroom.\n\n" +
+      "Because it is imported complete, it arrives with the specification Europe gets. For buyers moving across from a luxury badge, it is the Volkswagen that feels familiar.\n\n" +
+      "A 2.0 TSI producing 204 PS and 320 Nm drives all four wheels through 4MOTION and a 7 speed DSG. IQ.Light LED matrix headlamps, a Harman Kardon sound system, a massage function for the driver's seat and three zone climate control finish a cabin that is understated in the way expensive things tend to be.\n\n" +
+      "Allocation for imported models is limited, so we confirm availability and the delivery timeline in writing before you book.",
+    category: "suv",
+    bodyType: "Luxury SUV",
+    silhouette: "suv",
+    accentColor: "#243447",
+    fuelTypes: ["Petrol"],
+    transmissions: ["DSG"],
+    seating: "5",
+    isElectric: false,
+    designLines: [],
+    seatingOptions: [],
+    isCbu: true,
+    startingPrice: 4711000,
+    priceLabel: "Starting from",
+    priceNote: PRICE_NOTE,
+    priceSourceUrl: "https://www.volkswagen.co.in/en/models/tiguan-r-line.html",
+    priceVerifiedAt: VERIFIED_ON,
+    highlights: [
+      "Imported as a completely built unit",
       "2.0 TSI with 204 PS and 4MOTION all wheel drive",
-      "Level 2 ADAS with adaptive cruise control",
+      "Level 2 ADAS and nine airbags",
       "Harman Kardon sound system",
-      "IQ.Light LED matrix headlamps"
     ],
-    "keyFeatures": [
-      "2.0 TSI with 204 PS and 4MOTION all wheel drive",
+    keyFeatures: [
+      "Completely built unit, imported with the European specification",
+      "2.0 TSI with 204 PS and 320 Nm, with 4MOTION all wheel drive",
       "Level 2 ADAS with adaptive cruise control",
-      "Harman Kardon sound system",
       "IQ.Light LED matrix headlamps",
-      "Massage function for the driver seat, three zone climate"
+      "Harman Kardon sound system",
+      "Massage function for the driver's seat",
+      "Three zone climate control",
+      "R-Line package with 19 inch alloy wheels",
     ],
-    "powertrains": [
-      {
-        "name": "2.0 TSI",
-        "fuel": "Petrol",
-        "power": "204 PS",
-        "transmission": "7-speed DSG"
-      }
+    powertrains: [
+      { name: "2.0 TSI", fuel: "Petrol", power: "204 PS", torque: "320 Nm", transmission: "7 speed DSG, 4MOTION all wheel drive" },
     ],
-    "safety": {
-      "airbags": "9",
-      "adas": "Level 2 ADAS (IQ.DRIVE)",
-      "features": []
+    safety: {
+      airbags: "9",
+      adas: "Level 2 ADAS (IQ.DRIVE)",
+      features: ["Nine airbags", "Adaptive cruise control", "Lane assist", "Front assist", "4MOTION all wheel drive"],
     },
-    "technology": [
-      "Harman Kardon sound system",
+    technology: [
       "IQ.Light LED matrix headlamps",
-      "Massage function for the driver seat, three zone climate"
+      "Harman Kardon sound system",
+      "IQ.DRIVE driver assistance",
+      "Three zone climate control",
+      "Massage function for the driver's seat",
+      "Driving profile selection",
     ],
-    "specs": [
-      {
-        "group": "Engine & transmission",
-        "label": "Engine",
-        "value": "2.0 TSI turbo petrol, 204 PS"
-      },
-      {
-        "group": "Engine & transmission",
-        "label": "Power",
-        "value": "204 PS and 320 Nm"
-      },
-      {
-        "group": "Engine & transmission",
-        "label": "Transmission",
-        "value": "7 speed DSG with 4MOTION all wheel drive"
-      },
-      {
-        "group": "Efficiency",
-        "label": "Mileage",
-        "value": "Up to 12.9 kmpl (ARAI)"
-      },
-      {
-        "group": "Dimensions & capacity",
-        "label": "Seating",
-        "value": "5"
-      },
-      {
-        "group": "Dimensions & capacity",
-        "label": "Boot space",
-        "value": "652 litres, up to 1,650 litres folded"
-      },
-      {
-        "group": "Safety",
-        "label": "Safety",
-        "value": "Level 2 ADAS, 9 airbags"
-      },
-      {
-        "group": "Dimensions & capacity",
-        "label": "Body type",
-        "value": "Luxury SUV, completely built unit"
-      },
-      {
-        "group": "Engine & transmission",
-        "label": "Engine",
-        "value": "1984 cc TSI turbo petrol"
-      },
-      {
-        "group": "Engine & transmission",
-        "label": "Drivetrain",
-        "value": "4MOTION all wheel drive"
-      },
-      {
-        "group": "Dimensions & capacity",
-        "label": "Boot space",
-        "value": "652 litres, 1,650 litres folded"
-      }
+    specs: [
+      { group: "Engine & transmission", label: "Engine", value: "2.0 TSI turbo petrol, 1,984 cc" },
+      { group: "Engine & transmission", label: "Power", value: "204 PS" },
+      { group: "Engine & transmission", label: "Torque", value: "320 Nm" },
+      { group: "Engine & transmission", label: "Gearbox", value: "7 speed DSG" },
+      { group: "Engine & transmission", label: "Drivetrain", value: "4MOTION all wheel drive" },
+      { group: "Engine & transmission", label: "Fuel efficiency", value: "Up to 12.9 kmpl (ARAI)" },
+      { group: "Dimensions & capacity", label: "Seating", value: "5" },
+      { group: "Dimensions & capacity", label: "Boot space", value: "652 litres, up to 1,650 litres folded" },
+      { group: "Dimensions & capacity", label: "Wheels", value: "19 inch alloy wheels" },
+      { group: "Dimensions & capacity", label: "Import", value: "Completely built unit (CBU)" },
+      { group: "Safety", label: "Airbags", value: "9" },
+      { group: "Safety", label: "Driver assistance", value: "Level 2 ADAS (IQ.DRIVE)" },
+      { group: "Ownership", label: "Warranty", value: WARRANTY },
     ],
-    "variants": [
+    variants: [
       {
-        "name": "Tiguan R-Line"
-      }
+        name: "Tiguan R-Line",
+        highlights: "A single, fully loaded variant: 4MOTION, IQ.Light, Harman Kardon audio and the R-Line package.",
+      },
     ],
-    "colours": [
-      {
-        "name": "Nightshade Blue"
-      },
-      {
-        "name": "Oyster Silver"
-      },
-      {
-        "name": "Grenadilla Black"
-      },
-      {
-        "name": "Persimmon Red"
-      }
+    colours: [
+      { name: "Nightshade Blue", hex: "#1e2a44" },
+      { name: "Oyster Silver", hex: "#a9adb0" },
+      { name: "Grenadilla Black", hex: "#1a1a1c" },
+      { name: "Persimmon Red", hex: "#8e2a24" },
     ],
-    "faqs": [],
-    "ev": null,
-    "sourceUrl": "https://www.volkswagen.co.in/en/models/tiguan-r-line.html",
-    "isPublished": true,
-    "isFeatured": false,
-    "isNewLaunch": false,
-    "sortOrder": 40
+    faqs: [
+      {
+        q: "What is the waiting period for the Tiguan R-Line in Bhubaneswar?",
+        a: "The Tiguan R-Line is imported as a completely built unit, so delivery depends on Volkswagen India's allocation and on the colour you choose. We check current allocation before you book and confirm the expected delivery date in writing.",
+      },
+      {
+        q: "What is the difference between the Tiguan R-Line and the Tayron R-Line?",
+        a: "Both use the 204 PS 2.0 TSI with 4MOTION all wheel drive and Level 2 ADAS. The Tiguan R-Line is a five seater imported as a completely built unit, with a Harman Kardon sound system and a massage function for the driver. The Tayron R-Line is assembled locally and offers a choice of five or seven seats.",
+      },
+    ],
+    ev: null,
+    sourceUrl: "https://www.volkswagen.co.in/en/models/tiguan-r-line.html",
+    isPublished: true,
+    isFeatured: false,
+    isNewLaunch: false,
+    sortOrder: 40,
   },
   {
-    "slug": "volkswagen-golf-gti",
-    "name": "Volkswagen Golf GTI",
-    "shortName": "Golf GTI",
-    "tagline": "The original",
-    "shortDescription": "265 PS, limited India allocation, the car that created the hot hatch",
-    "overview": "The Golf GTI is the car that created the hot hatch category, and India gets it in limited numbers as a completely built unit import.\n\nA practical hatchback that happens to be quick. The GTI has never needed a wing or a shout to make its point, and this generation carries 265 PS with the same restraint.\n\nAdaptive chassis control means Comfort is genuinely comfortable and Sport genuinely is not. It is a car you can drive to work and still enjoy on an empty stretch on Sunday morning.\n\nIndia receives the GTI in small numbers. If you want one delivered in Bhubaneswar, the queue matters more than the price, so speak to us early and we will tell you exactly where allocation stands.",
-    "category": "performance",
-    "bodyType": "Performance hatchback",
-    "silhouette": "hatchback",
-    "accentColor": "#b41f2e",
-    "fuelTypes": [
-      "Petrol"
-    ],
-    "transmissions": [
-      "DSG"
-    ],
-    "seating": "5",
-    "isElectric": false,
-    "designLines": [],
-    "seatingOptions": [],
-    "isCbu": true,
-    "startingPrice": 5090000,
-    "priceLabel": "Starting from",
-    "priceNote": "Ex-showroom price as published by Volkswagen India. Confirm the current price and the running scheme with our team.",
-    "priceSourceUrl": "https://www.volkswagen.co.in/en/models/golf-gti.html",
-    "priceVerifiedAt": VERIFIED_ON,
-    "highlights": [
+    slug: "volkswagen-golf-gti",
+    name: "Volkswagen Golf GTI",
+    shortName: "Golf GTI",
+    tagline: "The original",
+    shortDescription:
+      "The original hot hatch: a 265 PS 2.0 TSI, 0 to 100 kmph in about 5.9 seconds, imported to India in limited numbers.",
+    overview:
+      "The Volkswagen Golf GTI is the car that created the hot hatch, sold in India in limited numbers as a completely built unit (CBU). Prices start at Rs 50.90 lakh ex-showroom.\n\n" +
+      "A practical five seat hatchback that happens to be quick: a 2.0 TSI producing 265 PS and 370 Nm, a 7 speed DSG with paddle shifters, 0 to 100 kmph in about 5.9 seconds and an electronically limited 250 kmph. The GTI has never needed a wing or a shout to make its point.\n\n" +
+      "Adaptive chassis control means Comfort is genuinely comfortable and Sport genuinely is not, and the electronic front differential lock sharpens the exit from every corner. The tartan seats carry the spirit of the 1976 original.\n\n" +
+      "India receives the GTI in small numbers, so if you want one delivered in Bhubaneswar the queue matters more than the price. Speak to us early and we will tell you exactly where allocation stands.",
+    category: "performance",
+    bodyType: "Performance hatchback",
+    silhouette: "hatchback",
+    accentColor: "#b41f2e",
+    fuelTypes: ["Petrol"],
+    transmissions: ["DSG"],
+    seating: "5",
+    isElectric: false,
+    designLines: [],
+    seatingOptions: [],
+    isCbu: true,
+    startingPrice: 5090000,
+    priceLabel: "Starting from",
+    priceNote: PRICE_NOTE,
+    priceSourceUrl: "https://www.volkswagen.co.in/en/models/golf-gti.html",
+    priceVerifiedAt: VERIFIED_ON,
+    highlights: [
       "265 PS 2.0 TSI, 0 to 100 kmph in about 5.9 seconds",
-      "Electronic front differential lock for sharper corner exit",
-      "The tartan sport seats, unchanged in spirit since 1976",
-      "Adaptive chassis control with driving profile selection"
+      "Adaptive chassis control",
+      "Electronic front differential lock",
+      "Limited India allocation, imported as a CBU",
     ],
-    "keyFeatures": [
-      "265 PS 2.0 TSI, 0 to 100 kmph in about 5.9 seconds",
+    keyFeatures: [
+      "265 PS and 370 Nm from a 2.0 TSI",
+      "0 to 100 kmph in about 5.9 seconds",
+      "7 speed DSG with paddle shifters",
       "Electronic front differential lock for sharper corner exit",
-      "The tartan sport seats, unchanged in spirit since 1976",
       "Adaptive chassis control with driving profile selection",
-      "Limited allocation for India, booking priority applies"
+      "Tartan sport seats, unchanged in spirit since 1976",
+      "374 litre boot and five real seats",
+      "Limited allocation for India, booking priority applies",
     ],
-    "powertrains": [
-      {
-        "name": "2.0 TSI",
-        "fuel": "Petrol",
-        "power": "265 PS",
-        "transmission": "7-speed DSG"
-      }
+    powertrains: [
+      { name: "2.0 TSI", fuel: "Petrol", power: "265 PS", torque: "370 Nm", transmission: "7 speed DSG with paddle shifters" },
     ],
-    "safety": {
-      "airbags": "8",
-      "features": []
+    safety: {
+      airbags: "8",
+      adas: "Level 2 driver assistance",
+      features: ["Eight airbags", "Electronic stability control", "Level 2 driver assistance", "Electronic front differential lock"],
     },
-    "technology": [],
-    "specs": [
-      {
-        "group": "Engine & transmission",
-        "label": "Engine",
-        "value": "2.0 TSI turbo petrol, 265 PS"
-      },
-      {
-        "group": "Engine & transmission",
-        "label": "Power",
-        "value": "265 PS and 370 Nm"
-      },
-      {
-        "group": "Engine & transmission",
-        "label": "Transmission",
-        "value": "7 speed DSG"
-      },
-      {
-        "group": "Efficiency",
-        "label": "Mileage",
-        "value": "Up to 12.6 kmpl (ARAI)"
-      },
-      {
-        "group": "Dimensions & capacity",
-        "label": "Seating",
-        "value": "5"
-      },
-      {
-        "group": "Dimensions & capacity",
-        "label": "Boot space",
-        "value": "374 litres"
-      },
-      {
-        "group": "Safety",
-        "label": "Safety",
-        "value": "8 airbags, ESC, Level 2 driver assistance"
-      },
-      {
-        "group": "Dimensions & capacity",
-        "label": "Body type",
-        "value": "Performance hatchback, completely built unit"
-      },
-      {
-        "group": "Engine & transmission",
-        "label": "0 to 100 kmph",
-        "value": "About 5.9 seconds"
-      },
-      {
-        "group": "Engine & transmission",
-        "label": "Top speed",
-        "value": "250 kmph, electronically limited"
-      },
-      {
-        "group": "Dimensions & capacity",
-        "label": "Allocation",
-        "value": "Limited units for India"
-      }
+    technology: [
+      "Adaptive chassis control",
+      "Driving profile selection",
+      "7 speed DSG with paddle shifters",
     ],
-    "variants": [
-      {
-        "name": "Golf GTI"
-      }
+    specs: [
+      { group: "Engine & transmission", label: "Engine", value: "2.0 TSI turbo petrol" },
+      { group: "Engine & transmission", label: "Power", value: "265 PS" },
+      { group: "Engine & transmission", label: "Torque", value: "370 Nm" },
+      { group: "Engine & transmission", label: "Gearbox", value: "7 speed DSG" },
+      { group: "Engine & transmission", label: "Fuel efficiency", value: "Up to 12.6 kmpl (ARAI)" },
+      { group: "Performance", label: "0 to 100 kmph", value: "About 5.9 seconds" },
+      { group: "Performance", label: "Top speed", value: "250 kmph, electronically limited" },
+      { group: "Dimensions & capacity", label: "Seating", value: "5" },
+      { group: "Dimensions & capacity", label: "Boot space", value: "374 litres" },
+      { group: "Dimensions & capacity", label: "Import", value: "Completely built unit (CBU), limited allocation" },
+      { group: "Safety", label: "Airbags", value: "8" },
+      { group: "Safety", label: "Driver assistance", value: "Level 2" },
+      { group: "Ownership", label: "Warranty", value: WARRANTY },
     ],
-    "colours": [
-      {
-        "name": "Kings Red"
-      },
-      {
-        "name": "Oryx White"
-      },
-      {
-        "name": "Moonstone Grey"
-      },
-      {
-        "name": "Grenadilla Black"
-      }
+    variants: [
+      { name: "Golf GTI", highlights: "A single, fully specified variant with the 265 PS 2.0 TSI and the 7 speed DSG." },
     ],
-    "faqs": [],
-    "ev": null,
-    "sourceUrl": "https://www.volkswagen.co.in/en/models/golf-gti.html",
-    "isPublished": true,
-    "isFeatured": false,
-    "isNewLaunch": false,
-    "sortOrder": 50
-  }
+    colours: [
+      { name: "Kings Red", hex: "#b0141f" },
+      { name: "Oryx White", hex: "#f1efe9" },
+      { name: "Moonstone Grey", hex: "#8a8d8f" },
+      { name: "Grenadilla Black", hex: "#1a1a1c" },
+    ],
+    faqs: [
+      {
+        q: "What is the waiting period for the Golf GTI in Bhubaneswar?",
+        a: "The Golf GTI is imported as a completely built unit and India receives it in limited numbers, so delivery depends on the allocation Volkswagen India gives each dealer. Speak to us early: we will tell you where allocation stands and confirm the expected delivery date in writing before you book.",
+      },
+      {
+        q: "How fast is the Golf GTI?",
+        a: "The 2.0 TSI produces 265 PS and 370 Nm. Volkswagen quotes 0 to 100 kmph in about 5.9 seconds and an electronically limited top speed of 250 kmph.",
+      },
+      {
+        q: "Where can I service a Golf GTI in Bhubaneswar?",
+        a: "At our authorised Volkswagen service centre on NH 16 at Bhanpur, with genuine parts. Book a slot by phone, WhatsApp or the service booking form.",
+      },
+    ],
+    ev: null,
+    sourceUrl: "https://www.volkswagen.co.in/en/models/golf-gti.html",
+    isPublished: true,
+    isFeatured: false,
+    isNewLaunch: false,
+    sortOrder: 50,
+  },
 ];

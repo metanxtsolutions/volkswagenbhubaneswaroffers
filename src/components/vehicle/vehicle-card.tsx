@@ -65,7 +65,7 @@ export function VehicleCard({ v, priority = false }: { v: VehicleSummary; priori
         <VehicleImage
           vehicle={v}
           src={v.cardImage}
-          fit="cover"
+          fit="contain"
           alt={`${v.name}, ${v.bodyType}`}
           priority={priority}
           sizes="(min-width: 1280px) 420px, (min-width: 768px) 50vw, 100vw"

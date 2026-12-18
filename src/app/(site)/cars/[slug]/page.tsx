@@ -147,7 +147,7 @@ export default async function VehiclePage({ params }: PageProps<"/cars/[slug]">)
               <VehicleImage
                 vehicle={v}
                 src={heroImage}
-                fit="cover"
+                fit="contain"
                 alt={`${v.name}, ${v.bodyType}`}
                 priority
                 tone="dark"
@@ -241,7 +241,7 @@ export default async function VehiclePage({ params }: PageProps<"/cars/[slug]">)
             <Gallery exterior={v.exteriorGallery} interior={v.interiorGallery} name={v.name} />
           ) : (
             <div className="grid gap-px border border-hairline bg-hairline md:grid-cols-2">
-              <VehicleImage vehicle={v} src={v.cardImage} fit="cover" alt={`${v.name} exterior`} sizes="(min-width: 768px) 50vw, 100vw" className="aspect-[16/10] w-full md:aspect-auto md:min-h-80" />
+              <VehicleImage vehicle={v} src={v.cardImage} fit="contain" alt={`${v.name} exterior`} sizes="(min-width: 768px) 50vw, 100vw" className="aspect-[16/10] w-full md:aspect-auto md:min-h-80" />
               <div className="flex flex-col justify-center bg-white p-8 sm:p-10">
                 <Camera className="size-7 text-vw-cyan-deep" aria-hidden />
                 <h3 className="h-title mt-4 text-vw-blue">See the {v.shortName} in person</h3>

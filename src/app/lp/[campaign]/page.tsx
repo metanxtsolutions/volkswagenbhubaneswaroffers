@@ -100,7 +100,7 @@ export default async function LandingPage({ params }: PageProps<"/lp/[campaign]"
               <VehicleImage
                 vehicle={v}
                 src={v.heroImage ?? v.cardImage}
-                fit="cover"
+                fit="contain"
                 tone="dark"
                 alt={`${v.name}, ${v.bodyType}`}
                 priority
@@ -141,7 +141,7 @@ export default async function LandingPage({ params }: PageProps<"/lp/[campaign]"
           <ul className="grid gap-px border border-hairline bg-hairline sm:grid-cols-2 lg:grid-cols-5">
             {all.map((m) => (
               <li key={m.slug} className="bg-white">
-                <VehicleImage vehicle={m} src={m.cardImage} fit="cover" alt={m.name} sizes="(min-width: 1024px) 20vw, (min-width: 640px) 50vw, 100vw" className="aspect-[4/3] w-full" />
+                <VehicleImage vehicle={m} src={m.cardImage} fit="contain" alt={m.name} sizes="(min-width: 1024px) 20vw, (min-width: 640px) 50vw, 100vw" className="aspect-[4/3] w-full" />
                 <div className="p-5">
                   <p className="text-lg font-light text-vw-blue">{m.name}</p>
                   <p className="mt-1 text-sm text-ink-soft">{m.startingPrice ? `From ${formatLakh(m.startingPrice)}* ex-showroom` : "Request current price"}</p>

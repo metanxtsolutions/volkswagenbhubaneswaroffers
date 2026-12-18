@@ -67,7 +67,7 @@ export default function PhotoCreditsPage() {
         crumbs={[{ name: "Home", href: "/" }, { name: "Photo credits" }]}
         eyebrow="Photo credits"
         title="Photo credits"
-        subtitle="The model card photos on this website are freely licensed photos from Wikimedia Commons, used under the licences below. They are resized and converted to WebP, and the Golf GTI photo is cropped."
+        subtitle="The model card photos on this website are freely licensed photos from Wikimedia Commons, used under the licences below. We changed them: the background is removed, the number plates are blanked, a soft shadow is added, and they are resized and converted to WebP."
       />
       <section className="shell band">
         <ul className="grid gap-px border border-hairline bg-hairline md:grid-cols-2">

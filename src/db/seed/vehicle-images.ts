@@ -15,7 +15,7 @@ export type VehicleImages = {
 const cardOnly = (slug: string): VehicleImages => ({
   heroImage: null,
   heroImageMobile: null,
-  cardImage: `/images/vehicles/${slug}/card.webp`,
+  cardImage: `/images/vehicles/${slug}/cutout.webp`,
   exteriorGallery: [],
   interiorGallery: [],
 });

@@ -20,7 +20,7 @@ export const BRAND = {
   country: "IN",
   /** Areas named in schema `areaServed` and llms.txt. */
   areasServed: ["Bhubaneswar", "Cuttack", "Khordha", "Puri", "Odisha"],
-  domain: "volkswagenbhubaneswaroffers.in",
+  domain: "volkswagen-odisha.in",
 } as const;
 
 export const SESSION_COOKIE_NAME = "vwb_admin";

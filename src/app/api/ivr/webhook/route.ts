@@ -9,7 +9,7 @@ import { processSavedCall, saveCall } from "@/lib/ivr/store";
  * Live IVR calls from the IVR provider: a webhook step in the IVR flow calls this address for each call, so it reaches
  * the admin within seconds instead of at the next sync:
  *
- *   https://volkswagenbhubaneswaroffers.in/api/ivr/webhook?line=sales&token=<IVR_WEBHOOK_TOKEN>   (service IVR: line=service)
+ *   https://volkswagen-odisha.in/api/ivr/webhook?line=sales&token=<IVR_WEBHOOK_TOKEN>   (service IVR: line=service)
  *
  * Without IVR_WEBHOOK_TOKEN (no IVR set up yet) every request is refused and nothing is stored.
  *

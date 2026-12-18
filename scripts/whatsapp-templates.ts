@@ -8,7 +8,7 @@
  * With WHATSAPP_TEMPLATE_PARAMS=positional the bodies use {{1}}, {{2}}… in the order the site sends them.
  * Needs WHATSAPP_ACCESS_TOKEN, WHATSAPP_BUSINESS_ACCOUNT_ID and NEXT_PUBLIC_SITE_URL, plus WHATSAPP_API_URL when
  * going through a Meta Business Partner (its API host). The site URL is baked into the team alerts'
- * "Open lead" button, so submit once the live domain (https://volkswagenbhubaneswaroffers.in) is set.
+ * "Open lead" button, so submit once the live domain (https://volkswagen-odisha.in) is set.
  */
 import { config } from "dotenv";
 import { DEFAULT_SITE } from "../src/lib/settings-types";

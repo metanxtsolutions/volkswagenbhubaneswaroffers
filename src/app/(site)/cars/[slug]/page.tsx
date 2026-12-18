@@ -105,7 +105,7 @@ export default async function VehiclePage({ params }: PageProps<"/cars/[slug]">)
     <>
       {/* 1 to 3: name, answer-first intro, price and the two enquiries. */}
       <section className="stage-dark relative overflow-hidden text-white">
-        <div className="shell relative pt-10 md:pt-14">
+        <div className="shell relative pt-6 md:pt-8">
           <Breadcrumbs
             items={[
               { name: "Home", href: "/" },
@@ -114,27 +114,27 @@ export default async function VehiclePage({ params }: PageProps<"/cars/[slug]">)
               { name: v.shortName },
             ]}
           />
-          <div className="grid items-center gap-8 pb-12 lg:grid-cols-12 lg:gap-14 lg:pb-16">
-            <div className="lg:col-span-5">
+          <div className="mt-4 grid items-center gap-6 pb-8 lg:grid-cols-12 lg:gap-12 lg:pb-10">
+            <div className="lg:col-span-6">
               <p className="kicker-light">
                 {v.isNewLaunch ? "New launch, " : ""}
                 {v.bodyType}
                 {v.isCbu ? ", imported" : ""}
               </p>
-              <h1 className="h-display mt-5 text-white">{v.name}</h1>
-              <p className="mt-5 max-w-lg text-lead font-light text-white/75">{answer(v)}</p>
-              <div className="mt-8">
+              <h1 className="h-display mt-3 text-[clamp(2.25rem,4.2vw,3.75rem)] leading-[1.04] text-white">{v.name}</h1>
+              <p className="mt-4 max-w-xl text-base leading-relaxed font-light text-white/75 md:text-[17px]">{answer(v)}</p>
+              <div className="mt-5">
                 <PriceTag v={v} tone="dark" size="lg" />
                 <p className="mt-2 max-w-md text-xs leading-5 text-white/55">
                   {v.startingPrice
                     ? `Exact: ${rupees(v.startingPrice)} ex-showroom. ${v.priceNote ? `${v.priceNote} ` : ""}Checked ${formatDate(v.priceVerifiedAt)}. On-road price in Odisha varies by variant.`
                     : `${BRAND.oemCountryName} has not published a starting price we could verify. Ask us for the current ex-showroom and on-road price.`}
                 </p>
-                <Link href={`/finance?model=${v.slug}`} className="mt-3 inline-flex items-center gap-2 text-xs text-white/80 underline decoration-white/30 underline-offset-4 hover:text-white">
+                <Link href={`/finance?model=${v.slug}`} className="mt-2 inline-flex items-center gap-2 text-xs text-white/80 underline decoration-white/30 underline-offset-4 hover:text-white">
                   Estimate your EMI <Arrow />
                 </Link>
               </div>
-              <div id="model-actions" className="mt-8 flex flex-wrap gap-3">
+              <div id="model-actions" className="mt-6 flex flex-wrap gap-3">
                 <ButtonLink href="#price" variant="light" size="lg">
                   {v.startingPrice ? "Get on-road price" : "Request current price"}
                 </ButtonLink>
@@ -143,7 +143,7 @@ export default async function VehiclePage({ params }: PageProps<"/cars/[slug]">)
                 </ButtonLink>
               </div>
             </div>
-            <div className="order-first lg:order-none lg:col-span-7">
+            <div className="order-first lg:order-none lg:col-span-6">
               <VehicleImage
                 vehicle={v}
                 src={heroImage}
@@ -151,8 +151,8 @@ export default async function VehiclePage({ params }: PageProps<"/cars/[slug]">)
                 alt={`${v.name}, ${v.bodyType}`}
                 priority
                 tone="dark"
-                sizes="(min-width: 1320px) 770px, (min-width: 1024px) 58vw, 100vw"
-                className="aspect-[16/10] w-full"
+                sizes="(min-width: 1320px) 640px, (min-width: 1024px) 50vw, 100vw"
+                className="aspect-[16/9] w-full lg:aspect-[16/10]"
               />
             </div>
           </div>
@@ -161,7 +161,7 @@ export default async function VehiclePage({ params }: PageProps<"/cars/[slug]">)
           <div className="relative border-t border-white/15">
             <dl className="shell grid grid-cols-2 md:grid-cols-4">
               {quickStats.map((s, i) => (
-                <div key={s.label} className={cn("flex items-center gap-3 py-5 md:px-6 md:first:pl-0", i > 0 && "md:border-l md:border-white/15")}>
+                <div key={s.label} className={cn("flex items-center gap-3 py-4 md:px-6 md:first:pl-0", i > 0 && "md:border-l md:border-white/15")}>
                   <s.icon className="size-5 shrink-0 text-vw-cyan" aria-hidden />
                   <div>
                     <dt className="text-[11px] tracking-[0.14em] text-white/55 uppercase">{s.label}</dt>

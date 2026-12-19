@@ -6,38 +6,14 @@ export async function generateMetadata() {
   return buildMetadata({
     path: "/photo-credits",
     title: "Photo Credits | Volkswagen Bhubaneswar",
-    description: "Credits and licences for the freely licensed Wikimedia Commons car photos used on the Volkswagen Bhubaneswar website.",
+    description: "Where the car photos on the Volkswagen Bhubaneswar website come from: official Volkswagen India images, and one freely licensed Wikimedia Commons photo.",
   });
 }
 
-const CC_BY_3 = { name: "CC BY 3.0", url: "https://creativecommons.org/licenses/by/3.0" };
-const CC_BY_SA_4 = { name: "CC BY-SA 4.0", url: "https://creativecommons.org/licenses/by-sa/4.0" };
 const CC0 = { name: "CC0 1.0", url: "https://creativecommons.org/publicdomain/zero/1.0/" };
 
 /** Mirrors docs/vehicle-image-credits.md. Update both when a photo changes. */
 const CREDITS = [
-  {
-    model: "Taigun",
-    subject: "2021 Volkswagen Taigun 1.5 TSI GT (India)",
-    author: "DriveSpark (frame from a DriveSpark YouTube video)",
-    licence: CC_BY_3,
-    source: "https://commons.wikimedia.org/wiki/File:2021_Volkswagen_Taigun_1.5_TSI_GT_(India)_front_view_01.png",
-  },
-  {
-    model: "Virtus",
-    subject: "2022 Volkswagen Virtus 1.5 GT (India)",
-    author: "DriveSpark (frame from a DriveSpark YouTube video)",
-    licence: CC_BY_3,
-    source: "https://commons.wikimedia.org/wiki/File:2022_Volkswagen_Virtus_1.5_GT_(India)_front_view_01.png",
-  },
-  {
-    model: "Tayron R-Line",
-    subject: "Volkswagen Tayron (second generation)",
-    author: "Alexander Migl (Alexander-93)",
-    authorUrl: "https://commons.wikimedia.org/wiki/User:Alexander-93",
-    licence: CC_BY_SA_4,
-    source: "https://commons.wikimedia.org/wiki/File:Volkswagen_Tayron_II_DSC_7806.jpg",
-  },
   {
     model: "Tiguan R-Line",
     subject: "Volkswagen Tiguan eTSI R-Line (third generation)",
@@ -45,14 +21,6 @@ const CREDITS = [
     authorUrl: "https://commons.wikimedia.org/wiki/User:Oq10pass",
     licence: CC0,
     source: "https://commons.wikimedia.org/wiki/File:Volkswagen_Tiguan_eTSI_R-Line_%2725_(1).jpg",
-  },
-  {
-    model: "Golf GTI",
-    subject: "Volkswagen Golf GTI Mk8, Dolphin Grey",
-    author: "Damian B Oh",
-    authorUrl: "https://commons.wikimedia.org/wiki/User:Damian_B_Oh",
-    licence: CC_BY_SA_4,
-    source: "https://commons.wikimedia.org/wiki/File:Volkswagen_Golf_GTI_Mk8_Dolphin_Gray_Metallic_(3).jpg",
   },
 ];
 
@@ -67,7 +35,7 @@ export default function PhotoCreditsPage() {
         crumbs={[{ name: "Home", href: "/" }, { name: "Photo credits" }]}
         eyebrow="Photo credits"
         title="Photo credits"
-        subtitle="The model card photos on this website are freely licensed photos from Wikimedia Commons, used under the licences below. We changed them: the background is removed, the number plates are blanked, a soft shadow is added, and they are resized and converted to WebP."
+        subtitle="The Taigun, Virtus, Tayron R-Line and Golf GTI images are official Volkswagen India images from volkswagen.co.in, used by Volkswagen Bhubaneswar as an authorised Volkswagen dealer. The Tiguan R-Line photo is a freely licensed Wikimedia Commons photo: we removed its background, added a soft shadow and converted it to WebP."
       />
       <section className="shell band">
         <ul className="grid gap-px border border-hairline bg-hairline md:grid-cols-2">

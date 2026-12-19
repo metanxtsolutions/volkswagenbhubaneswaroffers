@@ -69,7 +69,7 @@ export default async function VehiclePage({ params }: PageProps<"/cars/[slug]">)
   const showroom = locations.find((l) => l.type !== "workshop");
   const hasGallery = v.exteriorGallery.length + v.interiorGallery.length > 0;
   const related = [...all.filter((r) => r.slug !== v.slug && r.category === v.category), ...all.filter((r) => r.slug !== v.slug && r.category !== v.category)].slice(0, 3);
-  const heroImage = v.heroImage ?? v.cardImage;
+  const heroImage = v.cardImage;
 
   const quickStats = [
     v.powertrains[0]?.power ? { icon: Gauge, label: "Power", value: v.powertrains.map((p) => p.power).filter(Boolean)[0] as string } : null,

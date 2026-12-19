@@ -99,7 +99,7 @@ export default async function LandingPage({ params }: PageProps<"/lp/[campaign]"
             {v && (
               <VehicleImage
                 vehicle={v}
-                src={v.heroImage ?? v.cardImage}
+                src={v.cardImage}
                 fit="contain"
                 tone="dark"
                 alt={`${v.name}, ${v.bodyType}`}

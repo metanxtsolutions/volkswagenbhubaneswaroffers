@@ -4,12 +4,12 @@
  * overwrite vehicle rows with the latest seed data.
  */
 import bcrypt from "bcryptjs";
-import { and, eq, isNull, sql as dsql } from "drizzle-orm";
+import { and, eq, inArray, isNull, sql as dsql } from "drizzle-orm";
 import { createClient } from "./db-client";
 import * as s from "../src/db/schema";
 import { vehicles as vwVehicles } from "../src/db/seed/vehicles";
 import { buildFaqs } from "../src/db/seed/faqs";
-import { vehicleImages } from "../src/db/seed/vehicle-images";
+import { previousSeedCardImages, vehicleImages } from "../src/db/seed/vehicle-images";
 import { seedBanners, seedLocations, seedOffers, seedPosts, seedSeoPages } from "../src/db/seed/content";
 import { leadChannel } from "../src/lib/leads/channel";
 import { DEFAULT_ABOUT, DEFAULT_HOMEPAGE, DEFAULT_SITE, DEFAULT_TRACKING } from "../src/lib/settings-types";
@@ -37,13 +37,14 @@ async function main() {
         .onConflictDoUpdate({ target: s.vehicles.slug, set: { ...v, updatedAt: new Date() } });
     } else {
       await db.insert(s.vehicles).values(v).onConflictDoNothing({ target: s.vehicles.slug });
-      // Move rows still on the old seeded photo to the cleaned cut-out. Images set in the admin are left alone.
-      const img = vehicleImages[v.slug]?.cardImage;
-      if (img) {
+      // Move rows still on an image set the seed shipped before to the current official images. Images set in the admin
+      // are left alone.
+      const img = vehicleImages[v.slug];
+      if (img && img.cardImage && !previousSeedCardImages(v.slug).includes(img.cardImage)) {
         await db
           .update(s.vehicles)
-          .set({ cardImage: img, updatedAt: new Date() })
-          .where(and(eq(s.vehicles.slug, v.slug), eq(s.vehicles.cardImage, `/images/vehicles/${v.slug}/card.webp`)));
+          .set({ ...img, updatedAt: new Date() })
+          .where(and(eq(s.vehicles.slug, v.slug), inArray(s.vehicles.cardImage, previousSeedCardImages(v.slug))));
       }
     }
   }

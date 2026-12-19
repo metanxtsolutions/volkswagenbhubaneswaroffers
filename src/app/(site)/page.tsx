@@ -81,7 +81,6 @@ export default async function HomePage() {
 
   const featured = (vehicles.some((v) => v.isFeatured) ? vehicles.filter((v) => v.isFeatured) : vehicles).slice(0, 6);
   const spotlight = vehicles.find((v) => v.isNewLaunch) ?? vehicles.find((v) => v.isFeatured) ?? vehicles[0];
-  const spotlightFull = spotlight ? bySlug.get(spotlight.slug) : undefined;
   const showroom = locations.find((l) => l.type !== "workshop");
   const workshop = locations.find((l) => l.type !== "showroom");
   const reach = cities.filter((c) => c.distanceKm > 0).slice(0, 12);
@@ -142,7 +141,7 @@ export default async function HomePage() {
           <div className="grid lg:grid-cols-2">
             <VehicleImage
               vehicle={spotlight}
-              src={spotlightFull?.heroImage ?? spotlight.cardImage}
+              src={spotlight.cardImage}
               fit="contain"
               tone="dark"
               alt={`${spotlight.name}, ${spotlight.bodyType}`}

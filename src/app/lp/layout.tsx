@@ -1,3 +1,5 @@
+import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import Link from "next/link";
 import { AttributionCapture } from "@/components/analytics/attribution";
 import { Logo } from "@/components/site/logo";
@@ -31,6 +33,8 @@ export default async function LandingLayout({ children }: LayoutProps<"/lp">) {
       <main id="main" className="pb-20 md:pb-0">
         {children}
       </main>
+      <Analytics />
+      <SpeedInsights />
 
       <footer className="border-t border-hairline bg-mist pb-20 md:pb-0">
         <div className="shell py-12">

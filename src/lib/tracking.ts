@@ -1,5 +1,6 @@
 "use client";
 
+import { track as vercelTrack } from "@vercel/analytics";
 import { compactAttribution, updateAttribution } from "@/lib/attribution";
 
 type Dict = Record<string, unknown>;
@@ -27,6 +28,8 @@ export function trackLead(enquiryType: string, details: { leadCode: string; vehi
   const params = { lead_type: enquiryType, lead_id: details.leadCode, vehicle: details.vehicle, page: details.page };
   win.dataLayer = win.dataLayer || [];
   win.dataLayer.push({ event: "generate_lead", ...params });
+  // Vercel Web Analytics custom event (recorded on plans that include custom events). No personal data: type and model only.
+  vercelTrack("Lead", { type: enquiryType, vehicle: details.vehicle ?? null });
   win.gtag?.("event", "generate_lead", { ...params, currency: "INR", value: 1 });
   // The server sends the same events through the Conversions API with this event ID, so Meta counts the lead once.
   const meta = { eventID: details.leadCode };

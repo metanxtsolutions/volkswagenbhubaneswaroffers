@@ -1,3 +1,5 @@
+import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import { cacheLife, cacheTag } from "next/cache";
 import { AttributionCapture } from "@/components/analytics/attribution";
 import { FloatingCtas } from "@/components/site/floating-ctas";
@@ -24,6 +26,9 @@ export default async function SiteLayout({ children }: LayoutProps<"/">) {
         workshops={workshops}
       />
       <main id="main">{children}</main>
+      {/* First-party, cookieless page analytics and Core Web Vitals from Vercel. No account IDs needed. */}
+      <Analytics />
+      <SpeedInsights />
       <SiteFooter />
       <FloatingCtas
         phone={site.salesPhone}

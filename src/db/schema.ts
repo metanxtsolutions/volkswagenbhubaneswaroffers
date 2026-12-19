@@ -167,7 +167,7 @@ export const banners = pgTable("banners", {
   ctaHref: text("cta_href").notNull().default("/cars"),
   secondaryCtaLabel: text("secondary_cta_label"),
   secondaryCtaHref: text("secondary_cta_href"),
-  theme: text("theme", { enum: ["dark", "ev"] }).notNull().default("dark"),
+  theme: text("theme", { enum: ["dark", "ev", "artwork"] }).notNull().default("dark"),
   isActive: boolean("is_active").notNull().default(true),
   startsAt: date("starts_at"),
   endsAt: date("ends_at"),

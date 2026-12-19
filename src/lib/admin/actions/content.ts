@@ -104,7 +104,7 @@ export async function saveBanner(_prev: ActionState, fd: FormData): Promise<Acti
     ctaHref: str(fd, "ctaHref") || "/cars",
     secondaryCtaLabel: optStr(fd, "secondaryCtaLabel"),
     secondaryCtaHref: optStr(fd, "secondaryCtaHref"),
-    theme: str(fd, "theme") === "ev" ? ("ev" as const) : ("dark" as const),
+    theme: str(fd, "theme") === "artwork" ? ("artwork" as const) : ("dark" as const),
     isActive: bool(fd, "isActive"),
     startsAt: date(fd, "startsAt"),
     endsAt: date(fd, "endsAt"),

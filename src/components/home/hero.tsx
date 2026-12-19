@@ -25,8 +25,11 @@ export type HeroSlide = {
   ctaHref: string;
   secondaryCtaLabel: string | null;
   secondaryCtaHref: string | null;
-  /** Older banners carry "ev"; every slide now uses the Volkswagen blue stage. */
-  theme: "dark" | "ev";
+  /**
+   * "artwork": the image already carries its own lettering, so it is shown whole with the actions under it. Otherwise
+   * ("dark", or "ev" on older banners) the image is a photo and the headline and actions are set over it.
+   */
+  theme: "dark" | "ev" | "artwork";
   vehicle: (Pick<Vehicle, "name" | "silhouette" | "accentColor" | "isElectric" | "startingPrice" | "priceLabel"> & { cardImage?: string | null }) | null;
 };
 
@@ -37,7 +40,7 @@ const EASE = [0.16, 1, 0.3, 1] as const;
  * Banner artwork at its native proportions: portrait on phones, 1920 x 925 from tablet up. The stage has the same
  * aspect ratio and the image is contained, never cropped, so lettering in the artwork always stays whole.
  */
-function BannerPicture({ slide, priority }: { slide: HeroSlide; priority: boolean }) {
+function BannerPicture({ slide, priority, fit = "contain" }: { slide: HeroSlide; priority: boolean; fit?: "contain" | "cover" }) {
   // The first banner is the page's largest paint. Next's `preload` prop can't choose between <picture> sources, so
   // the first banner gets fetchPriority/loading here plus one preload per source, each limited to its media query.
   const common = { alt: slide.title, sizes: "100vw", ...(priority && { loading: "eager" as const, fetchPriority: "high" as const }) };
@@ -54,8 +57,40 @@ function BannerPicture({ slide, priority }: { slide: HeroSlide; priority: boolea
       {mobile && <source media="(max-width: 639px)" srcSet={mobile.props.srcSet} />}
       <source media="(min-width: 640px)" srcSet={desktopSet} />
       {/* eslint-disable-next-line jsx-a11y/alt-text -- alt is supplied through getImageProps */}
-      <img {...rest} srcSet={desktopSet} className="absolute inset-0 h-full w-full object-contain" />
+      <img {...rest} srcSet={desktopSet} className={cn("absolute inset-0 h-full w-full", fit === "cover" ? "object-cover" : "object-contain")} />
     </picture>
+  );
+}
+
+/** A photo banner: the photo fills the stage and the headline, subtitle and actions sit over a shaded edge. */
+function PhotoSlide({ slide, priority }: { slide: HeroSlide; priority: boolean }) {
+  return (
+    <div className="absolute inset-0 text-white">
+      <BannerPicture slide={slide} priority={priority} fit="cover" />
+      <div
+        aria-hidden
+        className="absolute inset-0 bg-gradient-to-t from-vw-blue-deep from-15% via-vw-blue-deep/75 via-45% to-transparent to-80% sm:bg-gradient-to-r sm:from-vw-blue-deep/85 sm:via-vw-blue-deep/40 sm:to-transparent"
+      />
+      <div className="shell relative flex h-full items-end pb-8 sm:items-center sm:pb-0">
+        <div className="max-w-xl">
+          {slide.eyebrow && <p className="kicker-light">{slide.eyebrow}</p>}
+          <p className="font-display mt-3 text-[clamp(2rem,1.1rem+3.2vw,4rem)] leading-[1.04] font-extralight tracking-[-0.025em] text-white">
+            {slide.title}
+          </p>
+          {slide.subtitle && <p className="mt-3 max-w-md text-[15px] leading-relaxed font-light text-white/85 sm:text-lead">{slide.subtitle}</p>}
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Link href={slide.ctaHref} className={buttonClass("primary", "md")}>
+              {slide.ctaLabel}
+            </Link>
+            {slide.secondaryCtaLabel && slide.secondaryCtaHref && (
+              <Link href={slide.secondaryCtaHref} className={buttonClass("outline-light", "md", "hidden min-[400px]:inline-flex")}>
+                {slide.secondaryCtaLabel}
+              </Link>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -153,7 +188,9 @@ export function Hero({ headline, subline, slides }: { headline: string; subline:
                   exit={{ opacity: 0 }}
                   transition={{ duration: reduceMotion ? 0 : 0.8, ease: EASE }}
                 >
-                  {slide.image ? (
+                  {slide.image && slide.theme !== "artwork" ? (
+                    <PhotoSlide slide={slide} priority={i === 0} />
+                  ) : slide.image ? (
                     <Link href={slide.ctaHref} aria-label={`${slide.title}: ${slide.ctaLabel}`} className="absolute inset-0 block">
                       <BannerPicture slide={slide} priority={i === 0} />
                     </Link>
@@ -169,7 +206,7 @@ export function Hero({ headline, subline, slides }: { headline: string; subline:
           <div className="border-t border-white/10">
             <div className="shell flex min-h-16 flex-wrap items-center justify-between gap-x-6 gap-y-3 py-3">
               <div className="min-w-0">
-                {slide?.image ? (
+                {slide?.image && slide.theme === "artwork" ? (
                   <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
                     <Link href={slide.ctaHref} className="arrow-link text-sm">
                       {slide.ctaLabel} <Arrow />

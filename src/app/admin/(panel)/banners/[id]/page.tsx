@@ -44,7 +44,7 @@ export default async function BannerEdit({ params }: PageProps<"/admin/banners/[
                 {models.map((m) => <option key={m.slug} value={m.slug}>{m.name}</option>)}
               </Select>
             </Field>
-            <Field label="Theme"><Select name="theme" defaultValue={b?.theme ?? "dark"}><option value="dark">Dark (Volkswagen blue)</option><option value="ev">Accent (teal)</option></Select></Field>
+            <Field label="Banner type"><Select name="theme" defaultValue={b?.theme === "artwork" ? "artwork" : "dark"}><option value="dark">Photo: show the headline and buttons over it</option><option value="artwork">Artwork with its own text: show as is</option></Select></Field>
           </div>
           <div className="mt-4 grid gap-6 sm:grid-cols-2">
             <Field label="Background image (desktop, 2400×1200)"><ImageField name="image" initial={b?.image} /></Field>

@@ -24,7 +24,6 @@ export default async function LinkBuilderPage() {
     { path: "/lp/taigun", label: "Campaign page: Taigun", group: "Campaign landing pages" },
     { path: "/lp/virtus", label: "Campaign page: Virtus", group: "Campaign landing pages" },
     { path: "/lp/tayron", label: "Campaign page: Tayron R-Line", group: "Campaign landing pages" },
-    { path: "/lp/tiguan", label: "Campaign page: Tiguan R-Line", group: "Campaign landing pages" },
     { path: "/lp/golf-gti", label: "Campaign page: Golf GTI", group: "Campaign landing pages" },
     { path: "/lp/test-drive", label: "Campaign page: test drive", group: "Campaign landing pages" },
     { path: "/cars", label: "All cars", group: "Models" },

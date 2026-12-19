@@ -204,7 +204,7 @@ export default async function ComponentPreviewPage() {
         <Block id="type" title="Type scale" note="Outfit at light weights with tight tracking for display, Inter for body. Sizes are fluid clamp() values." tone="mist">
           <div className="space-y-6">
             <p className="h-display text-vw-blue">Display: German engineering</p>
-            <p className="h-section text-vw-blue">Headline: Five ways into a Volkswagen</p>
+            <p className="h-section text-vw-blue">Headline: Four ways into a Volkswagen</p>
             <p className="h-title text-vw-blue">Title: Volkswagen Taigun</p>
             <p className="text-lead font-light text-ink-soft">Lead: sales at Pahal, service at Bhanpur, and a test drive arranged around you.</p>
             <p className="max-w-2xl text-[15px] leading-7">Body: Inter at 15 to 16px for reading text, with ink on white for comfortable contrast.</p>
@@ -254,7 +254,7 @@ export default async function ComponentPreviewPage() {
         </Block>
 
         <Block id="headers" title="Section headers and breadcrumbs" tone="mist">
-          <SectionHeader eyebrow="The range" title="Five ways into a Volkswagen" subtitle="Every model sold here runs a turbocharged TSI petrol engine." action={<ArrowLink href="/cars">All models</ArrowLink>} />
+          <SectionHeader eyebrow="The range" title="Four ways into a Volkswagen" subtitle="Every model sold here runs a turbocharged TSI petrol engine." action={<ArrowLink href="/cars">All models</ArrowLink>} />
           <Breadcrumbs tone="light" items={[{ name: "Home", href: "/" }, { name: "Models", href: "/cars" }, { name: "Taigun" }]} />
           <Kicker>Kicker on its own</Kicker>
           <div className="stage-dark mt-8 p-8">

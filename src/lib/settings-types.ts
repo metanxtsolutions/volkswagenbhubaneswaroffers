@@ -156,11 +156,11 @@ export const DEFAULT_TRACKING: TrackingSettings = {
 export const DEFAULT_HOMEPAGE: HomepageSettings = {
   heroHeadline: "German engineering, delivered across Odisha",
   heroSubline:
-    "Explore the Volkswagen range, from the Taigun and Virtus to the Tayron R-Line, Tiguan R-Line and Golf GTI, with Volkswagen Bhubaneswar.",
+    "Explore the Volkswagen range, from the Taigun and Virtus to the Tayron R-Line and Golf GTI, with Volkswagen Bhubaneswar.",
   sections: [
     { key: "hero", enabled: true },
     { key: "quickActions", enabled: true },
-    { key: "featured", enabled: true, eyebrow: "The range", title: "Five ways into a Volkswagen", subtitle: "Every model runs a turbocharged TSI petrol engine." },
+    { key: "featured", enabled: true, eyebrow: "The range", title: "Four ways into a Volkswagen", subtitle: "Every model runs a turbocharged TSI petrol engine." },
     { key: "whyUs", enabled: true, eyebrow: "Why Volkswagen Bhubaneswar", title: "An authorised dealer, start to finish" },
     { key: "launches", enabled: true, eyebrow: "New arrivals", title: "Latest launches" },
     { key: "offers", enabled: true, eyebrow: "Running scheme", title: "Offers live this month" },

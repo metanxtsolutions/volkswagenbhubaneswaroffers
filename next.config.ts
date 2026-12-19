@@ -16,6 +16,16 @@ const securityHeaders = [
  * slugs), /contact, /privacy-policy and /terms. Model slugs are unchanged, so /models/:slug maps one to one.
  * scripts/check-urls.ts requests every source below and checks the 308 and its destination.
  */
+/**
+ * Temporary (307) redirects for models taken off the site, so the URLs can come back. If Volkswagen India lists the model
+ * again, delete its entry here and publish the model in the admin.
+ */
+export const HIDDEN_MODEL_REDIRECTS: { source: string; destination: string }[] = [
+  // Tiguan R-Line: no longer listed on volkswagen.co.in (Dec 2026).
+  { source: "/cars/volkswagen-tiguan-r-line", destination: "/cars" },
+  { source: "/lp/tiguan", destination: "/lp/test-drive" },
+];
+
 export const LEGACY_REDIRECTS: { source: string; destination: string }[] = [
   { source: "/models", destination: "/cars" },
   { source: "/models/:slug", destination: "/cars/:slug" },
@@ -55,7 +65,7 @@ const nextConfig: NextConfig = {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
   async redirects() {
-    return LEGACY_REDIRECTS.map((r) => ({ ...r, permanent: true }));
+    return [...LEGACY_REDIRECTS.map((r) => ({ ...r, permanent: true })), ...HIDDEN_MODEL_REDIRECTS.map((r) => ({ ...r, permanent: false }))];
   },
   turbopack: {
     rules: {

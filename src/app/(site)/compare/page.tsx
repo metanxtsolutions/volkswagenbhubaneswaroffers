@@ -10,7 +10,7 @@ export async function generateMetadata() {
   return buildMetadata({
     path: "/compare",
     title: "Compare Volkswagen Cars: Specs, Safety & Prices",
-    description: "Compare the Volkswagen Taigun, Virtus, Tayron R-Line, Tiguan R-Line and Golf GTI side by side: engines, safety, features and ex-showroom prices.",
+    description: "Compare the Volkswagen Taigun, Virtus, Tayron R-Line and Golf GTI side by side: engines, safety, features and ex-showroom prices.",
   });
 }
 

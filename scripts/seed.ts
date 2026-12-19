@@ -4,7 +4,7 @@
  * overwrite vehicle rows with the latest seed data.
  */
 import bcrypt from "bcryptjs";
-import { and, eq, inArray, isNull, sql as dsql } from "drizzle-orm";
+import { and, eq, inArray, isNull, lt, sql as dsql } from "drizzle-orm";
 import { createClient } from "./db-client";
 import * as s from "../src/db/schema";
 import { vehicles as vwVehicles } from "../src/db/seed/vehicles";
@@ -47,6 +47,24 @@ async function main() {
           .where(and(eq(s.vehicles.slug, v.slug), inArray(s.vehicles.cardImage, previousSeedCardImages(v.slug))));
       }
     }
+  }
+  // One-time: hide the Tiguan R-Line (no longer on volkswagen.co.in, Dec 2026). Only rows nobody has edited since, so a
+  // later re-publish in the admin is kept.
+  await db
+    .update(s.vehicles)
+    .set({ isPublished: false, updatedAt: new Date() })
+    .where(and(eq(s.vehicles.slug, "volkswagen-tiguan-r-line"), eq(s.vehicles.isPublished, true), lt(s.vehicles.updatedAt, new Date("2026-12-19T00:00:00Z"))));
+  // Copy saved in the database before the Tiguan R-Line was hidden: drop it from the model lists. Idempotent.
+  const tiguanCopy: [string, string][] = [
+    [", Tiguan R-Line and Golf GTI", " and Golf GTI"],
+    [", Tiguan R-Line or Golf GTI", " or Golf GTI"],
+    ["All five Volkswagen models", "All four Volkswagen models"],
+    ["Five ways into a Volkswagen", "Four ways into a Volkswagen"],
+    ["Tayron or Tiguan,", "Tayron or Golf GTI,"],
+  ];
+  for (const [from, to] of tiguanCopy) {
+    await db.execute(dsql`update seo_pages set description = replace(description, ${from}, ${to}) where description like ${"%" + from + "%"}`);
+    await db.execute(dsql`update settings set value = replace(value::text, ${from}, ${to})::jsonb where value::text like ${"%" + from + "%"}`);
   }
   console.log(`✓ Vehicles: ${vehicles.length}${resetVehicles ? " (reset)" : ""}`);
 

@@ -37,7 +37,7 @@ The showroom is on National Highway 16 at Pahal, near the HP petrol pump, on the
     sortOrder: 10,
     seoTitle: "Volkswagen Showroom in Bhubaneswar (Pahal, NH 16)",
     seoDescription:
-      "Visit the Volkswagen Bhubaneswar showroom at Pahal on NH 16. Explore the Taigun, Virtus, Tayron R-Line, Tiguan R-Line and Golf GTI, and book a test drive.",
+      "Visit the Volkswagen Bhubaneswar showroom at Pahal on NH 16. Explore the Taigun, Virtus, Tayron R-Line and Golf GTI, and book a test drive.",
   },
   {
     slug: "volkswagen-service-bhanpur",
@@ -258,13 +258,13 @@ export const seedSeoPages: Insert<typeof seoPages>[] = [
     path: "/",
     title: "Volkswagen Bhubaneswar | Authorised VW Dealer, Odisha",
     description:
-      "Authorised Volkswagen dealer in Bhubaneswar, Odisha. Explore the Taigun, Virtus, Tayron R-Line, Tiguan R-Line and Golf GTI, then book a test drive or service.",
+      "Authorised Volkswagen dealer in Bhubaneswar, Odisha. Explore the Taigun, Virtus, Tayron R-Line and Golf GTI, then book a test drive or service.",
   },
   {
     path: "/cars",
     title: "Volkswagen Cars & Prices in Bhubaneswar",
     description:
-      "All five Volkswagen models on sale in Bhubaneswar: Taigun, Virtus, Tayron R-Line, Tiguan R-Line and Golf GTI. Compare price, engines and safety, then drive one.",
+      "All four Volkswagen models on sale in Bhubaneswar: Taigun, Virtus, Tayron R-Line and Golf GTI. Compare price, engines and safety, then drive one.",
   },
   {
     path: "/compare",
@@ -306,7 +306,7 @@ export const seedSeoPages: Insert<typeof seoPages>[] = [
     path: "/accessories",
     title: "Genuine Volkswagen Accessories in Bhubaneswar",
     description:
-      "Genuine Volkswagen accessories and parts for your Taigun, Virtus, Tayron or Tiguan, supplied and fitted by trained technicians at Volkswagen Bhubaneswar.",
+      "Genuine Volkswagen accessories and parts for your Taigun, Virtus, Tayron or Golf GTI, supplied and fitted by trained technicians at Volkswagen Bhubaneswar.",
   },
   {
     path: "/used-cars",

@@ -14,7 +14,7 @@ export async function generateMetadata() {
   return buildMetadata({
     path: "/test-drive",
     title: "Book a Volkswagen Test Drive in Bhubaneswar",
-    description: "Book a Volkswagen test drive in Bhubaneswar. Choose the Taigun, Virtus, Tayron R-Line, Tiguan R-Line or Golf GTI, pick a date and time, and we confirm the slot.",
+    description: "Book a Volkswagen test drive in Bhubaneswar. Choose the Taigun, Virtus, Tayron R-Line or Golf GTI, pick a date and time, and we confirm the slot.",
   });
 }
 
@@ -42,7 +42,7 @@ export default async function TestDrivePage({ searchParams }: PageProps<"/test-d
         <aside className="lg:col-span-5">
           <ul className="grid gap-px border border-hairline bg-hairline">
             {[
-              { icon: Car, title: "Every current Volkswagen", text: "Taigun, Virtus, Tayron R-Line, Tiguan R-Line and Golf GTI. We confirm which demo car is available when we call." },
+              { icon: Car, title: "Every current Volkswagen", text: "Taigun, Virtus, Tayron R-Line and Golf GTI. We confirm which demo car is available when we call." },
               { icon: CalendarCheck, title: "Your schedule", text: "Choose a preferred date and time of day and we fit around you." },
               { icon: PhoneCall, title: "Quick confirmation", text: "A member of our sales team calls to confirm the slot and answer your questions." },
             ].map((b) => (

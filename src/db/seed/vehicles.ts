@@ -485,7 +485,7 @@ export const vehicles: SeedVehicle[] = [
     ],
     ev: null,
     sourceUrl: "https://www.volkswagen.co.in/en/models/tiguan-r-line.html",
-    isPublished: true,
+    isPublished: false, // Hidden: no longer listed on volkswagen.co.in (Dec 2026),
     isFeatured: false,
     isNewLaunch: false,
     sortOrder: 40,

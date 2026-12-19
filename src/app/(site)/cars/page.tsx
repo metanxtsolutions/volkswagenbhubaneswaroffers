@@ -14,7 +14,7 @@ export async function generateMetadata() {
     path: "/cars",
     title: "Volkswagen Cars in Bhubaneswar: All Models & Prices",
     description:
-      "Every Volkswagen sold in India: Taigun, Virtus, Tayron R-Line, Tiguan R-Line and Golf GTI. Compare prices and specifications and book a test drive in Bhubaneswar.",
+      "Every Volkswagen sold in India: Taigun, Virtus, Tayron R-Line and Golf GTI. Compare prices and specifications and book a test drive in Bhubaneswar.",
   });
 }
 

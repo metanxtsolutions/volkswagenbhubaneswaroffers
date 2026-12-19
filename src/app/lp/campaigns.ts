@@ -103,25 +103,6 @@ export const campaigns: Campaign[] = [
     metaDescription: "Volkswagen Tayron R-Line in Bhubaneswar: request a demonstration, the on-road price and finance options from our sales team.",
   },
   {
-    slug: "tiguan",
-    vehicleSlug: "volkswagen-tiguan-r-line",
-    headline: "Volkswagen Tiguan R-Line in Bhubaneswar",
-    subheadline: "Imported in limited numbers. Request a demonstration, the on-road price and the current allocation.",
-    enquiryType: "vehicle_enquiry",
-    fields: ["vehicle"],
-    formHeading: "Request a Tiguan demonstration",
-    ctaLabel: "Request a callback",
-    faqs: [
-      {
-        q: "Is the Tiguan R-Line available in Bhubaneswar?",
-        a: "Yes. It is imported as a completely built unit with a limited allocation, so we confirm availability and the waiting period when we call you back.",
-      },
-      ...COMMON_FAQS,
-    ],
-    metaTitle: "Volkswagen Tiguan R-Line Price in Bhubaneswar | Book a Demo",
-    metaDescription: "Volkswagen Tiguan R-Line in Bhubaneswar: request a demonstration, the on-road price and the current allocation from our sales team.",
-  },
-  {
     slug: "golf-gti",
     vehicleSlug: "volkswagen-golf-gti",
     headline: "Volkswagen Golf GTI in Bhubaneswar",
@@ -145,7 +126,7 @@ export const campaigns: Campaign[] = [
     headline: "Book a Volkswagen test drive in Bhubaneswar",
     subheadline: "Pick a model and a time. Drive it from our Pahal showroom, or ask for a test drive at your home or office.",
     points: [
-      "Every current Volkswagen: Taigun, Virtus, Tayron R-Line, Tiguan R-Line and Golf GTI",
+      "Every current Volkswagen: Taigun, Virtus, Tayron R-Line and Golf GTI",
       "No cost and no obligation to buy",
       "A product expert answers your questions on the drive",
       "Exchange valuation of your current car on the same visit",
@@ -156,7 +137,7 @@ export const campaigns: Campaign[] = [
     ctaLabel: "Book test drive",
     faqs: COMMON_FAQS,
     metaTitle: "Book a Volkswagen Test Drive in Bhubaneswar",
-    metaDescription: "Book a free Volkswagen test drive in Bhubaneswar: Taigun, Virtus, Tayron R-Line, Tiguan R-Line or Golf GTI. No cost, no obligation.",
+    metaDescription: "Book a free Volkswagen test drive in Bhubaneswar: Taigun, Virtus, Tayron R-Line or Golf GTI. No cost, no obligation.",
   },
 ];
 

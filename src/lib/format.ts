@@ -49,10 +49,10 @@ export const CATEGORY_SEO: Record<string, { title: string; description: string; 
   suv: {
     title: "Volkswagen SUVs in Bhubaneswar: Prices & Test Drives",
     description:
-      "Compare the Volkswagen Taigun, Tayron R-Line and Tiguan R-Line in Bhubaneswar. See ex-showroom prices, request an on-road quote and book a test drive.",
+      "Compare the Volkswagen Taigun and Tayron R-Line in Bhubaneswar. See ex-showroom prices, request an on-road quote and book a test drive.",
     h1: "Volkswagen SUVs",
     intro:
-      "From the 5-star Global NCAP rated Taigun to the seven-seat Tayron R-Line and the imported Tiguan R-Line, compare every Volkswagen SUV and book a test drive in Bhubaneswar.",
+      "From the 5-star Global NCAP rated Taigun to the seven-seat Tayron R-Line, compare every Volkswagen SUV and book a test drive in Bhubaneswar.",
   },
   sedan: {
     title: "Volkswagen Virtus in Bhubaneswar: Price & Test Drive",

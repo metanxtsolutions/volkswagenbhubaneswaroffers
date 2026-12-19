@@ -9,7 +9,7 @@
  */
 import { LEGACY_REDIRECTS } from "../next.config";
 
-const MODEL_SLUGS = ["volkswagen-taigun", "volkswagen-virtus", "volkswagen-tayron-r-line", "volkswagen-tiguan-r-line", "volkswagen-golf-gti"];
+const MODEL_SLUGS = ["volkswagen-taigun", "volkswagen-virtus", "volkswagen-tayron-r-line", "volkswagen-golf-gti"];
 
 const args = process.argv.slice(2);
 const base = (args.find((a) => !a.startsWith("--")) ?? "http://localhost:3403").replace(/\/$/, "");
